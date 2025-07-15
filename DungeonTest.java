@@ -4,54 +4,65 @@ public class DungeonTest {
     final private Random random = new Random();
 
 
-    public int[][] generateGrid(int[][] Grid){
-        int i =6;
-        int j =6;
-        int ii =6;
-        int jj =6;
+    public int[][] generateGrid(int[][] Grid, int starting_pos_x, int starting_pos_y) {
+        int startI = starting_pos_x; //must be even
+        int startJ = starting_pos_y; //must be even
+
+        int i = startI;
+        int j = startI;
+        int ii = startJ;
+        int jj = startJ;
 
 
-        while(true){
+        while (true) {
 
             int direction = random.nextInt(4) + 1; // 1-4
 
-            switch (direction){
+            switch (direction) {
                 case 1:
-                    ii=i+1;
-                    i=ii+1;
+                    ii = i + 1;
+                    i = ii + 1;
                     break;
                 case 2:
-                    jj=j+1;
-                    j=jj+1;
+                    jj = j + 1;
+                    j = jj + 1;
                     break;
                 case 3:
-                    ii=i-1;
-                    i = ii-1;
+                    ii = i - 1;
+                    i = ii - 1;
                     break;
                 case 4:
-                    jj=j-1;
-                    j=jj-1;
+                    jj = j - 1;
+                    j = jj - 1;
                     break;
             }
             // Check boundaries
-            if (i < 0 || i >= Grid.length || j < 0 || j >= Grid[0].length) {
-                i = 6;
-                ii=6;
-                j=6;
-                jj=6;
+            if (i < 0 || i >= Grid.length || j < 0 || j >= Grid[0].length) { //Returns the iterator somewhere back to the path
+                while (true) {
+                    int backTrackI = random.nextInt(Grid.length / 2) * 2;
+                    int backTrackJ = random.nextInt(Grid.length / 2) * 2;
+
+                    i = backTrackI;
+                    ii = backTrackI;
+                    j = backTrackJ;
+                    jj = backTrackJ;
+                    if (Grid[i][j] == 2) {
+                        break;
+                    }
+                }
+
                 continue; // Try another direction
             }
-            this.printGrid(Grid);
-            System.out.println(); // Newline after each Grid
+            //this.printGrid(Grid);
+            //System.out.println(); // Newline after each Grid
 
 
-
-            if(Grid[i][j] <-1){
+            if (Grid[i][j] < -1) {
                 Grid[ii][jj] = 1;
                 break;
-            }else{
+            } else {
                 Grid[ii][jj] = 1;
-                Grid[i][j] = 2  ;
+                Grid[i][j] = 2;
             }
             ii = i;
             jj = j;
@@ -60,21 +71,122 @@ public class DungeonTest {
 
         return Grid;
     }
-    //Display the Dungeon
+    //Display the Dungeon as an array
 
-    public void printGrid(int[][] Grid){
-        for (int i = 0; i <Grid.length; i++) { // Outer loop for rows
+    public void printGrid(int[][] Grid) {
+        for (int i = 0; i < Grid.length; i++) { // Outer loop for rows
             for (int j = 0; j < Grid[i].length; j++) { // Inner loop for columns
                 System.out.print(Grid[i][j] + " "); // Print element and a space
             }
             System.out.println(); // Newline after each row
         }
+    }
 
+    //Display the Dungeon as ASCII art
+    public void asciiGrid(int[][] Grid) {
+        StringBuilder line1 = new StringBuilder("");
+        StringBuilder line2 = new StringBuilder("");
+        StringBuilder line3 = new StringBuilder("");
+
+        String Horizontal_Wall = "─";
+        String Vertical_Wall = "│";
+        String Horizontal_Hallway = "═══";
+        String Vertical_Hallway = "  ║  ";
+        String Empty_Room = "     ";
+        String Empty_Hallway = "   ";
+
+        for (int i = 0; i < Grid.length; i++) { // Outer loop for rows
+
+            //first row, rooms
+            if (i % 2 == 0) {
+                for (int j = 0; j < Grid[i].length; j++) { // Inner loop for columns
+                    // even j means rooms
+                    if (j % 2 == 0) {
+                        if (Grid[i][j] == 0) {
+                            line1.append(Empty_Room);
+                            line2.append(Empty_Room);
+                            line3.append(Empty_Room);
+                        }
+                        if (Grid[i][j] == 2) {
+                            line1.append("┌───┐");
+                            line2.append("│   │");
+                            line3.append("└───┘");
+                        }
+                        if (Grid[i][j] == 8) {  //Starting Room
+                            line1.append("┌───┐");
+                            line2.append("│ S │");
+                            line3.append("└───┘");
+                        }
+                        if (Grid[i][j] == 9) {  //Ending Room
+                            line1.append("┌───┐");
+                            line2.append("│ E │");
+                            line3.append("└───┘");
+                        }
+
+
+                    } else { //odd j means hallways
+                        if (Grid[i][j] == 0) {
+                            line1.append(Empty_Hallway);
+                            line2.append(Empty_Hallway);
+                            line3.append(Empty_Hallway);
+                        } else {
+                            line1.append(Empty_Hallway);
+                            line2.append(Horizontal_Hallway);
+                            line3.append(Empty_Hallway);
+                        }
+                    }
+                }
+                System.out.println(line1); // 3 lines in each row
+                System.out.println(line2);
+                System.out.println(line3);
+                line1 = new StringBuilder("");
+                line2 = new StringBuilder("");
+                line3 = new StringBuilder("");
+
+            } else { // odd i - vertical will be empty room or a vertical hallway
+                for (int j = 0; j < Grid[i].length; j++) { // Inner loop for columns
+                    if (j % 2 == 1) { //room
+                        line1.append(Empty_Hallway);
+                        line2.append(Empty_Hallway);
+                    } else { //hallway
+
+                        if (Grid[i][j] == 1) {
+                            line1.append(Vertical_Hallway);
+                            line2.append(Vertical_Hallway);
+                        } else {
+                            line1.append(Empty_Room);
+                            line2.append(Empty_Room);
+                        }
+                    }
+                }
+
+
+                System.out.println(line1);
+                System.out.println(line2);
+                line1 = new StringBuilder("");
+                line2 = new StringBuilder("");
+            }
+        }
+
+
+        System.out.println(line1); // 3 lines in each row
+        System.out.println(line2);
+        System.out.println(line3);
+        line1 = new StringBuilder("");
+        line2 = new StringBuilder("");
+        line3 = new StringBuilder("");
     }
 
 
-
-
+    public int sumGrid(int[][] Grid){
+    int sum = 1;
+        for (int i = 0; i < Grid.length; i++) { // Outer loop for rows
+            for (int j = 0; j < Grid[i].length; j++) { // Inner loop for columns
+                sum += Grid[i][j];
+            }
+        }
+        return sum;
+    }
 
 }
 
@@ -88,7 +200,6 @@ public class DungeonTest {
 // - amount of items
 // - amount of pillars
 // - amount of Traps?
-
 
 
 //Constants
