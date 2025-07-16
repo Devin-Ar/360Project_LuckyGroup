@@ -4,7 +4,26 @@ public class DungeonTest {
     final private Random random = new Random();
 
 
-    public int[][] generateGrid(int[][] Grid, int starting_pos_x, int starting_pos_y) {
+    public int[][] generateGridPillars(int[][] Grid, int starting_pos_x, int starting_pos_y, int pillar_amount) {
+        int startI = starting_pos_x; //must be even
+        int startJ = starting_pos_y; //must be even
+
+        this.generateGrid(Grid,startI,startJ,-2);
+        for(int p = 0; p <= pillar_amount; p++) {
+            this.printGrid(Grid);
+            startI = random.nextInt((Grid.length-2)/2) *2 +2; // random point
+            startJ = startI; //random.nextInt((Grid.length-2)/2) *2 +2; // random point
+            Grid[startI][startJ] = 5;
+            this.generateGrid(Grid, startI, startJ, 2);
+            Grid[startI][startJ] = 5;
+        }
+
+        return Grid;
+    }
+    //Display the Dungeon as an array
+
+
+    public int[][] generateGrid(int[][] Grid, int starting_pos_x, int starting_pos_y, int goal_value) {
         int startI = starting_pos_x; //must be even
         int startJ = starting_pos_y; //must be even
 
@@ -12,11 +31,13 @@ public class DungeonTest {
         int j = startI;
         int ii = startJ;
         int jj = startJ;
-
+        int prevI = i;
+        int prevJ = j;
 
         while (true) {
 
             int direction = random.nextInt(4) + 1; // 1-4
+
 
             switch (direction) {
                 case 1:
@@ -36,43 +57,59 @@ public class DungeonTest {
                     j = jj - 1;
                     break;
             }
+
+
             // Check boundaries
             if (i < 0 || i >= Grid.length || j < 0 || j >= Grid[0].length) { //Returns the iterator somewhere back to the path
                 while (true) {
-                    int backTrackI = random.nextInt(Grid.length / 2) * 2;
-                    int backTrackJ = random.nextInt(Grid.length / 2) * 2;
+                    if(goal_value == -2) {
+                        int backTrackI = random.nextInt(Grid.length / 2) * 2;
+                        int backTrackJ = random.nextInt(Grid.length / 2) * 2;
 
-                    i = backTrackI;
-                    ii = backTrackI;
-                    j = backTrackJ;
-                    jj = backTrackJ;
-                    if (Grid[i][j] == 2) {
+                        i = backTrackI;
+                        ii = backTrackI;
+                        j = backTrackJ;
+                        jj = backTrackJ;
+                        if (Grid[i][j] == 2) {
+                            break;
+                        }
+                    } else {
+                        i = prevI;
+                        ii = prevI;
+                        j = prevJ;
+                        jj = prevJ;
                         break;
                     }
                 }
 
                 continue; // Try another direction
             }
-            //this.printGrid(Grid);
-            //System.out.println(); // Newline after each Grid
 
-
-            if (Grid[i][j] < -1) {
+            if (Grid[i][j] == goal_value){
                 Grid[ii][jj] = 1;
                 break;
             } else {
-                Grid[ii][jj] = 1;
-                Grid[i][j] = 2;
+                if(goal_value == -2) {
+                    Grid[ii][jj] = 1;
+                    Grid[i][j] = 2;
+                } else{
+                    Grid[ii][jj] = 1;
+                    Grid[i][j] = 3;
+                }
+
             }
             ii = i;
             jj = j;
+
+            prevI = i;
+            prevJ = j;
         }
 
 
         return Grid;
     }
-    //Display the Dungeon as an array
 
+    //Display the Dungeon as an array
     public void printGrid(int[][] Grid) {
         for (int i = 0; i < Grid.length; i++) { // Outer loop for rows
             for (int j = 0; j < Grid[i].length; j++) { // Inner loop for columns
@@ -88,8 +125,7 @@ public class DungeonTest {
         StringBuilder line2 = new StringBuilder("");
         StringBuilder line3 = new StringBuilder("");
 
-        String Horizontal_Wall = "─";
-        String Vertical_Wall = "│";
+
         String Horizontal_Hallway = "═══";
         String Vertical_Hallway = "  ║  ";
         String Empty_Room = "     ";
@@ -112,6 +148,11 @@ public class DungeonTest {
                             line2.append("│   │");
                             line3.append("└───┘");
                         }
+                        if (Grid[i][j] == 3) {
+                            line1.append("┌───┐");
+                            line2.append("│ + │");
+                            line3.append("└───┘");
+                        }
                         if (Grid[i][j] == 8) {  //Starting Room
                             line1.append("┌───┐");
                             line2.append("│ S │");
@@ -120,6 +161,11 @@ public class DungeonTest {
                         if (Grid[i][j] == 9) {  //Ending Room
                             line1.append("┌───┐");
                             line2.append("│ E │");
+                            line3.append("└───┘");
+                        }
+                        if (Grid[i][j] == 5) {  //Ending Room
+                            line1.append("┌───┐");
+                            line2.append("│ P │");
                             line3.append("└───┘");
                         }
 
