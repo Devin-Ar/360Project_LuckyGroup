@@ -4,25 +4,39 @@ public class DungeonTest {
     final private Random random = new Random();
 
 
+    //REFACTOR THESE VALUES EVENTUALLY
+    //-2 = original end point
+    //0 = empty cell
+    //1 = hallway
+    //2 = blank room
+    //3 = blank room on path to pillar
+    //4 = pillar room
+    //5 = trap room
+    //6 = potion room
+    //7 = bomb room
+    //8 = monster room
+    //9 = starting room
+    //10= ending room
+
+
+
     public int[][] generateGridPillars(int[][] Grid, int starting_pos_x, int starting_pos_y, int pillar_amount) {
         int startI = starting_pos_x; //must be even
         int startJ = starting_pos_y; //must be even
 
-        int[] Is = {20, 40, 4, 20};
-        int[] Js = {4, 4, 20, 40};
 
-        this.generateGrid(Grid,startI,startJ,-2);
-        for(int p = 0; p < pillar_amount; p++) {
+        this.generateGrid(Grid, startI, startJ, -2);
+        for (int p = 0; p < pillar_amount; p++) {
             this.printGrid(Grid);
-            startI = random.nextInt((Grid.length-2)/2) *2; // random point
-            startJ = random.nextInt((Grid[1].length-2)/2) *2; // random point
-            //startI = Is[p];
-            //startJ = Js[p];
+            startI = random.nextInt((Grid.length - 2) / 2) * 2; // random point
+            startJ = random.nextInt((Grid[1].length - 2) / 2) * 2; // random point
 
-            Grid[startI][startJ] = 5;
+
+            Grid[startI][startJ] = 4;
             this.generateGrid(Grid, startI, startJ, 2);
-            Grid[startI][startJ] = 5;
+            Grid[startI][startJ] = 4;
         }
+
 
         return Grid;
     }
@@ -68,7 +82,7 @@ public class DungeonTest {
             // Check boundaries
             if (i < 0 || i >= Grid.length || j < 0 || j >= Grid[0].length) { //Returns the iterator somewhere back to the path
                 while (true) {
-                    if(goal_value == -2) {
+                    if (goal_value == -2) {
                         int backTrackI = random.nextInt(Grid.length / 2) * 2;
                         int backTrackJ = random.nextInt(Grid.length / 2) * 2;
 
@@ -91,14 +105,14 @@ public class DungeonTest {
                 continue; // Try another direction
             }
 
-            if (Grid[i][j] == goal_value){
+            if (Grid[i][j] == goal_value) {
                 Grid[ii][jj] = 1;
                 break;
             } else {
-                if(goal_value == -2) {
+                if (goal_value == -2) {
                     Grid[ii][jj] = 1;
                     Grid[i][j] = 2;
-                } else{
+                } else {
                     Grid[ii][jj] = 1;
                     Grid[i][j] = 3;
                 }
@@ -112,6 +126,25 @@ public class DungeonTest {
         }
 
 
+        return Grid;
+    }
+
+
+    public int[][] populateRooms(int traps, int potions, int bombs, int monsters, int[][] Grid) {
+        int[] types = {traps, potions, bombs, monsters};
+        int randI;
+        int randJ;
+        for (int t = 0; t < types.length; t++) {
+            for (int r = 0; r < types[t]; r++) {
+                while (true) {
+                    randI = random.nextInt(Grid.length / 2) * 2;
+                    randJ = random.nextInt(Grid.length / 2) * 2;
+                    if (Grid[randI][randJ] == 2 || Grid[randI][randJ] == 3) break;
+                }
+                Grid[randI][randJ] = t+5;
+
+            }
+        }
         return Grid;
     }
 
@@ -149,29 +182,49 @@ public class DungeonTest {
                             line2.append(Empty_Room);
                             line3.append(Empty_Room);
                         }
-                        if (Grid[i][j] == 2) {
+                        if (Grid[i][j] == 2) { // empty room
                             line1.append("┌───┐");
                             line2.append("│   │");
                             line3.append("└───┘");
                         }
-                        if (Grid[i][j] == 3) {
+                        if (Grid[i][j] == 3) { // empty room to pillar
                             line1.append("┌───┐");
                             line2.append("│ + │");
                             line3.append("└───┘");
                         }
-                        if (Grid[i][j] == 8) {  //Starting Room
+                        if (Grid[i][j] == 4) { // pillar room
+                            line1.append("┌───┐");
+                            line2.append("│ P │");
+                            line3.append("└───┘");
+                        }
+                        if (Grid[i][j] == 5) { // Trap room
+                            line1.append("┌───┐");
+                            line2.append("│ T │");
+                            line3.append("└───┘");
+                        }
+                        if (Grid[i][j] == 6) { // Potion room
+                            line1.append("┌───┐");
+                            line2.append("│ Q │");
+                            line3.append("└───┘");
+                        }
+                        if (Grid[i][j] == 7) { // Bomb room
+                            line1.append("┌───┐");
+                            line2.append("│ B │");
+                            line3.append("└───┘");
+                        }
+                        if (Grid[i][j] == 8) {  // Monster Room
+                            line1.append("┌───┐");
+                            line2.append("│ M │");
+                            line3.append("└───┘");
+                        }
+                        if (Grid[i][j] == 9) {  //Starting Room
                             line1.append("┌───┐");
                             line2.append("│ S │");
                             line3.append("└───┘");
                         }
-                        if (Grid[i][j] == 9) {  //Ending Room
+                        if (Grid[i][j] == 10) {  //Ending Room
                             line1.append("┌───┐");
                             line2.append("│ E │");
-                            line3.append("└───┘");
-                        }
-                        if (Grid[i][j] == 5) {  //Ending Room
-                            line1.append("┌───┐");
-                            line2.append("│ P │");
                             line3.append("└───┘");
                         }
 
@@ -230,8 +283,8 @@ public class DungeonTest {
     }
 
 
-    public int sumGrid(int[][] Grid){
-    int sum = 1;
+    public int sumGrid(int[][] Grid) {
+        int sum = 1;
         for (int i = 0; i < Grid.length; i++) { // Outer loop for rows
             for (int j = 0; j < Grid[i].length; j++) { // Inner loop for columns
                 sum += Grid[i][j];
@@ -241,7 +294,6 @@ public class DungeonTest {
     }
 
 }
-
 
 
 //Generate a Dungeon
