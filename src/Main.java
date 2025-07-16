@@ -13,7 +13,7 @@ public class Main {
         double room_percent = 0.4;  // between 1 and 0.01
         double dead_end_percent = 0.015; // between 1 and 0.01
 
-        int pillar_amount = 4;
+        int pillar_amount = 10;
 
         int[][] Grid = new int[grid_size_i][grid_size_j];
         // Starting position

@@ -8,11 +8,17 @@ public class DungeonTest {
         int startI = starting_pos_x; //must be even
         int startJ = starting_pos_y; //must be even
 
+        int[] Is = {20, 40, 4, 20};
+        int[] Js = {4, 4, 20, 40};
+
         this.generateGrid(Grid,startI,startJ,-2);
-        for(int p = 0; p <= pillar_amount; p++) {
+        for(int p = 0; p < pillar_amount; p++) {
             this.printGrid(Grid);
-            startI = random.nextInt((Grid.length-2)/2) *2 +2; // random point
-            startJ = startI; //random.nextInt((Grid.length-2)/2) *2 +2; // random point
+            startI = random.nextInt((Grid.length-2)/2) *2; // random point
+            startJ = random.nextInt((Grid[1].length-2)/2) *2; // random point
+            //startI = Is[p];
+            //startJ = Js[p];
+
             Grid[startI][startJ] = 5;
             this.generateGrid(Grid, startI, startJ, 2);
             Grid[startI][startJ] = 5;
@@ -28,8 +34,8 @@ public class DungeonTest {
         int startJ = starting_pos_y; //must be even
 
         int i = startI;
-        int j = startI;
-        int ii = startJ;
+        int j = startJ;
+        int ii = startI;
         int jj = startJ;
         int prevI = i;
         int prevJ = j;
