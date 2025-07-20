@@ -1,3 +1,5 @@
+package Z_Other;
+
 import java.util.Random;
 
 public class DungeonTest {

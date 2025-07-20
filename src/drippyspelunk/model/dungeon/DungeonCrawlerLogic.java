@@ -1,0 +1,212 @@
+package drippyspelunk.model.dungeon;
+
+import drippyspelunk.model.dungeon.entity.*;
+import drippyspelunk.model.dungeon.entity.asset.Door;
+import drippyspelunk.model.dungeon.entity.asset.Wall;
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
+
+import java.awt.Point;
+import java.awt.Rectangle;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Logic for the Dungeon Crawler.
+ *
+ * @author Devin Arroyo
+ * @version 1.0
+ */
+public class DungeonCrawlerLogic {
+
+    public static final String PLAYER_POSITION_PROPERTY = "playerPosition";
+    public static final String CURRENT_ROOM_PROPERTY = "myCurrentRoom";
+    public static final String GAME_TICK_PROPERTY = "gameTick";
+    public static final int LOGICAL_GAME_WIDTH = 480;
+    public static final int LOGICAL_GAME_HEIGHT = 360;
+    
+    private final PropertyChangeSupport myPCS;
+
+    private Player myPlayer;
+    private Map<Integer, Room> myRooms;
+    private Room myCurrentRoom;
+    private long myTickCounter;
+
+    public DungeonCrawlerLogic() {
+        myPCS = new PropertyChangeSupport(this);
+        myRooms = new HashMap<>();
+    }
+
+    public void init() {
+        DungeonCrawlerGenerator generator = new DungeonCrawlerGenerator();
+        this.myRooms = generator.createDungeon();
+
+        setCurrentRoom(myRooms.get(1));
+
+        myPlayer = new Player(myCurrentRoom.getSpawnPoint().x, myCurrentRoom.getSpawnPoint().y);
+        myTickCounter = 0;
+
+        Room room2 = myRooms.get(2);
+        if (room2 != null) {
+            room2.addObject(new Enemy(Room.TILE_SIZE * 5, Room.TILE_SIZE * 5, 32, 32, "Impostor"));
+            room2.addObject(new Enemy(Room.TILE_SIZE * 8, Room.TILE_SIZE * 8, 32, 32, "Imposter"));
+        }
+    }
+
+    public void update(long theElapsedTime) {
+        myTickCounter++;
+
+        myPlayer.update();
+        handlePlayerCollision();
+        checkDoorTransition();
+
+        myPCS.firePropertyChange(PLAYER_POSITION_PROPERTY, null, myPlayer.getBounds());
+        myPCS.firePropertyChange(GAME_TICK_PROPERTY, null, myTickCounter);
+    }
+
+    private void handlePlayerCollision() {
+        Rectangle playerBounds = myPlayer.getBounds();
+
+        for (GameObject obj : myCurrentRoom.getObjectsInRoom()) {
+            // Only collide with walls
+            if (obj instanceof Wall) {
+                if (playerBounds.intersects(obj.getBounds())) {
+                    Rectangle intersection = playerBounds.intersection(obj.getBounds());
+
+                    // Horizontal collision
+                    if (intersection.width < intersection.height) {
+                        if (myPlayer.getX() < obj.getX()) {
+                            myPlayer.setX(myPlayer.getX() - intersection.width); // Push left
+                        } else {
+                            myPlayer.setX(myPlayer.getX() + intersection.width); // Push right
+                        }
+                    } else { // Vertical collision
+                        if (myPlayer.getY() < obj.getY()) {
+                            myPlayer.setY(myPlayer.getY() - intersection.height); // Push up
+                        } else {
+                            myPlayer.setY(myPlayer.getY() + intersection.height); // Push down
+                        }
+                    }
+                }
+            } else if (obj instanceof Enemy) { // Check for Enemy collision
+                if (playerBounds.intersects(obj.getBounds())) {
+                    System.out.println("Touched Mr. " + ((Enemy) obj).getName());
+                }
+            }
+        }
+    }
+
+    private void checkDoorTransition() {
+        Rectangle playerBounds = myPlayer.getBounds();
+
+        for (Door door : myCurrentRoom.getDoorsInRoom()) {
+            if (playerBounds.intersects(door.getBounds())) {
+                int targetRoomId = door.getTargetRoomId();
+                Room targetRoom = myRooms.get(targetRoomId);
+
+                if (targetRoom != null) {
+                    Point newPlayerPos = calculateNewPlayerPosition(door, targetRoom);
+                    myPlayer.setX(newPlayerPos.x);
+                    myPlayer.setY(newPlayerPos.y);
+
+                    setCurrentRoom(targetRoom);
+                }
+            }
+        }
+    }
+
+    private Point calculateNewPlayerPosition(Door theEnteredDoor, Room theTargetRoom) {
+        // Make the player appear where they should in the next room.
+        // When rooms are more fleshed-out, it may be necessary to have different spawn locations.
+        int newX = myPlayer.getX();
+        int newY = myPlayer.getY();
+
+        switch (theEnteredDoor.getDirection()) {
+            case Door.NORTH:
+                newY = (Room.GRID_HEIGHT - 2) * Room.TILE_SIZE;
+                newX = theEnteredDoor.getX();
+                break;
+            case Door.SOUTH:
+                newY = Room.TILE_SIZE;
+                newX = theEnteredDoor.getX();
+                break;
+            case Door.EAST:
+                newX = Room.TILE_SIZE;
+                newY = theEnteredDoor.getY();
+                break;
+            case Door.WEST:
+                newX = (Room.GRID_WIDTH - 2) * Room.TILE_SIZE;
+                newY = theEnteredDoor.getY();
+                break;
+        }
+        return new Point(newX, newY);
+    }
+
+    public List<GameObject> getCurrentGameObjects() {
+        if (myCurrentRoom != null) {
+            List<GameObject> allObjects = new ArrayList<>(myCurrentRoom.getObjectsInRoom());
+            allObjects.add(myPlayer);
+            return Collections.unmodifiableList(allObjects);
+        }
+        return Collections.emptyList();
+    }
+
+    public Room getCurrentRoom() {
+        return myCurrentRoom;
+    }
+
+    public void setCurrentRoom(Room newRoom) {
+        Room oldRoom = this.myCurrentRoom;
+        this.myCurrentRoom = newRoom;
+        myPCS.firePropertyChange(CURRENT_ROOM_PROPERTY, oldRoom, newRoom);
+    }
+
+    public int getScreenWidth() {
+        return LOGICAL_GAME_WIDTH;
+    }
+
+    public int getScreenHeight() {
+        return LOGICAL_GAME_HEIGHT;
+    }
+
+    public long getGameTickCounter() {
+        return myTickCounter;
+    }
+
+    public void playerMoveLeft(boolean pressed) {
+        if (myPlayer != null) {
+            myPlayer.setMovingLeft(pressed);
+        }
+    }
+
+    public void playerMoveRight(boolean pressed) {
+        if (myPlayer != null) {
+            myPlayer.setMovingRight(pressed);
+        }
+    }
+
+    public void playerMoveUp(boolean pressed) {
+        if (myPlayer != null) {
+            myPlayer.setMovingUp(pressed);
+        }
+    }
+
+    public void playerMoveDown(boolean pressed) {
+        if (myPlayer != null) {
+            myPlayer.setMovingDown(pressed);
+        }
+    }
+
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        myPCS.addPropertyChangeListener(listener);
+    }
+
+    public void removePropertyChangeListener(PropertyChangeListener listener) {
+        myPCS.removePropertyChangeListener(listener);
+    }
+}
