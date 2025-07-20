@@ -1,0 +1,68 @@
+package drippyspelunk.model.dungeon.entity.dungeoncharacter;
+
+import drippyspelunk.model.dungeon.entity.GameObject;
+
+/**
+ * Dungeon Player Object.
+ *
+ * @author Devin Arroyo
+ * @version 1.0
+ */
+public class Player extends GameObject {
+
+    private boolean myMovingLeft;
+    private boolean myMovingRight;
+    private boolean myMovingUp;
+    private boolean myMovingDown;
+    private int speed = 3;
+    private final int PLAYER_WIDTH = 32;
+    private final int PLAYER_HEIGHT = 32;
+
+    public Player(int theX, int theY) {
+        super(theX, theY, 32, 32);
+
+        myMovingLeft = false;
+        myMovingRight = false;
+        myMovingUp = false;
+        myMovingDown = false;
+    }
+
+    @Override
+    public int getWidth() {
+        return PLAYER_WIDTH;
+    }
+
+    @Override
+    public int getHeight() {
+        return PLAYER_HEIGHT;
+    }
+
+    @Override
+    public void update() {
+        if (myMovingLeft) {
+            myX -= speed;
+        }
+        if (myMovingRight) {
+            myX += speed;
+        }
+        if (myMovingUp) {
+            myY -= speed;
+        }
+        if (myMovingDown) {
+            myY += speed;
+        }
+    }
+
+    public void setMovingLeft(boolean theMovingLeft) {
+        myMovingLeft = theMovingLeft;
+    }
+    public void setMovingRight(boolean theMovingRight) {
+        myMovingRight = theMovingRight;
+    }
+    public void setMovingUp(boolean theMovingUp) {
+        myMovingUp = theMovingUp;
+    }
+    public void setMovingDown(boolean theMovingDown) {
+        myMovingDown = theMovingDown;
+    }
+}

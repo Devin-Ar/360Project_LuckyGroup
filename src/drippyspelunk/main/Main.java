@@ -1,0 +1,23 @@
+package drippyspelunk.main;
+
+import drippyspelunk.controller.core.ProgramDriver;
+import drippyspelunk.controller.core.StateManager;
+
+import javax.swing.SwingUtilities;
+
+/**
+ * Main for application.
+ *
+ * @author Devin Arroyo
+ * @version 1.0
+ */
+public class Main {
+    public static void main(String[] theArgs) {
+        SwingUtilities.invokeLater(() -> {
+            ProgramDriver application = new ProgramDriver();
+
+            StateManager.getInstance().setGameEngine(application);
+            StateManager.getInstance().goToTitleScreen();
+        });
+    }
+}
