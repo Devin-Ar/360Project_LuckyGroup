@@ -14,7 +14,8 @@ import java.awt.Rectangle;
  * Room Object for Dungeon Crawler.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @author Mark Malyshev
+ * @version 1.1
  */
 public class Room {
 
@@ -33,6 +34,11 @@ public class Room {
     private int mySouthExit;
     private int myEastExit;
     private int myWestExit;
+
+    private Room myNorthNeighbor;
+    private Room mySouthNeighbor;
+    private Room myEastNeighbor;
+    private Room myWestNeighbor;
 
     public Room(int theRoomID, String theName) {
         myRoomID = theRoomID;
@@ -58,7 +64,7 @@ public class Room {
             myRoomObjects.add(new Wall((GRID_WIDTH - 1) * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE)); // Right wall
         }
     }
-
+    //TargetRoomId is the room this door will open into.
     public void addDoor(int theDirection, int theTargetRoomId) {
         int doorX = 0;
         int doorY = 0;

@@ -1,5 +1,6 @@
 package drippyspelunk.model.dungeon;
 
+import Z_Other.DungeonTest;
 import drippyspelunk.model.dungeon.entity.*;
 import drippyspelunk.model.dungeon.entity.asset.Door;
 import drippyspelunk.model.dungeon.entity.asset.Wall;
@@ -20,7 +21,8 @@ import java.util.Map;
  * Logic for the Dungeon Crawler.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @author Mark Malyshev
+ * @version 1.1
  */
 public class DungeonCrawlerLogic {
 
@@ -44,17 +46,75 @@ public class DungeonCrawlerLogic {
 
     public void init() {
         DungeonCrawlerGenerator generator = new DungeonCrawlerGenerator();
-        this.myRooms = generator.createDungeon();
+        DungeonTest DT = new DungeonTest();
 
-        setCurrentRoom(myRooms.get(1));
+        //This information will later be defined by the hardness setting
+        int grid_size_i = 20;
+        int grid_size_j = 20;
+
+        int starting_pos_x = 2;
+        int starting_pos_y = 2;  //must be both even
+        int ending_pos_x = 2;
+        int ending_pos_y = 18;   //must be both even
+        double room_percent = 1;  // between 1 and 0.01
+        int traps = 3;
+        int potions = 4;
+        int bombs = 3;
+        int monsters = 7;
+        int pillar_amount = 4;
+        int[][] Grid = new int[grid_size_i][grid_size_j];
+        // Starting position
+        Grid[ending_pos_x][ending_pos_y] = -2;
+
+        // Map generated
+        while(true) { //Generates maps until a relatively empty one appears
+            Grid = new int[grid_size_i][grid_size_j];
+            Grid[ending_pos_x][ending_pos_y] = -2;
+            Grid = DT.generateGridPillars(Grid, starting_pos_x, starting_pos_y, pillar_amount);
+            //DT.printGrid(Grid);
+            //System.out.println(DT.sumGrid(Grid));
+            if (DT.sumGrid(Grid) <= grid_size_i * grid_size_j * room_percent) {
+                break;
+            }
+        }
+        DT.populateRooms(traps, potions, bombs, monsters, Grid);
+        // starting position relabeled
+        Grid[ending_pos_x][ending_pos_y] = 10;
+        // Ending Position
+        Grid[starting_pos_x][starting_pos_y] = 9;
+
+        DT.asciiGrid(Grid);
+
+        this.myRooms = generator.createDungeonFromGrid(Grid);
+
+        setCurrentRoom(myRooms.get(42));
 
         myPlayer = new Player(myCurrentRoom.getSpawnPoint().x, myCurrentRoom.getSpawnPoint().y);
         myTickCounter = 0;
 
-        Room room2 = myRooms.get(2);
+        Room room2 = myRooms.get(44);
         if (room2 != null) {
             room2.addObject(new Enemy(Room.TILE_SIZE * 5, Room.TILE_SIZE * 5, 32, 32, "Impostor"));
-            room2.addObject(new Enemy(Room.TILE_SIZE * 8, Room.TILE_SIZE * 8, 32, 32, "Imposter"));
+        }
+        Room room3 = myRooms.get(82);
+        if (room3 != null) {
+            room3.addObject(new Enemy(Room.TILE_SIZE * 8, Room.TILE_SIZE * 8, 32, 32, "Imposter"));
+            room3.addObject(new Enemy(Room.TILE_SIZE * 5, Room.TILE_SIZE * 5, 32, 32, "Imposter"));
+
+        }
+        Room room4 = myRooms.get(40);
+        if (room4 != null) {
+            room4.addObject(new Enemy(Room.TILE_SIZE * 8, Room.TILE_SIZE * 8, 32, 32, "Imposter"));
+            room4.addObject(new Enemy(Room.TILE_SIZE * 5, Room.TILE_SIZE * 8, 32, 32, "Imposter"));
+            room4.addObject(new Enemy(Room.TILE_SIZE * 5, Room.TILE_SIZE * 5, 32, 32, "Imposter"));
+        }
+        Room room5 = myRooms.get(2);
+        if (room5 != null) {
+            room5.addObject(new Enemy(Room.TILE_SIZE * 8, Room.TILE_SIZE * 8, 32, 32, "Imposter"));
+            room5.addObject(new Enemy(Room.TILE_SIZE * 5, Room.TILE_SIZE * 8, 32, 32, "Imposter"));
+            room5.addObject(new Enemy(Room.TILE_SIZE * 5, Room.TILE_SIZE * 5, 32, 32, "Imposter"));
+            room5.addObject(new Enemy(Room.TILE_SIZE * 8, Room.TILE_SIZE * 5, 32, 32, "Imposter"));
+
         }
     }
 

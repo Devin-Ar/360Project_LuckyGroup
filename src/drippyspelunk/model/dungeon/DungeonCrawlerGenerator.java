@@ -9,14 +9,58 @@ import java.util.Map;
  * Temporary generator class for testing.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @author Mark Malyshev
+ * @version 1.1
  */
 public class DungeonCrawlerGenerator {
+
+    public Map<Integer, Room> createDungeonFromGrid(int[][] Grid){
+        Map<Integer, Room> rooms = new HashMap<>();
+
+        // Interior
+        // size of grid should be at least 6x6
+        for(int i = 0; i< Grid.length;i=i+2){
+            for(int j = 0; j< Grid[i].length;j=j+2){
+
+                if(Grid[i][j] >= 2){
+
+                    int roomID = i*Grid.length + j;
+                    String roomName = String.valueOf(roomID);
+                    Room temp_room = new Room(roomID, roomName);
+
+                    // add all 4 doors
+                    //check these directions
+                    if(i+2 <= Grid.length) {
+                        if (Grid[i + 1][j] == 1) { //North
+                            temp_room.addDoor(1, (i + 2) * Grid.length + j);
+                        }
+                    }
+                    if(j+2 <= Grid[i].length) {
+                        if (Grid[i][j + 1] == 1) { //East
+                            temp_room.addDoor(2, (i) * Grid.length + j + 2);
+                        }
+                    }
+                    if(i-2 >= 0) {
+                        if (Grid[i - 1][j] == 1) { //South
+                            temp_room.addDoor(0, (i - 2) * Grid.length + j);
+                        }
+                    }
+                    if(j-2 >= 0) {
+                        if (Grid[i][j - 1] == 1) { //West
+                            temp_room.addDoor(3, (i) * Grid.length + j - 2);
+                        }
+                    }
+                    rooms.put(roomID,temp_room);
+                }
+            }
+        }
+        return rooms;
+    }
 
     public Map<Integer, Room> createDungeon() {
         Map<Integer, Room> rooms = new HashMap<>();
 
-        Room room1 = new Room(1, "Room1 ");
+        Room room1 = new Room(1, "Room 1");
         Room room2 = new Room(2, "Room 2");
         Room room3 = new Room(3, "Room 3");
         Room room4 = new Room(4, "Room 4");

@@ -20,7 +20,7 @@ public class Main {
         int bombs = 3;
         int monsters = 7;
 
-        int pillar_amount = 10;
+        int pillar_amount = 4;
 
         int[][] Grid = new int[grid_size_i][grid_size_j];
         // Starting position
@@ -32,7 +32,7 @@ public class Main {
             Grid[ending_pos_x][ending_pos_y] = -2;
             Grid = DT.generateGridPillars(Grid, starting_pos_x, starting_pos_y, pillar_amount);
             //DT.printGrid(Grid);
-            System.out.println(DT.sumGrid(Grid));
+            //System.out.println(DT.sumGrid(Grid));
             if (DT.sumGrid(Grid) <= grid_size_i * grid_size_j * room_percent) {
                 break;
             }
