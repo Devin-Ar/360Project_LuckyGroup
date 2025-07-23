@@ -92,30 +92,6 @@ public class DungeonCrawlerLogic {
         myPlayer = new Player(myCurrentRoom.getSpawnPoint().x, myCurrentRoom.getSpawnPoint().y);
         myTickCounter = 0;
 
-        Room room2 = myRooms.get(44);
-        if (room2 != null) {
-            room2.addObject(new Enemy(Room.TILE_SIZE * 5, Room.TILE_SIZE * 5, 32, 32, "Impostor"));
-        }
-        Room room3 = myRooms.get(82);
-        if (room3 != null) {
-            room3.addObject(new Enemy(Room.TILE_SIZE * 8, Room.TILE_SIZE * 8, 32, 32, "Imposter"));
-            room3.addObject(new Enemy(Room.TILE_SIZE * 5, Room.TILE_SIZE * 5, 32, 32, "Imposter"));
-
-        }
-        Room room4 = myRooms.get(40);
-        if (room4 != null) {
-            room4.addObject(new Enemy(Room.TILE_SIZE * 8, Room.TILE_SIZE * 8, 32, 32, "Imposter"));
-            room4.addObject(new Enemy(Room.TILE_SIZE * 5, Room.TILE_SIZE * 8, 32, 32, "Imposter"));
-            room4.addObject(new Enemy(Room.TILE_SIZE * 5, Room.TILE_SIZE * 5, 32, 32, "Imposter"));
-        }
-        Room room5 = myRooms.get(2);
-        if (room5 != null) {
-            room5.addObject(new Enemy(Room.TILE_SIZE * 8, Room.TILE_SIZE * 8, 32, 32, "Imposter"));
-            room5.addObject(new Enemy(Room.TILE_SIZE * 5, Room.TILE_SIZE * 8, 32, 32, "Imposter"));
-            room5.addObject(new Enemy(Room.TILE_SIZE * 5, Room.TILE_SIZE * 5, 32, 32, "Imposter"));
-            room5.addObject(new Enemy(Room.TILE_SIZE * 8, Room.TILE_SIZE * 5, 32, 32, "Imposter"));
-
-        }
     }
 
     public void update(long theElapsedTime) {

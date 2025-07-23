@@ -1,6 +1,7 @@
 package drippyspelunk.model.dungeon;
 
 import drippyspelunk.model.dungeon.entity.asset.Door;
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -27,6 +28,10 @@ public class DungeonCrawlerGenerator {
                     int roomID = i*Grid.length + j;
                     String roomName = String.valueOf(roomID);
                     Room temp_room = new Room(roomID, roomName);
+
+                    if(Grid[i][j] == 8){
+                        temp_room.addObject(new Enemy(Room.TILE_SIZE * 5, Room.TILE_SIZE * 5, 32, 32, "Impostor"));
+                    }
 
                     // add all 4 doors
                     //check these directions
