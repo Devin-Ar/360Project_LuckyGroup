@@ -9,7 +9,7 @@ import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
  * Manages the state of the application and allows for scene changes.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @version 1.2
  */
 public class StateManager {
 
@@ -71,11 +71,14 @@ public class StateManager {
         System.out.println("Transitioned to Dungeon Crawler.");
     }
 
-    public int getGuiScale() {
-        return myGuiScale;
-    }
-
     public IState getCurrentScene() {
         return myCurrentScene;
     }
+
+    public void toggleGamePause() {
+        if (myDriver != null) {
+            myDriver.togglePause();
+        }
+    }
+
 }

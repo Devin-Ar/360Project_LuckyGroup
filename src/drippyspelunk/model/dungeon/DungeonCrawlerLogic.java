@@ -22,7 +22,7 @@ import java.util.Map;
  *
  * @author Devin Arroyo
  * @author Mark Malyshev
- * @version 1.2
+ * @version 1.3
  */
 public class DungeonCrawlerLogic {
 
@@ -85,7 +85,7 @@ public class DungeonCrawlerLogic {
 
         DT.asciiGrid(Grid);
 
-        this.myRooms = generator.createDungeonFromGrid(Grid);
+        myRooms = generator.createDungeonFromGrid(Grid);
 
         setCurrentRoom(myRooms.get(42));
 
@@ -202,8 +202,8 @@ public class DungeonCrawlerLogic {
     }
 
     public void setCurrentRoom(Room newRoom) {
-        Room oldRoom = this.myCurrentRoom;
-        this.myCurrentRoom = newRoom;
+        Room oldRoom = myCurrentRoom;
+        myCurrentRoom = newRoom;
         myPCS.firePropertyChange(CURRENT_ROOM_PROPERTY, oldRoom, newRoom);
     }
 

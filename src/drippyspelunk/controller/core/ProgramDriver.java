@@ -4,11 +4,13 @@ import drippyspelunk.controller.input.IController;
 import drippyspelunk.controller.states.IState;
 import drippyspelunk.view.ApplicationWindow;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 /**
  * The driver of the program. Handles the application so things like framerate and multithreading exist.
  *
  * @author Devin Arroyo
- * @version 1.1
+ * @version 1.3
  */
 public class ProgramDriver implements Runnable {
 
@@ -21,7 +23,7 @@ public class ProgramDriver implements Runnable {
     private Thread myLogicThread;
     private volatile boolean myIsRunning = false;
     private volatile IState myCurrentScene;
-
+    private final AtomicBoolean myIsPaused = new AtomicBoolean(false);
     boolean myIsUndecorated = true; // temp variable before a config file
 
     // Removed a lot of comments, see Sprint 1 for details
@@ -93,7 +95,9 @@ public class ProgramDriver implements Runnable {
             IState sceneToUpdate = myCurrentScene;
 
             if (sceneToUpdate != null) {
-                sceneToUpdate.update(updateLength);
+                if (!myIsPaused.get()) {
+                    sceneToUpdate.update(updateLength);
+                }
                 sceneToUpdate.render(now);
             }
 
@@ -116,5 +120,10 @@ public class ProgramDriver implements Runnable {
 
     public int getGuiScale() {
         return GUI_SCALE;
+    }
+
+    public void togglePause() {
+        myIsPaused.set(!myIsPaused.get());
+        System.out.println("Game Pause Toggled.");
     }
 }

@@ -18,7 +18,7 @@ import java.util.List;
  * The view of the dungeon crawler. Just the game, no bars.
  *
  * @author Devin Arroyo
- * @version 1.1
+ * @version 1.2
  */
 public class DungeonCrawlerView extends JPanel implements PropertyChangeListener {
 
@@ -32,9 +32,9 @@ public class DungeonCrawlerView extends JPanel implements PropertyChangeListener
 
 
     public DungeonCrawlerView(DungeonCrawlerLogic theLogic, int logicalWidth, int logicalHeight, int theGuiScale) {
-        this.myModel = theLogic;
-        this.myGuiScale = theGuiScale;
-        this.myModel.addPropertyChangeListener(this);
+        myModel = theLogic;
+        myGuiScale = theGuiScale;
+        myModel.addPropertyChangeListener(this);
 
         // Set preferred size to the exact logical game dimensions (from DungeonCrawlerLogic)
         setPreferredSize(new Dimension(logicalWidth * myGuiScale, logicalHeight * myGuiScale));
