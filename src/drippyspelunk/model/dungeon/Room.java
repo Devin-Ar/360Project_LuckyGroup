@@ -1,5 +1,6 @@
 package drippyspelunk.model.dungeon;
 
+import drippyspelunk.model.dungeon.entity.GameObjectFactory;
 import drippyspelunk.model.dungeon.entity.asset.Door;
 import drippyspelunk.model.dungeon.entity.GameObject;
 import drippyspelunk.model.dungeon.entity.asset.Wall;
@@ -15,7 +16,7 @@ import java.awt.Rectangle;
  *
  * @author Devin Arroyo
  * @author Mark Malyshev
- * @version 1.1
+ * @version 1.2
  */
 public class Room {
 
@@ -54,14 +55,18 @@ public class Room {
 
         // Top and Bottom Walls
         for (int x = 0; x < GRID_WIDTH; x++) {
-            myRoomObjects.add(new Wall(x * TILE_SIZE, 0, TILE_SIZE, TILE_SIZE)); // Top wall
-            myRoomObjects.add(new Wall(x * TILE_SIZE, (GRID_HEIGHT - 1) * TILE_SIZE, TILE_SIZE, TILE_SIZE)); // Bottom wall
+            myRoomObjects.add(GameObjectFactory.createGameObject(
+                    GameObjectFactory.TYPE_WALL, x * TILE_SIZE, 0, TILE_SIZE, TILE_SIZE));
+            myRoomObjects.add(GameObjectFactory.createGameObject(
+                    GameObjectFactory.TYPE_WALL,x * TILE_SIZE, (GRID_HEIGHT - 1) * TILE_SIZE, TILE_SIZE, TILE_SIZE));
         }
 
         // Left and Right Walls
         for (int y = 1; y < GRID_HEIGHT - 1; y++) {
-            myRoomObjects.add(new Wall(0, y * TILE_SIZE, TILE_SIZE, TILE_SIZE)); // Left wall
-            myRoomObjects.add(new Wall((GRID_WIDTH - 1) * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE)); // Right wall
+            myRoomObjects.add(GameObjectFactory.createGameObject(
+                    GameObjectFactory.TYPE_WALL, 0, y * TILE_SIZE, TILE_SIZE, TILE_SIZE));
+            myRoomObjects.add(GameObjectFactory.createGameObject(
+                    GameObjectFactory.TYPE_WALL, (GRID_WIDTH - 1) * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE));
         }
     }
     //TargetRoomId is the room this door will open into.
@@ -127,7 +132,14 @@ public class Room {
         myRoomObjects.removeAll(wallsToRemove);
 
         // Add the new door
-        Door newDoor = new Door(doorX, doorY, doorWidth, doorHeight, theTargetRoomId, theDirection);
+        Door newDoor = (Door) GameObjectFactory.createGameObject(
+                GameObjectFactory.TYPE_DOOR,
+                doorX,
+                doorY,
+                doorWidth,
+                doorHeight,
+                theTargetRoomId,
+                theDirection);
         myRoomObjects.add(newDoor);
         myRoomDoors.add(newDoor);
     }

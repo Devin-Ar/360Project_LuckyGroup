@@ -1,7 +1,7 @@
 package drippyspelunk.model.dungeon;
 
+import drippyspelunk.model.dungeon.entity.GameObjectFactory;
 import drippyspelunk.model.dungeon.entity.asset.Door;
-import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -11,7 +11,7 @@ import java.util.Map;
  *
  * @author Devin Arroyo
  * @author Mark Malyshev
- * @version 1.1
+ * @version 1.2
  */
 public class DungeonCrawlerRoomConnectionsGenerator {
 
@@ -30,7 +30,13 @@ public class DungeonCrawlerRoomConnectionsGenerator {
                     Room temp_room = new Room(roomID, roomName);
 
                     if(Grid[i][j] == 8){
-                        temp_room.addObject(new Enemy(Room.TILE_SIZE * 5, Room.TILE_SIZE * 5, 32, 32, "Impostor"));
+                        temp_room.addObject(GameObjectFactory.createGameObject(
+                                GameObjectFactory.TYPE_ENEMY,
+                                Room.TILE_SIZE * 5,
+                                Room.TILE_SIZE * 5,
+                                32,
+                                32,
+                                "Impostor"));
                     }
 
                     // add all 4 doors

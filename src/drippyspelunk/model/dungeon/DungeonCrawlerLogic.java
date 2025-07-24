@@ -21,7 +21,7 @@ import java.util.Map;
  *
  * @author Devin Arroyo
  * @author Mark Malyshev
- * @version 1.1
+ * @version 1.2
  */
 public class DungeonCrawlerLogic {
 
@@ -88,7 +88,12 @@ public class DungeonCrawlerLogic {
 
         setCurrentRoom(myRooms.get(42));
 
-        myPlayer = new Player(myCurrentRoom.getSpawnPoint().x, myCurrentRoom.getSpawnPoint().y);
+        myPlayer = (Player) GameObjectFactory.createGameObject(
+                GameObjectFactory.TYPE_PLAYER,
+                myCurrentRoom.getSpawnPoint().x,
+                myCurrentRoom.getSpawnPoint().y,
+                0,
+                0);
         myTickCounter = 0;
 
     }
