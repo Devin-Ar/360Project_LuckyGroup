@@ -6,7 +6,7 @@ import drippyspelunk.model.dungeon.entity.GameObject;
  * Dungeon Player Object.
  *
  * @author Devin Arroyo
- * @version 1.1
+ * @version 1.2
  */
 public class Player extends GameObject {
 
@@ -44,26 +44,32 @@ public class Player extends GameObject {
 
     @Override
     public void update() {
-        if (myMovingLeft || myMovingRight && myMovingUp || myMovingDown) {
+        if ((myMovingLeft || myMovingRight) && (myMovingUp || myMovingDown)) {
             int diagonalComponentSpeed = (int) (speed * 0.707);
 
             if (myMovingLeft) {
                 myX -= diagonalComponentSpeed;
-            } else if (myMovingRight) {
+            } else {
                 myX += diagonalComponentSpeed;
             }
 
             if (myMovingUp) {
                 myY -= diagonalComponentSpeed;
-            } else if (myMovingDown) {
+            } else {
                 myY += diagonalComponentSpeed;
             }
         } else {
+            if (myMovingLeft) {
+                myX -= speed;
+            }
             if (myMovingRight) {
                 myX += speed;
             }
             if (myMovingUp) {
                 myY -= speed;
+            }
+            if (myMovingDown) {
+                myY += speed;
             }
         }
     }
