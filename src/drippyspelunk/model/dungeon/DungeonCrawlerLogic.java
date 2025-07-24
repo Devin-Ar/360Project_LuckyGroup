@@ -1,6 +1,5 @@
 package drippyspelunk.model.dungeon;
 
-import Z_Other.DungeonTest;
 import drippyspelunk.model.dungeon.entity.*;
 import drippyspelunk.model.dungeon.entity.asset.Door;
 import drippyspelunk.model.dungeon.entity.asset.Wall;
@@ -45,8 +44,8 @@ public class DungeonCrawlerLogic {
     }
 
     public void init() {
-        DungeonCrawlerGenerator generator = new DungeonCrawlerGenerator();
-        DungeonTest DT = new DungeonTest();
+        DungeonCrawlerRoomConnectionsGenerator generator = new DungeonCrawlerRoomConnectionsGenerator();
+        DungeonCrawlerLabyrinthGenerator DT = new DungeonCrawlerLabyrinthGenerator();
 
         //This information will later be defined by the hardness setting
         int grid_size_i = 20;
@@ -165,19 +164,19 @@ public class DungeonCrawlerLogic {
         switch (theEnteredDoor.getDirection()) {
             case Door.NORTH:
                 newY = (Room.GRID_HEIGHT - 2) * Room.TILE_SIZE;
-                newX = theEnteredDoor.getX();
+                newX = myPlayer.getX();
                 break;
             case Door.SOUTH:
                 newY = Room.TILE_SIZE;
-                newX = theEnteredDoor.getX();
+                newX = myPlayer.getX();
                 break;
             case Door.EAST:
                 newX = Room.TILE_SIZE;
-                newY = theEnteredDoor.getY();
+                newY = myPlayer.getY();
                 break;
             case Door.WEST:
                 newX = (Room.GRID_WIDTH - 2) * Room.TILE_SIZE;
-                newY = theEnteredDoor.getY();
+                newY = myPlayer.getY();
                 break;
         }
         return new Point(newX, newY);

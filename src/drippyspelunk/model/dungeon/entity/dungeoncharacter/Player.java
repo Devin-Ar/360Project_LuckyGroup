@@ -6,9 +6,14 @@ import drippyspelunk.model.dungeon.entity.GameObject;
  * Dungeon Player Object.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @version 1.1
  */
 public class Player extends GameObject {
+
+    /**
+     * Represents Cosine at 45 degrees.
+     */
+    private static final double DIAGONAL_SPEED_FACTOR = 0.707;
 
     private boolean myMovingLeft;
     private boolean myMovingRight;
@@ -39,20 +44,29 @@ public class Player extends GameObject {
 
     @Override
     public void update() {
-        if (myMovingLeft) {
-            myX -= speed;
-        }
-        if (myMovingRight) {
-            myX += speed;
-        }
-        if (myMovingUp) {
-            myY -= speed;
-        }
-        if (myMovingDown) {
-            myY += speed;
+        if (myMovingLeft || myMovingRight && myMovingUp || myMovingDown) {
+            int diagonalComponentSpeed = (int) (speed * 0.707);
+
+            if (myMovingLeft) {
+                myX -= diagonalComponentSpeed;
+            } else if (myMovingRight) {
+                myX += diagonalComponentSpeed;
+            }
+
+            if (myMovingUp) {
+                myY -= diagonalComponentSpeed;
+            } else if (myMovingDown) {
+                myY += diagonalComponentSpeed;
+            }
+        } else {
+            if (myMovingRight) {
+                myX += speed;
+            }
+            if (myMovingUp) {
+                myY -= speed;
+            }
         }
     }
-
     public void setMovingLeft(boolean theMovingLeft) {
         myMovingLeft = theMovingLeft;
     }

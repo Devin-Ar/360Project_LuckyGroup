@@ -1,8 +1,8 @@
-package Z_Other;
+package drippyspelunk.model.dungeon;
 
 import java.util.Random;
 
-public class DungeonTest {
+public class DungeonCrawlerLabyrinthGenerator {
     final private Random random = new Random();
 
 

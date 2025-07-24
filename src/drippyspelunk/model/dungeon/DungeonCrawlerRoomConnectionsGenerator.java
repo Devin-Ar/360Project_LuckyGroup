@@ -13,7 +13,7 @@ import java.util.Map;
  * @author Mark Malyshev
  * @version 1.1
  */
-public class DungeonCrawlerGenerator {
+public class DungeonCrawlerRoomConnectionsGenerator {
 
     public Map<Integer, Room> createDungeonFromGrid(int[][] Grid){
         Map<Integer, Room> rooms = new HashMap<>();
