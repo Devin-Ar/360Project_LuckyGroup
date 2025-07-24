@@ -1,7 +1,8 @@
 package drippyspelunk.model.dungeon;
 
-import drippyspelunk.model.dungeon.entity.GameObjectFactory;
+import drippyspelunk.model.dungeon.factory.GameObjectFactory;
 import drippyspelunk.model.dungeon.entity.asset.Door;
+import drippyspelunk.model.dungeon.factory.PotionFactory;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -37,6 +38,37 @@ public class DungeonCrawlerRoomConnectionsGenerator {
                                 32,
                                 32,
                                 "Impostor"));
+                        temp_room.addObject(GameObjectFactory.createGameObject(
+                                GameObjectFactory.TYPE_BOMB,
+                                Room.TILE_SIZE * 6,
+                                Room.TILE_SIZE * 5,
+                                32,
+                                32));
+                        temp_room.addObject(GameObjectFactory.createGameObject(
+                                GameObjectFactory.TYPE_BREAKABLE_WALL,
+                                Room.TILE_SIZE * 5,
+                                Room.TILE_SIZE * 6,
+                                32,
+                                32));
+                        temp_room.addObject(GameObjectFactory.createGameObject(
+                                GameObjectFactory.TYPE_CHEST,
+                                Room.TILE_SIZE * 6,
+                                Room.TILE_SIZE * 6,
+                                32,
+                                32));
+                        temp_room.addObject(GameObjectFactory.createGameObject(
+                                GameObjectFactory.TYPE_TRAP,
+                                Room.TILE_SIZE * 7,
+                                Room.TILE_SIZE * 5,
+                                32,
+                                32));
+                        temp_room.addObject(PotionFactory.createPotion(
+                                PotionFactory.TYPE_HEALING,
+                                Room.TILE_SIZE * 7,
+                                Room.TILE_SIZE * 6,
+                                32,
+                                32,
+                                0));
                     }
 
                     // add all 4 doors
@@ -68,6 +100,8 @@ public class DungeonCrawlerRoomConnectionsGenerator {
         return rooms;
     }
 
+    // The original dungeon generator. Not used anymore but good as reference.
+    /*
     public Map<Integer, Room> createDungeon() {
         Map<Integer, Room> rooms = new HashMap<>();
 
@@ -105,4 +139,6 @@ public class DungeonCrawlerRoomConnectionsGenerator {
 
         return rooms;
     }
+
+     */
 }

@@ -2,8 +2,7 @@ package drippyspelunk.view;
 
 import drippyspelunk.model.dungeon.*;
 import drippyspelunk.model.dungeon.entity.*;
-import drippyspelunk.model.dungeon.entity.asset.Door;
-import drippyspelunk.model.dungeon.entity.asset.Wall;
+import drippyspelunk.model.dungeon.entity.asset.*;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
 
@@ -19,7 +18,7 @@ import java.util.List;
  * The view of the dungeon crawler. Just the game, no bars.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @version 1.1
  */
 public class DungeonCrawlerView extends JPanel implements PropertyChangeListener {
 
@@ -86,6 +85,26 @@ public class DungeonCrawlerView extends JPanel implements PropertyChangeListener
                 }
                 case Enemy enemy -> {
                     g2d.setColor(Color.RED);
+                    g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
+                }
+                case HealthPotion healthpotion -> {
+                    g2d.setColor(Color.PINK);
+                    g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
+                }
+                case Bomb bomb -> {
+                    g2d.setColor(Color.GRAY);
+                    g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
+                }
+                case BreakableWall breakablewall -> {
+                g2d.setColor(Color.ORANGE);
+                    g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
+                }
+                case Chest chest -> {
+                    g2d.setColor(Color.BLUE);
+                    g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
+                }
+                case Trap trap -> {
+                    g2d.setColor(Color.BLACK);
                     g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
                 }
                 default -> {

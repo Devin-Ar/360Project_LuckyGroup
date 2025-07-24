@@ -5,6 +5,7 @@ import drippyspelunk.model.dungeon.entity.asset.Door;
 import drippyspelunk.model.dungeon.entity.asset.Wall;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
+import drippyspelunk.model.dungeon.factory.GameObjectFactory;
 
 import java.awt.Point;
 import java.awt.Rectangle;

@@ -1,6 +1,6 @@
 package drippyspelunk.model.dungeon;
 
-import drippyspelunk.model.dungeon.entity.GameObjectFactory;
+import drippyspelunk.model.dungeon.factory.GameObjectFactory;
 import drippyspelunk.model.dungeon.entity.asset.Door;
 import drippyspelunk.model.dungeon.entity.GameObject;
 import drippyspelunk.model.dungeon.entity.asset.Wall;

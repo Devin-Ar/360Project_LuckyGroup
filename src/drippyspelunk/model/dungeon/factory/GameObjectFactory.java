@@ -1,7 +1,7 @@
-package drippyspelunk.model.dungeon.entity;
+package drippyspelunk.model.dungeon.factory;
 
-import drippyspelunk.model.dungeon.entity.asset.Door;
-import drippyspelunk.model.dungeon.entity.asset.Wall;
+import drippyspelunk.model.dungeon.entity.GameObject;
+import drippyspelunk.model.dungeon.entity.asset.*;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
 
@@ -9,7 +9,7 @@ import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
  * A factory class for creating GameObject instances
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @version 1.1
  */
 public class GameObjectFactory {
 
@@ -17,6 +17,10 @@ public class GameObjectFactory {
     public static final String TYPE_ENEMY = "enemy";
     public static final String TYPE_PLAYER = "player";
     public static final String TYPE_WALL = "wall";
+    public static final String TYPE_BOMB = "bomb";
+    public static final String TYPE_TRAP = "trap";
+    public static final String TYPE_CHEST = "chest";
+    public static final String TYPE_BREAKABLE_WALL = "breakable_wall";
 
     public static GameObject createGameObject(String theType,
                                               int theX,
@@ -48,6 +52,14 @@ public class GameObjectFactory {
                     throw new IllegalArgumentException("Door Spawn Failed, invalid parameters.");
                 }
             }
+
+            case TYPE_BOMB -> new Bomb(theX, theY, theWidth, theHeight);
+
+            case TYPE_TRAP -> new Trap(theX, theY, theWidth, theHeight);
+
+            case TYPE_CHEST -> new Chest(theX, theY, theWidth, theHeight);
+
+            case TYPE_BREAKABLE_WALL -> new BreakableWall(theX, theY, theWidth, theHeight);
 
             default -> throw new IllegalArgumentException("Unknown GameObject type: " + theType);
         };
