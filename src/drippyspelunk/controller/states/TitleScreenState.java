@@ -1,6 +1,7 @@
 package drippyspelunk.controller.states;
 
 
+import drippyspelunk.audio.*;
 import drippyspelunk.controller.core.StateManager;
 import drippyspelunk.controller.input.IController;
 import drippyspelunk.controller.input.TitleScreenController;
@@ -42,6 +43,7 @@ public class TitleScreenState implements IState {
     @Override
     public void activate() {
         System.out.println("Title Screen Activated");
+        AudioManager.playMusicForState(GameState.TITLE_SCREEN);
     }
 
     @Override

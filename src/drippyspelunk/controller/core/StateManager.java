@@ -1,15 +1,15 @@
 package drippyspelunk.controller.core;
 
-import drippyspelunk.controller.states.DungeonCrawlerState;
-import drippyspelunk.controller.states.IState;
-import drippyspelunk.controller.states.TitleScreenState;
+import drippyspelunk.audio.*;
+import drippyspelunk.controller.states.*;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
 
 /**
  * Manages the state of the application and allows for scene changes.
  *
  * @author Devin Arroyo
- * @version 1.2
+ * @author David Norman
+ * @version 1.3
  */
 public class StateManager {
 
@@ -78,6 +78,10 @@ public class StateManager {
     public void toggleGamePause() {
         if (myDriver != null) {
             myDriver.togglePause();
+            // Handles audio during pause
+            if(myCurrentScene instanceof DungeonCrawlerState) {
+                AudioManager.playMusicForState(GameState.PAUSE_MENU);
+            }
         }
     }
 

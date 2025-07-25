@@ -1,5 +1,6 @@
 package drippyspelunk.controller.input;
 
+import drippyspelunk.audio.AudioManager;
 import drippyspelunk.controller.core.StateManager;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
 import drippyspelunk.view.DungeonCrawlerView;
@@ -10,7 +11,8 @@ import java.awt.event.KeyEvent;
  * Controls for the dungeon crawler.
  *
  * @author Devin Arroyo
- * @version 1.3
+ * @author David Norman
+ * @version 1.4
  */
 public class DungeonCrawlerController implements IController {
 
@@ -36,12 +38,30 @@ public class DungeonCrawlerController implements IController {
         final int key = theEvent.getKeyCode();
 
         switch (key) {
-            case KeyEvent.VK_A, KeyEvent.VK_LEFT -> myLogic.playerMoveLeft(true);
-            case KeyEvent.VK_D, KeyEvent.VK_RIGHT -> myLogic.playerMoveRight(true);
-            case KeyEvent.VK_S, KeyEvent.VK_DOWN -> myLogic.playerMoveDown(true);
-            case KeyEvent.VK_W, KeyEvent.VK_UP -> myLogic.playerMoveUp(true);
-            case KeyEvent.VK_P -> myStateManager.toggleGamePause();
-            case KeyEvent.VK_ESCAPE -> myStateManager.goToTitleScreen();
+            case KeyEvent.VK_A, KeyEvent.VK_LEFT -> {
+                myLogic.playerMoveLeft(true);
+                AudioManager.playFootstep();
+            }
+            case KeyEvent.VK_D, KeyEvent.VK_RIGHT -> {
+                myLogic.playerMoveRight(true);
+                AudioManager.playFootstep();
+            }
+            case KeyEvent.VK_S, KeyEvent.VK_DOWN -> {
+                myLogic.playerMoveDown(true);
+                AudioManager.playFootstep();
+            }
+            case KeyEvent.VK_W, KeyEvent.VK_UP -> {
+                myLogic.playerMoveUp(true);
+                AudioManager.playFootstep();
+            }
+            case KeyEvent.VK_P -> {
+                AudioManager.playMenuSelect();
+                myStateManager.toggleGamePause();
+            }
+            case KeyEvent.VK_ESCAPE -> {
+                AudioManager.playMenuSelect();
+                myStateManager.goToTitleScreen();
+            }
             default -> {
             }
         }

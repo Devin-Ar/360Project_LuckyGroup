@@ -1,5 +1,6 @@
 package drippyspelunk.controller.states;
 
+import drippyspelunk.audio.*;
 import drippyspelunk.controller.core.StateManager;
 import drippyspelunk.controller.input.DungeonCrawlerController;
 import drippyspelunk.controller.input.IController;
@@ -65,11 +66,16 @@ public class DungeonCrawlerState implements IState {
     @Override
     public void activate() {
         System.out.println("Dungeon Crawler Activated");
+        AudioManager.playMusicForState(GameState.GAMEPLAY);
     }
 
     @Override
     public void deactivate() {
         System.out.println("Dungeon Crawler Deactivated");
+        //Handles the Pause Menu audio
+        if(AudioManager.getCurrentState() == GameState.GAMEPLAY) {
+            AudioManager.playMusicForState(GameState.PAUSE_MENU);
+        }
     }
 
     @Override
