@@ -10,7 +10,8 @@ import javax.swing.SwingUtilities;
  * Main for application.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @author David Norman
+ * @version 1.1
  */
 public class Main {
     public static void main(String[] theArgs) {

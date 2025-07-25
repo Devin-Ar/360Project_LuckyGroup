@@ -1,5 +1,6 @@
 package drippyspelunk.model.dungeon;
 
+import drippyspelunk.audio.AudioManager;
 import drippyspelunk.model.dungeon.entity.*;
 import drippyspelunk.model.dungeon.entity.asset.Door;
 import drippyspelunk.model.dungeon.entity.asset.Wall;
@@ -22,7 +23,8 @@ import java.util.Map;
  *
  * @author Devin Arroyo
  * @author Mark Malyshev
- * @version 1.3
+ * @author David Norman
+ * @version 1.4
  */
 public class DungeonCrawlerLogic {
 
@@ -147,6 +149,8 @@ public class DungeonCrawlerLogic {
 
         for (Door door : myCurrentRoom.getDoorsInRoom()) {
             if (playerBounds.intersects(door.getBounds())) {
+                AudioManager.playDoorOpen();
+
                 int targetRoomId = door.getTargetRoomId();
                 Room targetRoom = myRooms.get(targetRoomId);
 
@@ -221,24 +225,28 @@ public class DungeonCrawlerLogic {
 
     public void playerMoveLeft(boolean pressed) {
         if (myPlayer != null) {
+            AudioManager.playFootstep();
             myPlayer.setMovingLeft(pressed);
         }
     }
 
     public void playerMoveRight(boolean pressed) {
         if (myPlayer != null) {
+            AudioManager.playFootstep();
             myPlayer.setMovingRight(pressed);
         }
     }
 
     public void playerMoveUp(boolean pressed) {
         if (myPlayer != null) {
+            AudioManager.playFootstep();
             myPlayer.setMovingUp(pressed);
         }
     }
 
     public void playerMoveDown(boolean pressed) {
         if (myPlayer != null) {
+            AudioManager.playFootstep();
             myPlayer.setMovingDown(pressed);
         }
     }

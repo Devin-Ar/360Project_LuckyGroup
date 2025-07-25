@@ -7,7 +7,7 @@ import drippyspelunk.controller.states.GameState;
  * Handles background music, sound effects, and UI sounds.
  *
  * @author David Norman
- * @version 1.0
+ * @version 1.1
  */
 public class AudioManager {
     private static AudioPlayer theCurrentMusic;
@@ -31,6 +31,7 @@ public class AudioManager {
     private static final String POTION_CONSUME_SFX = SFX_PATH + "potion_drink.wav";
     private static final String DOOR_OPEN_SFX = SFX_PATH + "door_open.wav";
     private static final String TREASURE_SFX = SFX_PATH + "treasure_pickup.wav";
+    private static final String PILLAR_FOUND_SFX = SFX_PATH + "pillar_found.wav";
 
     // UI sound file
     private static final String MENU_SELECT_SFX = UI_PATH + "menu_select.wav";
@@ -95,7 +96,7 @@ public class AudioManager {
      */
     public static void resumeMusic() {
         if (theCurrentMusic != null) {
-            theCurrentMusic.setVolume(0.7f); // Restore normal volume
+            theCurrentMusic.setVolume(0.6f); // Restore normal volume
         }
     }
 
@@ -111,29 +112,29 @@ public class AudioManager {
 
     // Sound Effect Methods
     public static void playFootstep() {
-        AudioPlayer.playSoundEffect(FOOTSTEP_SFX, 0.6f);
+        AudioPlayer.playSoundEffect(FOOTSTEP_SFX, 0.9f);
     }
-
     public static void playBombExplosion() {
         AudioPlayer.playSoundEffect(BOMB_EXPLOSION_SFX, 0.9f);
     }
-
     public static void playPotionConsume() {
         AudioPlayer.playSoundEffect(POTION_CONSUME_SFX, 0.7f);
     }
-
     public static void playDoorOpen() {
         AudioPlayer.playSoundEffect(DOOR_OPEN_SFX, 0.8f);
     }
-
     public static void playTreasurePickup() {
         AudioPlayer.playSoundEffect(TREASURE_SFX, 0.8f);
+    }
+    public static void playPillarFound() {
+        AudioPlayer.playSoundEffect(PILLAR_FOUND_SFX, 0.9f);
     }
 
     // UI Sound Method
     public static void playMenuSelect() {
         AudioPlayer.playSoundEffect(MENU_SELECT_SFX, 0.7f);
     }
+
 
     /**
      * Set master music volume (0.0 to 1.0)

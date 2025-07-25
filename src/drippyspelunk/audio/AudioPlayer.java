@@ -15,8 +15,8 @@ import java.util.Map;
 public class AudioPlayer {
     private Clip myClip;
     private FloatControl myVolumeControl;
-    private static Map<String, Clip> mySoundEffects = new HashMap<>();
-    private static Map<String, AudioPlayer> myMusicPlayers = new HashMap<>();
+    private static final Map<String, Clip> mySoundEffects = new HashMap<>();
+    private static final Map<String, AudioPlayer> myMusicPlayers = new HashMap<>();
     private boolean isLooping = false;
 
     // Default volume levels (0.0 to 1.0)
