@@ -1,55 +1,57 @@
 package drippyspelunk.controller.states;
 
-import drippyspelunk.audio.*;
+import drippyspelunk.controller.audio.*;
 import drippyspelunk.controller.core.StateManager;
 import drippyspelunk.controller.input.DungeonCrawlerController;
 import drippyspelunk.controller.input.IController;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
-import drippyspelunk.view.ControlsPanel;
-import drippyspelunk.view.DungeonCrawlerView;
+import drippyspelunk.view.dungeon.*;
 
 import javax.swing.*;
-import java.awt.*;
 
 /**
  * The state of a Dungeon Crawler instance. needs work.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @version 1.1
  */
 public class DungeonCrawlerState implements IState {
 
+    private static final int MINI_MAP_HEIGHT = 80;
+    private static final int MINI_MAP_WIDTH = 80;
+    private static final int PLAYER_INFORMATION_HEIGHT = 280;
+    private static final int PLAYER_INFORMATION_WIDTH = 80;
+    private static final int CONTROL_PANEL_HEIGHT = 360;
+    private static final int CONTROL_PANEL_WIDTH = 80;
+
+
     private DungeonCrawlerLogic myLogic;
-    private DungeonCrawlerView myView;
     private DungeonCrawlerController myController;
     private StateManager myStateManager;
-    private JPanel myFullPanel;
+    private DungeonScreenPanel myFullPanel;
 
     public DungeonCrawlerState(DungeonCrawlerLogic theLogic, int theGuiScale) {
 
-        this.myLogic = theLogic;
-        int gameViewLogicalWidth = myLogic.getScreenWidth();
-        int gameViewLogicalHeight = myLogic.getScreenHeight();
+        myLogic = theLogic;
 
-        this.myView = new DungeonCrawlerView(myLogic, gameViewLogicalWidth, gameViewLogicalHeight, theGuiScale);
-        this.myStateManager = StateManager.getInstance();
-        this.myController = new DungeonCrawlerController(myLogic, myView, myStateManager);
+        myFullPanel = new DungeonScreenPanel(
+                myLogic,
+                theGuiScale,
+                myLogic.getScreenWidth() * theGuiScale,
+                myLogic.getScreenHeight() * theGuiScale,
+                MINI_MAP_WIDTH * theGuiScale,
+                MINI_MAP_HEIGHT * theGuiScale,
+                PLAYER_INFORMATION_WIDTH * theGuiScale,
+                PLAYER_INFORMATION_HEIGHT * theGuiScale,
+                CONTROL_PANEL_WIDTH * theGuiScale,
+                CONTROL_PANEL_HEIGHT * theGuiScale);
 
-        myFullPanel = new JPanel(new BorderLayout());
-        myFullPanel.add(myView, BorderLayout.CENTER);
+        DungeonScreen dungeonScreenForController = myFullPanel.getDungeonScreen();
 
-        // Re-add the left panel with an empty ControlsPanel at NORTH
-        JPanel leftPanel = new JPanel(new BorderLayout());
-        // This panel could eventually hold character stats or inventory
-        leftPanel.add(new ControlsPanel(80 * theGuiScale, 80 * theGuiScale), BorderLayout.NORTH); // Adjust size as needed
-        leftPanel.add(new ControlsPanel(80 * theGuiScale, gameViewLogicalHeight * theGuiScale - 80 * theGuiScale), BorderLayout.CENTER); // Fill remaining height
-        myFullPanel.add(leftPanel, BorderLayout.WEST);
+        myStateManager = StateManager.getInstance();
+        myController = new DungeonCrawlerController(myLogic, dungeonScreenForController, myStateManager);
 
-        // Re-add the right panel for other controls or minimap
-        // This panel could hold a minimap, combat log, or other UI elements
-        // The height of the East panel should match the logical game height for alignment
-        myFullPanel.add(new ControlsPanel(80 * theGuiScale, gameViewLogicalHeight * theGuiScale), BorderLayout.EAST);
-
+        myLogic.addPropertyChangeListener(dungeonScreenForController);
     }
 
 
@@ -57,12 +59,11 @@ public class DungeonCrawlerState implements IState {
     public void init() {
         System.out.println("Initializing Dungeon Crawler Logic");
         myLogic.init();
-        myView.addNotify();
+        myFullPanel.getDungeonScreen().addNotify();
         System.out.println("Dungeon Crawler Logic Initialized");
     }
 
 
-    // next two for potential pauses
     @Override
     public void activate() {
         System.out.println("Dungeon Crawler Activated");
@@ -70,20 +71,10 @@ public class DungeonCrawlerState implements IState {
     }
 
     @Override
-    public void deactivate() {
-        System.out.println("Dungeon Crawler Deactivated");
-        //Handles the Pause Menu audio
-        if(AudioManager.getCurrentState() == GameState.GAMEPLAY) {
-            AudioManager.playMusicForState(GameState.PAUSE_MENU);
-        }
-    }
-
-    @Override
     public void dispose() {
         System.out.println("Disposing Dungeon Crawler ");
-        myLogic.removePropertyChangeListener(myView);
+        myLogic.removePropertyChangeListener(myFullPanel.getDungeonScreen());
         myLogic = null;
-        myView = null;
         myController = null;
         myStateManager = null;
         myFullPanel = null;
@@ -97,7 +88,7 @@ public class DungeonCrawlerState implements IState {
 
     @Override
     public void render(long theCurrentTime) {
-        myView.render(theCurrentTime);
+        myFullPanel.getDungeonScreen().render(theCurrentTime);
     }
 
     @Override

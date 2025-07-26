@@ -6,7 +6,7 @@ import java.awt.Rectangle;
  * Base object for all Dungeon Crawler instances.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @version 1.1
  */
 public abstract class GameObject {
     protected int myX;
@@ -27,9 +27,6 @@ public abstract class GameObject {
     public void setY(int theY) { myY = theY; }
     public int getWidth() { return myWidth; }
     public int getHeight() { return myHeight; }
-    // Maybe we want things to become bigger or smaller
-    public void setWidth(int theWidth) { myWidth = theWidth; }
-    public void setHeight(int theHeight) { myHeight = theHeight; }
 
     public Rectangle getBounds() {
         return new Rectangle(myX, myY, myWidth, myHeight);

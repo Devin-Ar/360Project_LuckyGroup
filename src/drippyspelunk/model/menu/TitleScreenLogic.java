@@ -8,35 +8,29 @@ import java.beans.PropertyChangeSupport;
  * The Logic for title screen. Not required now, but later for a more complex title. (Loads)
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @version 1.1
  */
 public class TitleScreenLogic {
-    private final PropertyChangeSupport support;
-    private String gameTitle;
+    private final PropertyChangeSupport myPCS = new PropertyChangeSupport(this);
+    private final String myGameTitle;
 
     public static final String GAME_TITLE_PROPERTY = "gameTitle";
 
     public TitleScreenLogic() {
-        this.support = new PropertyChangeSupport(this);
-        this.gameTitle = "Drippy Spelunk"; // Default title
+        myGameTitle = "Drippy Spelunk";
     }
 
     public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
+        myPCS.addPropertyChangeListener(listener);
     }
 
     public void removePropertyChangeListener(PropertyChangeListener listener) {
-        support.removePropertyChangeListener(listener);
+        myPCS.removePropertyChangeListener(listener);
     }
 
     // --- Getters and Setters ---
     public String getGameTitle() {
-        return gameTitle;
+        return myGameTitle;
     }
 
-    public void setGameTitle(String gameTitle) {
-        String oldTitle = this.gameTitle;
-        this.gameTitle = gameTitle;
-        support.firePropertyChange(GAME_TITLE_PROPERTY, oldTitle, gameTitle);
-    }
 }

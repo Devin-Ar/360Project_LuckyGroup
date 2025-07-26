@@ -1,4 +1,4 @@
-package drippyspelunk.view;
+package drippyspelunk.view.dungeon;
 
 import javax.swing.*;
 import java.awt.*;
@@ -9,12 +9,12 @@ import java.awt.*;
  * @author Devin Arroyo
  * @version 1.0
  */
-public class ControlsPanel extends JPanel {
+public class PlayerInformationPanel extends JPanel {
 
-    public ControlsPanel(int theWidth, int theHeight) {
+    public PlayerInformationPanel(int theWidth, int theHeight) {
 
         setPreferredSize(new Dimension(theWidth, theHeight));
-        setBackground(Color.DARK_GRAY.darker());
+        setBackground(Color.ORANGE.darker());
 
     }
 

@@ -10,14 +10,14 @@ import java.awt.*;
  * A separated application window. For MVC
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @version 1.1
  */
 public class ApplicationWindow {
 
     private final JFrame myFrame;
 
     public ApplicationWindow(boolean theIsUnDecorated) {
-        myFrame = new JFrame();
+        myFrame = new JFrame("Drippy Spelunk");
         myFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         myFrame.setUndecorated(theIsUnDecorated);
         myFrame.setVisible(true);

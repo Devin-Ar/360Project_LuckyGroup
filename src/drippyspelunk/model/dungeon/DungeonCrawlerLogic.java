@@ -1,6 +1,6 @@
 package drippyspelunk.model.dungeon;
 
-import drippyspelunk.audio.AudioManager;
+import drippyspelunk.controller.audio.AudioManager;
 import drippyspelunk.model.dungeon.entity.*;
 import drippyspelunk.model.dungeon.entity.asset.Door;
 import drippyspelunk.model.dungeon.entity.asset.Wall;
@@ -24,7 +24,7 @@ import java.util.Map;
  * @author Devin Arroyo
  * @author Mark Malyshev
  * @author David Norman
- * @version 1.4
+ * @version 1.5
  */
 public class DungeonCrawlerLogic {
 
@@ -149,7 +149,7 @@ public class DungeonCrawlerLogic {
 
         for (Door door : myCurrentRoom.getDoorsInRoom()) {
             if (playerBounds.intersects(door.getBounds())) {
-                AudioManager.playDoorOpen();
+                //AudioManager.playDoorOpen();
 
                 int targetRoomId = door.getTargetRoomId();
                 Room targetRoom = myRooms.get(targetRoomId);
@@ -225,28 +225,28 @@ public class DungeonCrawlerLogic {
 
     public void playerMoveLeft(boolean pressed) {
         if (myPlayer != null) {
-            AudioManager.playFootstep();
+            //AudioManager.playFootstep();
             myPlayer.setMovingLeft(pressed);
         }
     }
 
     public void playerMoveRight(boolean pressed) {
         if (myPlayer != null) {
-            AudioManager.playFootstep();
+            //AudioManager.playFootstep();
             myPlayer.setMovingRight(pressed);
         }
     }
 
     public void playerMoveUp(boolean pressed) {
         if (myPlayer != null) {
-            AudioManager.playFootstep();
+            //AudioManager.playFootstep();
             myPlayer.setMovingUp(pressed);
         }
     }
 
     public void playerMoveDown(boolean pressed) {
         if (myPlayer != null) {
-            AudioManager.playFootstep();
+            //AudioManager.playFootstep();
             myPlayer.setMovingDown(pressed);
         }
     }

@@ -1,6 +1,5 @@
 package drippyspelunk.main;
 
-import drippyspelunk.audio.AudioManager;
 import drippyspelunk.controller.core.ProgramDriver;
 import drippyspelunk.controller.core.StateManager;
 
@@ -11,12 +10,12 @@ import javax.swing.SwingUtilities;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.1
+ * @version 1.2
  */
 public class Main {
     public static void main(String[] theArgs) {
         SwingUtilities.invokeLater(() -> {
-            AudioManager.initialize();
+            //AudioManager.initialize();
 
             ProgramDriver application = new ProgramDriver();
 

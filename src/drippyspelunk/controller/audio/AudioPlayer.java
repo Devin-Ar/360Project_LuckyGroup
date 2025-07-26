@@ -1,4 +1,4 @@
-package drippyspelunk.audio;
+package drippyspelunk.controller.audio;
 
 import javax.sound.sampled.*;
 import java.io.File;

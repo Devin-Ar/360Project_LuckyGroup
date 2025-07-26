@@ -1,7 +1,7 @@
 package drippyspelunk.controller.states;
 
 
-import drippyspelunk.audio.*;
+import drippyspelunk.controller.audio.*;
 import drippyspelunk.controller.core.StateManager;
 import drippyspelunk.controller.input.IController;
 import drippyspelunk.controller.input.TitleScreenController;
@@ -15,7 +15,7 @@ import java.awt.*;
  * State of title screen. Allows future changes.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @version 1.1
  */
 public class TitleScreenState implements IState {
 
@@ -30,7 +30,7 @@ public class TitleScreenState implements IState {
         this.myView = new TitleScreenView(this.myLogic, 640 * theGuiScale, 360 * theGuiScale);
         this.gameStateManager = theStateManager;
         this.myController = new TitleScreenController(this.myLogic, this.myView, this.gameStateManager);
-        
+
         myFullPanel = new JPanel(new BorderLayout());
         myFullPanel.add(myView, BorderLayout.CENTER);
     }
@@ -44,11 +44,6 @@ public class TitleScreenState implements IState {
     public void activate() {
         System.out.println("Title Screen Activated");
         AudioManager.playMusicForState(GameState.TITLE_SCREEN);
-    }
-
-    @Override
-    public void deactivate() {
-        System.out.println("Title Screen Deactivated");
     }
 
     @Override

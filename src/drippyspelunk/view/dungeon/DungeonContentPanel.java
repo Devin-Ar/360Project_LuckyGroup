@@ -1,57 +1,33 @@
-package drippyspelunk.view;
+package drippyspelunk.view.dungeon;
 
-import drippyspelunk.model.dungeon.*;
-import drippyspelunk.model.dungeon.entity.*;
+import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
+import drippyspelunk.model.dungeon.entity.GameObject;
 import drippyspelunk.model.dungeon.entity.asset.*;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
-import java.beans.PropertyChangeEvent;
-import java.beans.PropertyChangeListener;
 import java.util.List;
 
 /**
- * The view of the dungeon crawler. Just the game, no bars.
+ * A panel responsible for drawing the game content (dungeon, characters, items)
+ * within the DungeonCrawlerView's layered pane.
  *
  * @author Devin Arroyo
- * @version 1.2
+ * @version 1.0
  */
-public class DungeonCrawlerView extends JPanel implements PropertyChangeListener {
-
-    // Define how much of the top/bottom is 'off-screen'.
-    // This value is for visual effect only for the top/bottom walls/doors.
-    private static final int WALL_OFFSCREEN_AMOUNT = 28;
+public class DungeonContentPanel extends JPanel { // Class name changed
 
     private final DungeonCrawlerLogic myModel;
     private final int myGuiScale;
+    private final int myWallOffscreenAmount;
 
-
-
-    public DungeonCrawlerView(DungeonCrawlerLogic theLogic, int logicalWidth, int logicalHeight, int theGuiScale) {
+    public DungeonContentPanel(DungeonCrawlerLogic theLogic, int theGuiScale, int theWallOffscreenAmount) {
         myModel = theLogic;
         myGuiScale = theGuiScale;
-        myModel.addPropertyChangeListener(this);
-
-        // Set preferred size to the exact logical game dimensions (from DungeonCrawlerLogic)
-        setPreferredSize(new Dimension(logicalWidth * myGuiScale, logicalHeight * myGuiScale));
-        setBackground(Color.DARK_GRAY);
-        setDoubleBuffered(true);
-
-        addComponentListener(new ComponentAdapter() {
-            @Override
-            public void componentShown(ComponentEvent e) {
-                requestFocusInWindow(); // Request focus when the component becomes visible
-            }
-        });
-
-    }
-
-    public void render(long currentTime) {
-        repaint();
+        myWallOffscreenAmount = theWallOffscreenAmount;
+        setOpaque(false);
     }
 
     @Override
@@ -59,7 +35,7 @@ public class DungeonCrawlerView extends JPanel implements PropertyChangeListener
         super.paintComponent(g);
         Graphics2D g2d = (Graphics2D) g;
 
-        int globalYOffset = WALL_OFFSCREEN_AMOUNT * myGuiScale;
+        int globalYOffset = myWallOffscreenAmount * myGuiScale;
 
         List<GameObject> gameObjectsToDraw = myModel.getCurrentGameObjects();
         for (GameObject obj : gameObjectsToDraw) {
@@ -96,7 +72,7 @@ public class DungeonCrawlerView extends JPanel implements PropertyChangeListener
                     g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
                 }
                 case BreakableWall breakablewall -> {
-                g2d.setColor(Color.ORANGE);
+                    g2d.setColor(Color.ORANGE);
                     g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
                 }
                 case Chest chest -> {
@@ -112,13 +88,6 @@ public class DungeonCrawlerView extends JPanel implements PropertyChangeListener
                     g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
                 }
             }
-        }
-    }
-
-    @Override
-    public void propertyChange(PropertyChangeEvent evt) {
-        if (evt.getPropertyName().equals(DungeonCrawlerLogic.CURRENT_ROOM_PROPERTY)) {
-            repaint();
         }
     }
 }

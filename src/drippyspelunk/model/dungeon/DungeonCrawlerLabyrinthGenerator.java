@@ -2,57 +2,57 @@ package drippyspelunk.model.dungeon;
 
 import java.util.Random;
 
+/**
+ * Generation logic for the dungeon's room layout.
+ *
+ * @author Devin Arroyo
+ * @author Mark Malyshev
+ * @version 1.4
+ */
 public class DungeonCrawlerLabyrinthGenerator {
-    final private Random random = new Random();
+
+    private static final int EMPTY_CELL = 0;
+    private static final int HALLWAY = 1;
+    private static final int BLANK_ROOM = 2;
+    private static final int BLANK_ROOM_TO_PILLAR = 3;
+    private static final int PILLAR_ROOM = 4;
+    private static final int TRAP_ROOM = 5;
+    private static final int POTION_ROOM = 6;
+    private static final int BOMB_ROOM = 7;
+    private static final int MONSTER_ROOM = 8;
+    private static final int STARTING_ROOM = 9;
+    private static final int ENDING_ROOM = 10;
+
+    private final Random random = new Random();
+
+    public int[][] generateGridPillars(int[][] theGrid, int theStartingPosX, int theStartingPosY, int thePillarAmount) {
+        int startI = theStartingPosX;
+        int startJ = theStartingPosY;
 
 
-    //REFACTOR THESE VALUES EVENTUALLY
-    //-2 = original end point
-    //0 = empty cell
-    //1 = hallway
-    //2 = blank room
-    //3 = blank room on path to pillar
-    //4 = pillar room
-    //5 = trap room
-    //6 = potion room
-    //7 = bomb room
-    //8 = monster room
-    //9 = starting room
-    //10= ending room
+        generateGrid(theGrid, startI, startJ, -2);
+        for (int p = 0; p < thePillarAmount; p++) {
+            startI = random.nextInt((theGrid.length - 2) / 2) * 2; // random point
+            startJ = random.nextInt((theGrid[1].length - 2) / 2) * 2; // random point
 
 
-
-    public int[][] generateGridPillars(int[][] Grid, int starting_pos_x, int starting_pos_y, int pillar_amount) {
-        int startI = starting_pos_x; //must be even
-        int startJ = starting_pos_y; //must be even
-
-
-        this.generateGrid(Grid, startI, startJ, -2);
-        for (int p = 0; p < pillar_amount; p++) {
-            this.printGrid(Grid);
-            startI = random.nextInt((Grid.length - 2) / 2) * 2; // random point
-            startJ = random.nextInt((Grid[1].length - 2) / 2) * 2; // random point
-
-
-            Grid[startI][startJ] = 4;
-            this.generateGrid(Grid, startI, startJ, 2);
-            Grid[startI][startJ] = 4;
+            theGrid[startI][startJ] = 4;
+            generateGrid(theGrid, startI, startJ, 2);
+            theGrid[startI][startJ] = 4;
         }
 
 
-        return Grid;
+        return theGrid;
     }
     //Display the Dungeon as an array
 
 
-    public int[][] generateGrid(int[][] Grid, int starting_pos_x, int starting_pos_y, int goal_value) {
-        int startI = starting_pos_x; //must be even
-        int startJ = starting_pos_y; //must be even
+    public void generateGrid(int[][] Grid, int starting_pos_x, int starting_pos_y, int goal_value) {
 
-        int i = startI;
-        int j = startJ;
-        int ii = startI;
-        int jj = startJ;
+        int i = starting_pos_x;
+        int j = starting_pos_y;
+        int ii = starting_pos_x;
+        int jj = starting_pos_y;
         int prevI = i;
         int prevJ = j;
 
@@ -126,45 +126,30 @@ public class DungeonCrawlerLabyrinthGenerator {
             prevI = i;
             prevJ = j;
         }
-
-
-        return Grid;
     }
 
 
-    public int[][] populateRooms(int traps, int potions, int bombs, int monsters, int[][] Grid) {
+    public void populateRooms(int traps, int potions, int bombs, int monsters, int[][] Grid) {
         int[] types = {traps, potions, bombs, monsters};
         int randI;
         int randJ;
         for (int t = 0; t < types.length; t++) {
             for (int r = 0; r < types[t]; r++) {
-                while (true) {
+                do {
                     randI = random.nextInt(Grid.length / 2) * 2;
                     randJ = random.nextInt(Grid.length / 2) * 2;
-                    if (Grid[randI][randJ] == 2 || Grid[randI][randJ] == 3) break;
-                }
+                } while (Grid[randI][randJ] != 2 && Grid[randI][randJ] != 3);
                 Grid[randI][randJ] = t+5;
 
             }
-        }
-        return Grid;
-    }
-
-    //Display the Dungeon as an array
-    public void printGrid(int[][] Grid) {
-        for (int i = 0; i < Grid.length; i++) { // Outer loop for rows
-            for (int j = 0; j < Grid[i].length; j++) { // Inner loop for columns
-                System.out.print(Grid[i][j] + " "); // Print element and a space
-            }
-            System.out.println(); // Newline after each row
         }
     }
 
     //Display the Dungeon as ASCII art
     public void asciiGrid(int[][] Grid) {
-        StringBuilder line1 = new StringBuilder("");
-        StringBuilder line2 = new StringBuilder("");
-        StringBuilder line3 = new StringBuilder("");
+        StringBuilder line1 = new StringBuilder();
+        StringBuilder line2 = new StringBuilder();
+        StringBuilder line3 = new StringBuilder();
 
 
         String Horizontal_Hallway = "═══";
@@ -179,52 +164,52 @@ public class DungeonCrawlerLabyrinthGenerator {
                 for (int j = 0; j < Grid[i].length; j++) { // Inner loop for columns
                     // even j means rooms
                     if (j % 2 == 0) {
-                        if (Grid[i][j] == 0) {
+                        if (Grid[i][j] == EMPTY_CELL) {
                             line1.append(Empty_Room);
                             line2.append(Empty_Room);
                             line3.append(Empty_Room);
                         }
-                        if (Grid[i][j] == 2) { // empty room
+                        if (Grid[i][j] == BLANK_ROOM) {
                             line1.append("┌───┐");
                             line2.append("│   │");
                             line3.append("└───┘");
                         }
-                        if (Grid[i][j] == 3) { // empty room to pillar
+                        if (Grid[i][j] == BLANK_ROOM_TO_PILLAR) {
                             line1.append("┌───┐");
                             line2.append("│ + │");
                             line3.append("└───┘");
                         }
-                        if (Grid[i][j] == 4) { // pillar room
+                        if (Grid[i][j] == PILLAR_ROOM) {
                             line1.append("┌───┐");
                             line2.append("│ P │");
                             line3.append("└───┘");
                         }
-                        if (Grid[i][j] == 5) { // Trap room
+                        if (Grid[i][j] == TRAP_ROOM) {
                             line1.append("┌───┐");
                             line2.append("│ T │");
                             line3.append("└───┘");
                         }
-                        if (Grid[i][j] == 6) { // Potion room
+                        if (Grid[i][j] == POTION_ROOM) {
                             line1.append("┌───┐");
                             line2.append("│ Q │");
                             line3.append("└───┘");
                         }
-                        if (Grid[i][j] == 7) { // Bomb room
+                        if (Grid[i][j] == BOMB_ROOM) {
                             line1.append("┌───┐");
                             line2.append("│ B │");
                             line3.append("└───┘");
                         }
-                        if (Grid[i][j] == 8) {  // Monster Room
+                        if (Grid[i][j] == MONSTER_ROOM) {
                             line1.append("┌───┐");
                             line2.append("│ M │");
                             line3.append("└───┘");
                         }
-                        if (Grid[i][j] == 9) {  //Starting Room
+                        if (Grid[i][j] == STARTING_ROOM) {
                             line1.append("┌───┐");
                             line2.append("│ S │");
                             line3.append("└───┘");
                         }
-                        if (Grid[i][j] == 10) {  //Ending Room
+                        if (Grid[i][j] == ENDING_ROOM) {
                             line1.append("┌───┐");
                             line2.append("│ E │");
                             line3.append("└───┘");
@@ -246,9 +231,9 @@ public class DungeonCrawlerLabyrinthGenerator {
                 System.out.println(line1); // 3 lines in each row
                 System.out.println(line2);
                 System.out.println(line3);
-                line1 = new StringBuilder("");
-                line2 = new StringBuilder("");
-                line3 = new StringBuilder("");
+                line1 = new StringBuilder();
+                line2 = new StringBuilder();
+                line3 = new StringBuilder();
 
             } else { // odd i - vertical will be empty room or a vertical hallway
                 for (int j = 0; j < Grid[i].length; j++) { // Inner loop for columns
@@ -270,8 +255,8 @@ public class DungeonCrawlerLabyrinthGenerator {
 
                 System.out.println(line1);
                 System.out.println(line2);
-                line1 = new StringBuilder("");
-                line2 = new StringBuilder("");
+                line1 = new StringBuilder();
+                line2 = new StringBuilder();
             }
         }
 
@@ -279,35 +264,16 @@ public class DungeonCrawlerLabyrinthGenerator {
         System.out.println(line1); // 3 lines in each row
         System.out.println(line2);
         System.out.println(line3);
-        line1 = new StringBuilder("");
-        line2 = new StringBuilder("");
-        line3 = new StringBuilder("");
     }
 
 
     public int sumGrid(int[][] Grid) {
         int sum = 1;
-        for (int i = 0; i < Grid.length; i++) { // Outer loop for rows
-            for (int j = 0; j < Grid[i].length; j++) { // Inner loop for columns
-                sum += Grid[i][j];
+        for (int[] ints : Grid) { // Outer loop for rows
+            for (int anInt : ints) { // Inner loop for columns
+                sum += anInt;
             }
         }
         return sum;
     }
-
 }
-
-
-//Generate a Dungeon
-
-//Parameters:
-// - amount of rooms
-// - amount of mobs
-// - amount of items
-// - amount of pillars
-// - amount of Traps?
-
-
-//Constants
-// Always have an entrance and an exit
-// Always have a complete path to every room, to entrance or exit.
