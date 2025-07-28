@@ -37,6 +37,8 @@ public class DungeonCrawlerLogic {
     private final PropertyChangeSupport myPCS;
 
     private Player myPlayer;
+    private Enemy myEnemy;
+
     private Map<Integer, Room> myRooms;
     private Room myCurrentRoom;
     private long myTickCounter;
@@ -58,7 +60,7 @@ public class DungeonCrawlerLogic {
         int starting_pos_y = 2;  //must be both even
         int ending_pos_x = 2;
         int ending_pos_y = 18;   //must be both even
-        double room_percent = 1;  // between 1 and 0.01
+        double room_percent = .4;  // between 1 and 0.01
         int traps = 3;
         int potions = 4;
         int bombs = 3;
@@ -89,7 +91,7 @@ public class DungeonCrawlerLogic {
 
         myRooms = generator.createDungeonFromGrid(Grid);
 
-        setCurrentRoom(myRooms.get(42));
+        setCurrentRoom(myRooms.get(42)); //42 is a magic umber, since we are starting at point 2,2
 
         myPlayer = (Player) GameObjectFactory.createGameObject(
                 GameObjectFactory.TYPE_PLAYER,
@@ -99,12 +101,20 @@ public class DungeonCrawlerLogic {
                 0);
         myTickCounter = 0;
 
+
     }
 
     public void update(long theElapsedTime) {
         myTickCounter++;
 
         myPlayer.update();
+        if(myCurrentRoom.getEnemies() != null){
+            // Iterate through each enemy in the list
+            for (Enemy enemy : myCurrentRoom.getEnemies()) {
+                // Call the update2 method on each individual enemy object
+                enemy.update2(myPlayer.getX(), myPlayer.getY());
+            }
+        }
         handlePlayerCollision();
         checkDoorTransition();
 

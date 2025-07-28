@@ -1,5 +1,6 @@
 package drippyspelunk.model.dungeon;
 
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
 import drippyspelunk.model.dungeon.factory.GameObjectFactory;
 import drippyspelunk.model.dungeon.entity.asset.Door;
 import drippyspelunk.model.dungeon.entity.GameObject;
@@ -189,5 +190,25 @@ public class Room {
 
     public int getWestExit() {
         return myWestExit;
+    }
+
+    public boolean containsEnemyType() {
+        for (Object obj : myRoomObjects) {
+            if (obj instanceof Enemy) {
+                return true; // Found an Enemy, so return true immediately
+            }
+        }
+        return false; // No Enemy found after checking all objects
+    }
+
+    public ArrayList<Enemy> getEnemies() {
+        ArrayList<Enemy> myEnemyObjects = new ArrayList<>();
+
+        for (Object obj : myRoomObjects) {
+            if (obj instanceof Enemy) {
+                myEnemyObjects.add((Enemy) obj); // Found an Enemy
+            }
+        }
+        return myEnemyObjects; // No Enemy found after checking all objects
     }
 }
