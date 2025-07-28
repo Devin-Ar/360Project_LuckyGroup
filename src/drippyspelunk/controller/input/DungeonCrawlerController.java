@@ -4,6 +4,7 @@ package drippyspelunk.controller.input;
 import drippyspelunk.controller.core.StateManager;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
 import drippyspelunk.view.dungeon.DungeonScreen; // Changed import
+import drippyspelunk.view.dungeon.DungeonScreenPanel;
 
 import java.awt.event.KeyEvent;
 
@@ -17,10 +18,10 @@ public class DungeonCrawlerController implements IController {
 
     private final DungeonCrawlerLogic myLogic;
     private final StateManager myStateManager;
-    private final DungeonScreen myView; // Changed type
+    private final DungeonScreenPanel myView; // Changed type
 
     public DungeonCrawlerController(final DungeonCrawlerLogic theLogic,
-                                    final DungeonScreen theView, // Changed parameter type
+                                    final DungeonScreenPanel theView, // Changed parameter type
                                     final StateManager theStateManager) {
         super();
         this.myLogic = theLogic;
@@ -38,7 +39,7 @@ public class DungeonCrawlerController implements IController {
         final int key = theEvent.getKeyCode();
 
         if (key == KeyEvent.VK_F) {
-            myView.toggleOverlayVisibility();
+            myView.getDungeonScreen().toggleOverlayVisibility();
             myStateManager.toggleGamePause();
         } else if (!myStateManager.isGamePaused()) {
             switch (key) {

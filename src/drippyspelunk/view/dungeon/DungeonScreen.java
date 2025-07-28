@@ -14,7 +14,7 @@ import java.beans.PropertyChangeListener;
  * @author Devin Arroyo
  * @version 1.6
  */
-public class DungeonScreen extends JLayeredPane implements PropertyChangeListener { // Renamed class
+public class DungeonScreen extends JLayeredPane{ // Renamed class
 
     private static final int WALL_OFFSCREEN_AMOUNT = 28;
 
@@ -22,7 +22,6 @@ public class DungeonScreen extends JLayeredPane implements PropertyChangeListene
     private final DungeonOverlayPanel myOverlayPanel;
 
     public DungeonScreen(DungeonCrawlerLogic theLogic, int logicalWidth, int logicalHeight, int theGuiScale) {
-        theLogic.addPropertyChangeListener(this);
 
         setPreferredSize(new Dimension(logicalWidth, logicalHeight));
         setOpaque(true);
@@ -41,19 +40,5 @@ public class DungeonScreen extends JLayeredPane implements PropertyChangeListene
     public void toggleOverlayVisibility() {
         myOverlayPanel.setVisible(!myOverlayPanel.isVisible());
         myOverlayPanel.repaint();
-    }
-
-    @Override
-    public void propertyChange(PropertyChangeEvent evt) {
-        if (evt.getPropertyName().equals(DungeonCrawlerLogic.CURRENT_ROOM_PROPERTY) ||
-                evt.getPropertyName().equals(DungeonCrawlerLogic.GAME_TICK_PROPERTY) ||
-                evt.getPropertyName().equals(DungeonCrawlerLogic.PLAYER_POSITION_PROPERTY)
-        ) {
-            myGameContentPanel.repaint();
-        }
-    }
-
-    public void render(long currentTime) {
-        repaint();
     }
 }

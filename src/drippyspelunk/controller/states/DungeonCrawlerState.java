@@ -46,7 +46,7 @@ public class DungeonCrawlerState implements IState {
                 CONTROL_PANEL_WIDTH * theGuiScale,
                 CONTROL_PANEL_HEIGHT * theGuiScale);
 
-        DungeonScreen dungeonScreenForController = myFullPanel.getDungeonScreen();
+        DungeonScreenPanel dungeonScreenForController = myFullPanel;
 
         myStateManager = StateManager.getInstance();
         myController = new DungeonCrawlerController(myLogic, dungeonScreenForController, myStateManager);
@@ -73,7 +73,7 @@ public class DungeonCrawlerState implements IState {
     @Override
     public void dispose() {
         System.out.println("Disposing Dungeon Crawler ");
-        myLogic.removePropertyChangeListener(myFullPanel.getDungeonScreen());
+        myLogic.removePropertyChangeListener(myFullPanel);
         myLogic = null;
         myController = null;
         myStateManager = null;
@@ -88,7 +88,7 @@ public class DungeonCrawlerState implements IState {
 
     @Override
     public void render(long theCurrentTime) {
-        myFullPanel.getDungeonScreen().render(theCurrentTime);
+        myFullPanel.render(theCurrentTime);
     }
 
     @Override

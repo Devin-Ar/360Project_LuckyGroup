@@ -4,6 +4,8 @@ import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
 
 import javax.swing.*;
 import java.awt.*;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 
 /**
  * A panel that composes the various view components for the Dungeon Screen,
@@ -12,7 +14,7 @@ import java.awt.*;
  * @author Devin Arroyo
  * @version 1.0
  */
-public class DungeonScreenPanel extends JPanel {
+public class DungeonScreenPanel extends JPanel implements PropertyChangeListener {
 
     private final DungeonScreen myDungeonScreen; // Now private to DungeonScreenPanel
 
@@ -29,6 +31,8 @@ public class DungeonScreenPanel extends JPanel {
 
         super(new BorderLayout());
 
+        theLogic.addPropertyChangeListener(this);
+
         myDungeonScreen = new DungeonScreen(theLogic, theGameViewLogicalWidth, theGameViewLogicalHeight, theGuiScale);
         add(myDungeonScreen, BorderLayout.CENTER);
 
@@ -42,5 +46,19 @@ public class DungeonScreenPanel extends JPanel {
 
     public DungeonScreen getDungeonScreen() {
         return myDungeonScreen;
+    }
+
+    @Override
+    public void propertyChange(PropertyChangeEvent evt) {
+        if (evt.getPropertyName().equals(DungeonCrawlerLogic.CURRENT_ROOM_PROPERTY) ||
+                evt.getPropertyName().equals(DungeonCrawlerLogic.GAME_TICK_PROPERTY) ||
+                evt.getPropertyName().equals(DungeonCrawlerLogic.PLAYER_POSITION_PROPERTY)
+        ) {
+            myDungeonScreen.repaint();
+        }
+    }
+
+    public void render(long currentTime) {
+        repaint();
     }
 }
