@@ -83,5 +83,8 @@ public class StateManager {
     public boolean isGamePaused() { // New method to get pause state
         return myDriver != null && myDriver.isPaused();
     }
-
+    public void goToCombatScreen() { // New method to send to combat screen
+        transitionToState(new CombatPhaseState(myGuiScale));
+        System.out.println("Transitioned to Combat Screen.");
+    }
 }

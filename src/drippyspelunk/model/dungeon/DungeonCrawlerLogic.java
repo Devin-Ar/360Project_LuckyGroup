@@ -1,6 +1,7 @@
 package drippyspelunk.model.dungeon;
 
 import drippyspelunk.controller.audio.AudioManager;
+import drippyspelunk.controller.core.StateManager;
 import drippyspelunk.model.dungeon.entity.*;
 import drippyspelunk.model.dungeon.entity.asset.Door;
 import drippyspelunk.model.dungeon.entity.asset.Wall;
@@ -8,6 +9,7 @@ import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
 import drippyspelunk.model.dungeon.factory.GameObjectFactory;
 
+import javax.swing.*;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.beans.PropertyChangeListener;
@@ -24,7 +26,7 @@ import java.util.Map;
  * @author Devin Arroyo
  * @author Mark Malyshev
  * @author David Norman
- * @version 1.5
+ * @version 1.6
  */
 public class DungeonCrawlerLogic {
 
@@ -33,7 +35,9 @@ public class DungeonCrawlerLogic {
     public static final String GAME_TICK_PROPERTY = "gameTick";
     public static final int LOGICAL_GAME_WIDTH = 480;
     public static final int LOGICAL_GAME_HEIGHT = 360;
-    
+    private boolean myInCombat = false;
+
+
     private final PropertyChangeSupport myPCS;
 
     private Player myPlayer;
@@ -146,9 +150,14 @@ public class DungeonCrawlerLogic {
                         }
                     }
                 }
-            } else if (obj instanceof Enemy) { // Check for Enemy collision
-                if (playerBounds.intersects(obj.getBounds())) {
+            } else if (obj instanceof Enemy) {
+                if (playerBounds.intersects(obj.getBounds()) && !myInCombat) {
+                    myInCombat = true;
                     System.out.println("Touched Mr. " + ((Enemy) obj).getName());
+                    SwingUtilities.invokeLater(() ->
+                            StateManager.getInstance().goToCombatScreen()
+                    );
+                    return;
                 }
             }
         }
