@@ -1,4 +1,3 @@
-// File: TitleScreenView.java
 package drippyspelunk.view;
 
 import drippyspelunk.model.menu.TitleScreenLogic;
@@ -12,11 +11,10 @@ import java.beans.PropertyChangeListener;
  * A really bad title screen.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @version 1.1
  */
 public class TitleScreenView extends JPanel implements PropertyChangeListener {
 
-    private final TitleScreenLogic myModel;
     private final JLabel myTitleLabel;
     private final JButton myStartButton;
     private final JButton myLoadButton;
@@ -24,14 +22,13 @@ public class TitleScreenView extends JPanel implements PropertyChangeListener {
 
     // Constructor accepts logical dimensions and guiScale
     public TitleScreenView(TitleScreenLogic theModel, int theLogicalWidth, int theLogicalHeight) {
-        myModel = theModel;
-        myModel.addPropertyChangeListener(this);
+        theModel.addPropertyChangeListener(this);
 
         setLayout(new BorderLayout());
         setPreferredSize(new Dimension(theLogicalWidth, theLogicalHeight));
 
         // Title Label (North)
-        myTitleLabel = new JLabel(myModel.getGameTitle(), SwingConstants.CENTER);
+        myTitleLabel = new JLabel(theModel.getGameTitle(), SwingConstants.CENTER);
         myTitleLabel.setForeground(Color.YELLOW);
         add(myTitleLabel, BorderLayout.NORTH);
 

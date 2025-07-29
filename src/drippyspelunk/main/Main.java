@@ -9,11 +9,14 @@ import javax.swing.SwingUtilities;
  * Main for application.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @author David Norman
+ * @version 1.2
  */
 public class Main {
     public static void main(String[] theArgs) {
         SwingUtilities.invokeLater(() -> {
+            //AudioManager.initialize();
+
             ProgramDriver application = new ProgramDriver();
 
             StateManager.getInstance().setGameEngine(application);
@@ -21,3 +24,4 @@ public class Main {
         });
     }
 }
+

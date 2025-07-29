@@ -1,5 +1,7 @@
 package drippyspelunk.model.dungeon;
 
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
+import drippyspelunk.model.dungeon.factory.GameObjectFactory;
 import drippyspelunk.model.dungeon.entity.asset.Door;
 import drippyspelunk.model.dungeon.entity.GameObject;
 import drippyspelunk.model.dungeon.entity.asset.Wall;
@@ -14,7 +16,8 @@ import java.awt.Rectangle;
  * Room Object for Dungeon Crawler.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @author Mark Malyshev
+ * @version 1.2
  */
 public class Room {
 
@@ -34,6 +37,11 @@ public class Room {
     private int myEastExit;
     private int myWestExit;
 
+    private Room myNorthNeighbor;
+    private Room mySouthNeighbor;
+    private Room myEastNeighbor;
+    private Room myWestNeighbor;
+
     public Room(int theRoomID, String theName) {
         myRoomID = theRoomID;
         myName = theName;
@@ -48,17 +56,21 @@ public class Room {
 
         // Top and Bottom Walls
         for (int x = 0; x < GRID_WIDTH; x++) {
-            myRoomObjects.add(new Wall(x * TILE_SIZE, 0, TILE_SIZE, TILE_SIZE)); // Top wall
-            myRoomObjects.add(new Wall(x * TILE_SIZE, (GRID_HEIGHT - 1) * TILE_SIZE, TILE_SIZE, TILE_SIZE)); // Bottom wall
+            myRoomObjects.add(GameObjectFactory.createGameObject(
+                    GameObjectFactory.TYPE_WALL, x * TILE_SIZE, 0, TILE_SIZE, TILE_SIZE));
+            myRoomObjects.add(GameObjectFactory.createGameObject(
+                    GameObjectFactory.TYPE_WALL,x * TILE_SIZE, (GRID_HEIGHT - 1) * TILE_SIZE, TILE_SIZE, TILE_SIZE));
         }
 
         // Left and Right Walls
         for (int y = 1; y < GRID_HEIGHT - 1; y++) {
-            myRoomObjects.add(new Wall(0, y * TILE_SIZE, TILE_SIZE, TILE_SIZE)); // Left wall
-            myRoomObjects.add(new Wall((GRID_WIDTH - 1) * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE)); // Right wall
+            myRoomObjects.add(GameObjectFactory.createGameObject(
+                    GameObjectFactory.TYPE_WALL, 0, y * TILE_SIZE, TILE_SIZE, TILE_SIZE));
+            myRoomObjects.add(GameObjectFactory.createGameObject(
+                    GameObjectFactory.TYPE_WALL, (GRID_WIDTH - 1) * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE));
         }
     }
-
+    //TargetRoomId is the room this door will open into.
     public void addDoor(int theDirection, int theTargetRoomId) {
         int doorX = 0;
         int doorY = 0;
@@ -121,7 +133,14 @@ public class Room {
         myRoomObjects.removeAll(wallsToRemove);
 
         // Add the new door
-        Door newDoor = new Door(doorX, doorY, doorWidth, doorHeight, theTargetRoomId, theDirection);
+        Door newDoor = (Door) GameObjectFactory.createGameObject(
+                GameObjectFactory.TYPE_DOOR,
+                doorX,
+                doorY,
+                doorWidth,
+                doorHeight,
+                theTargetRoomId,
+                theDirection);
         myRoomObjects.add(newDoor);
         myRoomDoors.add(newDoor);
     }
@@ -171,5 +190,25 @@ public class Room {
 
     public int getWestExit() {
         return myWestExit;
+    }
+
+    public boolean containsEnemyType() {
+        for (Object obj : myRoomObjects) {
+            if (obj instanceof Enemy) {
+                return true; // Found an Enemy, so return true immediately
+            }
+        }
+        return false; // No Enemy found after checking all objects
+    }
+
+    public ArrayList<Enemy> getEnemies() {
+        ArrayList<Enemy> myEnemyObjects = new ArrayList<>();
+
+        for (Object obj : myRoomObjects) {
+            if (obj instanceof Enemy) {
+                myEnemyObjects.add((Enemy) obj); // Found an Enemy
+            }
+        }
+        return myEnemyObjects; // No Enemy found after checking all objects
     }
 }

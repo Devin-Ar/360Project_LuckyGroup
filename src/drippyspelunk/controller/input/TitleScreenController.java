@@ -10,25 +10,30 @@ import java.awt.event.KeyEvent;
  * Controls for title screen.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @author David Norman
+ * @version 1.2
  */
-public class TitleScreenController implements IController { // Corrected: Removed KeyListener here as IController extends it
-    private TitleScreenView myTitleScreenView;
-    private final StateManager MyStateManager;
+public class TitleScreenController implements IController {
+    private final TitleScreenView myTitleScreenView;
+    private final StateManager myStateManager;
 
-    public TitleScreenController(TitleScreenLogic TheLogic, TitleScreenView theView, StateManager theStateManager) {
-        this.myTitleScreenView = theView;
-        this.MyStateManager = theStateManager;
+    public TitleScreenController(TitleScreenLogic theLogic, TitleScreenView theView, StateManager theStateManager) {
+        myTitleScreenView = theView;
+        myStateManager = theStateManager;
 
         myTitleScreenView.getStartGameButton().addActionListener(Start -> {
+            //AudioManager.playMenuSelect();
             System.out.println("Start Game Button Clicked!");
-            MyStateManager.goToDungeonCrawler();
+            myStateManager.goToDungeonCrawler();
         });
         myTitleScreenView.getLoadButton().addActionListener(Load -> {
+            //AudioManager.playMenuSelect();
             System.out.println("Load Button Clicked!");
         });
         myTitleScreenView.getExitGameButton().addActionListener(Exit -> {
+           // AudioManager.playMenuSelect();
             System.out.println("Exit Game Button Clicked!\nExiting Application.");
+            //AudioManager.cleanup();
             System.exit(0);
         });
     }
@@ -43,7 +48,11 @@ public class TitleScreenController implements IController { // Corrected: Remove
         int key = theEvent.getKeyCode();
 
         switch (key) {
-            case KeyEvent.VK_ESCAPE -> System.exit(0);
+            case KeyEvent.VK_ESCAPE -> {
+                //AudioManager.playMenuSelect();
+                //AudioManager.cleanup();
+                System.exit(0);
+            }
             default -> {
             }
         }

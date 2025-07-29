@@ -2,132 +2,118 @@ package drippyspelunk.controller.core;
 
 import drippyspelunk.controller.input.IController;
 import drippyspelunk.controller.states.IState;
+import drippyspelunk.view.ApplicationWindow;
 
-import javax.swing.*;
-import java.awt.*;
-import java.awt.event.*;
-
-// For the intents of this early concept, I am using console output for error logs.
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * The driver of the program. Handles the application so things like framerate and multithreading exist.
+ * The driver of the program. Acts as the manager of the application. This class is responsible for
+ * initializing and managing the application window, controlling the game loop, and handling state transitions.
+ * It implements the {@link Runnable} interface to run the game logic in a separate thread.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @version 1.6
  */
 public class ProgramDriver implements Runnable {
 
+    /**
+     * A temporary variable to represent a potential GUI scale. This constant defines a scaling factor
+     * for graphical user interface elements.
+     */
     private static final int GUI_SCALE = 2;
+
+    /**
+     * An integer representing 1,000,000. This constant is used for converting nanoseconds to milliseconds
+     * when calculating sleep times for the game loop.
+     */
     private static final int ONE_MILLION = 1000000;
+
+    /**
+     * An integer representing 60 FPS.
+     */
     private static final long SIXTY_PER_SECOND = 1000000000 / 60;
 
+    /**
+     * The application window of the program. Holds all visual elements.
+     */
+    private final ApplicationWindow myApplicationWindow;
+
+    /**
+     * The current controller of the program.
+     */
     private IController myCurrentController;
-    private JFrame myFrame; //This should probably be a separate class call. MVC violation.
+
+    /**
+     * The thread that runs the game logic.
+     */
     private Thread myLogicThread;
+
+    /**
+     * A variable that represents if the game thread is running.
+     */
     private volatile boolean myIsRunning = false;
-    private volatile IState myCurrentScene;
 
+    /**
+     * The current state of the program.
+     */
+    private volatile IState myCurrentState;
+
+    /**
+     * A variable that represents if the game is paused.
+     */
+    private final AtomicBoolean myIsPaused = new AtomicBoolean(false);
+
+    /**
+     * A temporary variable that represents if the game window should be decorated.
+     */
+    boolean myIsUndecorated = false;
+
+    /**
+     * The constructor for the program driver. Creates a new application window.
+     */
     public ProgramDriver() {
-        initWindow();
+        myApplicationWindow = new ApplicationWindow(myIsUndecorated);
     }
 
-    private void initWindow() {
-
-        myFrame = new JFrame("DrippySpelunkRuntime");
-        myFrame.setResizable(true);
-        myFrame.setUndecorated(true);
-
-        // This stops the extra thread when the window is closed.
-        myFrame.addWindowListener(new WindowAdapter() {
-            @Override
-            public void windowClosing(WindowEvent theEvent) {
-
-                stop();
-
-                if (myCurrentScene != null) {
-                    myCurrentScene.dispose();
-                }
-
-                myFrame.dispose();
-                System.exit(0);
-            }
-        });
-
-        myFrame.setVisible(true);
-    }
-
-    public void updateWindowContent(final IState newScene) {
-
-        // Stop the game thread before switching scenes to prevent updating the old scene.
+    /**
+     * Switches the current state to a new state.
+     *
+     * @param theNewState
+     */
+    public void updateWindowContent(final IState theNewState) {
         stop();
 
-        // Dispose of the old scene AFTER the game thread has stopped using it.
-        if (this.myCurrentScene != null) {
-            this.myCurrentScene.dispose();
-            this.myCurrentScene = null;
+        if (myCurrentState != null) {
+            myCurrentState.dispose();
+            myCurrentState = null;
         }
 
-        SwingUtilities.invokeLater(() -> {
+        if (myCurrentController != null) {
+            myApplicationWindow.removeCurrentKeyListener(myCurrentController); // Changed method call
+        }
 
-            myFrame.getContentPane().removeAll();
-            JComponent sceneUI = newScene.getSceneUI();
+        myCurrentController = theNewState.getController();
+        myApplicationWindow.updateContent(theNewState, myCurrentController); // Changed method call
+        myCurrentState = theNewState;
 
-            // Checks that the scene being added is valid. Console error if not.
-            if (sceneUI != null) {
-                myFrame.add(sceneUI, BorderLayout.CENTER);
-            } else {
-                System.out.println("Error: Scene " + newScene.getClass().getSimpleName() + " returned null for getSceneUI().");
-            }
-
-            // Remove old controller
-            if (myCurrentController != null) {
-                myFrame.removeKeyListener(myCurrentController);
-            }
-
-            this.myCurrentController = newScene.getController();
-
-            // Ensure new controller is added. Console error if not.
-            if (this.myCurrentController != null) {
-                myFrame.addKeyListener(this.myCurrentController);
-                myFrame.setFocusable(true);
-                myFrame.requestFocusInWindow();
-            } else {
-                System.out.println("Error: Scene " + newScene.getClass().getSimpleName() + " returned null for getController().");
-            }
-
-            // Add the new scene only if the old scene is properly eliminated.
-            this.myCurrentScene = newScene;
-
-            myFrame.revalidate();
-            myFrame.pack();
-            myFrame.repaint();
-
-            // Start the game thread ONLY AFTER the new scene is fully set up. Multithreading moment.
-            start();
-        });
+        start();
     }
 
     public synchronized void start() {
-
-        // If is already running, do nothing.
         if (myIsRunning) return;
 
         myIsRunning = true;
 
-        // Multithreading stuff
         myLogicThread = new Thread(this, "GameLoopThread");
         myLogicThread.start();
         System.out.println("ProgramDriver started.");
     }
 
     public synchronized void stop() {
-
-        // If stopped, do nothing.
         if (!myIsRunning) return;
 
         myIsRunning = false;
 
-        // This took a lot of time. Makes sure the thread stops.
         try {
             if (myLogicThread != null) {
                 myLogicThread.join();
@@ -154,28 +140,23 @@ public class ProgramDriver implements Runnable {
 
             lastLoopTime = now;
 
-            // Don't update null or not current scenes
-            IState sceneToUpdate = myCurrentScene;
+            IState sceneToUpdate = myCurrentState;
 
             if (sceneToUpdate != null) {
-                // Update independently for frame independence
-                sceneToUpdate.update(updateLength);
+                if (!myIsPaused.get()) {
+                    sceneToUpdate.update(updateLength);
+                }
                 sceneToUpdate.render(now);
             }
 
-            // An attempt to prevent the game from calculating more than it needs to
             try {
-                // Time spent on update/render.
                 long timeSinceLastFrameStart = System.nanoTime() - now;
-                // to ms.
                 long gameLoopSleepTime = (SIXTY_PER_SECOND - timeSinceLastFrameStart) / ONE_MILLION;
 
-                // Frame regulation.
                 if (gameLoopSleepTime > 0) {
                     Thread.sleep(gameLoopSleepTime);
                 }
 
-                // Handles ^ if it is interrupted.
             } catch (InterruptedException theException) {
                 Thread.currentThread().interrupt();
                 System.out.println("Game loop interrupted " + theException.getMessage());
@@ -187,5 +168,14 @@ public class ProgramDriver implements Runnable {
 
     public int getGuiScale() {
         return GUI_SCALE;
+    }
+
+    public void togglePause() {
+        myIsPaused.set(!myIsPaused.get());
+        System.out.println("Game Pause Toggled.");
+    }
+
+    public boolean isPaused() { // New method to query pause state
+        return myIsPaused.get();
     }
 }

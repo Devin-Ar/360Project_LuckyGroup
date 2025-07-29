@@ -1,15 +1,15 @@
 package drippyspelunk.controller.core;
 
-import drippyspelunk.controller.states.DungeonCrawlerState;
-import drippyspelunk.controller.states.IState;
-import drippyspelunk.controller.states.TitleScreenState;
+import drippyspelunk.controller.audio.*;
+import drippyspelunk.controller.states.*;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
 
 /**
  * Manages the state of the application and allows for scene changes.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @author David Norman
+ * @version 1.4
  */
 public class StateManager {
 
@@ -34,8 +34,8 @@ public class StateManager {
 
     // Since the constructor is Singleton we need a way to get info.
     public void setGameEngine(final ProgramDriver theDriver) {
-        this.myDriver = theDriver;
-        this.myGuiScale = theDriver.getGuiScale();
+        myDriver = theDriver;
+        myGuiScale = theDriver.getGuiScale();
     }
 
     private void transitionToState(final IState theNewState) {
@@ -50,7 +50,7 @@ public class StateManager {
         }
 
         // Update StateManager's internal reference *after* driver has accepted the new scene
-        this.myCurrentScene = theNewState;
+        myCurrentScene = theNewState;
 
         System.out.println(theNewState.getClass().getSimpleName() + " transitioned.");
     }
@@ -71,11 +71,17 @@ public class StateManager {
         System.out.println("Transitioned to Dungeon Crawler.");
     }
 
-    public int getGuiScale() {
-        return myGuiScale;
+    public void toggleGamePause() {
+        if (myDriver != null) {
+            myDriver.togglePause();
+            // Handles audio during pause
+            if(myCurrentScene instanceof DungeonCrawlerState) {
+                AudioManager.playMusicForState(GameState.PAUSE_MENU);
+            }
+        }
+    }
+    public boolean isGamePaused() { // New method to get pause state
+        return myDriver != null && myDriver.isPaused();
     }
 
-    public IState getCurrentScene() {
-        return myCurrentScene;
-    }
 }

@@ -1,10 +1,12 @@
 package drippyspelunk.model.dungeon;
 
+import drippyspelunk.controller.audio.AudioManager;
 import drippyspelunk.model.dungeon.entity.*;
 import drippyspelunk.model.dungeon.entity.asset.Door;
 import drippyspelunk.model.dungeon.entity.asset.Wall;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
+import drippyspelunk.model.dungeon.factory.GameObjectFactory;
 
 import java.awt.Point;
 import java.awt.Rectangle;
@@ -20,7 +22,9 @@ import java.util.Map;
  * Logic for the Dungeon Crawler.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @author Mark Malyshev
+ * @author David Norman
+ * @version 1.5
  */
 public class DungeonCrawlerLogic {
 
@@ -33,6 +37,8 @@ public class DungeonCrawlerLogic {
     private final PropertyChangeSupport myPCS;
 
     private Player myPlayer;
+    private Enemy myEnemy;
+
     private Map<Integer, Room> myRooms;
     private Room myCurrentRoom;
     private long myTickCounter;
@@ -43,25 +49,72 @@ public class DungeonCrawlerLogic {
     }
 
     public void init() {
-        DungeonCrawlerGenerator generator = new DungeonCrawlerGenerator();
-        this.myRooms = generator.createDungeon();
+        DungeonCrawlerRoomConnectionsGenerator generator = new DungeonCrawlerRoomConnectionsGenerator();
+        DungeonCrawlerLabyrinthGenerator DT = new DungeonCrawlerLabyrinthGenerator();
 
-        setCurrentRoom(myRooms.get(1));
+        //This information will later be defined by the hardness setting
+        int grid_size_i = 20;
+        int grid_size_j = 20;
 
-        myPlayer = new Player(myCurrentRoom.getSpawnPoint().x, myCurrentRoom.getSpawnPoint().y);
+        int starting_pos_x = 2;
+        int starting_pos_y = 2;  //must be both even
+        int ending_pos_x = 2;
+        int ending_pos_y = 18;   //must be both even
+        double room_percent = .4;  // between 1 and 0.01
+        int traps = 3;
+        int potions = 4;
+        int bombs = 3;
+        int monsters = 7;
+        int pillar_amount = 4;
+        int[][] Grid = new int[grid_size_i][grid_size_j];
+        // Starting position
+        Grid[ending_pos_x][ending_pos_y] = -2;
+
+        // Map generated
+        while(true) { //Generates maps until a relatively empty one appears
+            Grid = new int[grid_size_i][grid_size_j];
+            Grid[ending_pos_x][ending_pos_y] = -2;
+            Grid = DT.generateGridPillars(Grid, starting_pos_x, starting_pos_y, pillar_amount);
+            //DT.printGrid(Grid);
+            //System.out.println(DT.sumGrid(Grid));
+            if (DT.sumGrid(Grid) <= grid_size_i * grid_size_j * room_percent) {
+                break;
+            }
+        }
+        DT.populateRooms(traps, potions, bombs, monsters, Grid);
+        // starting position relabeled
+        Grid[ending_pos_x][ending_pos_y] = 10;
+        // Ending Position
+        Grid[starting_pos_x][starting_pos_y] = 9;
+
+        DT.asciiGrid(Grid);
+
+        myRooms = generator.createDungeonFromGrid(Grid);
+
+        setCurrentRoom(myRooms.get(42)); //42 is a magic umber, since we are starting at point 2,2
+
+        myPlayer = (Player) GameObjectFactory.createGameObject(
+                GameObjectFactory.TYPE_PLAYER,
+                myCurrentRoom.getSpawnPoint().x,
+                myCurrentRoom.getSpawnPoint().y,
+                0,
+                0);
         myTickCounter = 0;
 
-        Room room2 = myRooms.get(2);
-        if (room2 != null) {
-            room2.addObject(new Enemy(Room.TILE_SIZE * 5, Room.TILE_SIZE * 5, 32, 32, "Impostor"));
-            room2.addObject(new Enemy(Room.TILE_SIZE * 8, Room.TILE_SIZE * 8, 32, 32, "Imposter"));
-        }
+
     }
 
     public void update(long theElapsedTime) {
         myTickCounter++;
 
         myPlayer.update();
+        if(myCurrentRoom.getEnemies() != null){
+            // Iterate through each enemy in the list
+            for (Enemy enemy : myCurrentRoom.getEnemies()) {
+                // Call the update2 method on each individual enemy object
+                enemy.update2(myPlayer.getX(), myPlayer.getY());
+            }
+        }
         handlePlayerCollision();
         checkDoorTransition();
 
@@ -106,6 +159,8 @@ public class DungeonCrawlerLogic {
 
         for (Door door : myCurrentRoom.getDoorsInRoom()) {
             if (playerBounds.intersects(door.getBounds())) {
+                //AudioManager.playDoorOpen();
+
                 int targetRoomId = door.getTargetRoomId();
                 Room targetRoom = myRooms.get(targetRoomId);
 
@@ -129,19 +184,19 @@ public class DungeonCrawlerLogic {
         switch (theEnteredDoor.getDirection()) {
             case Door.NORTH:
                 newY = (Room.GRID_HEIGHT - 2) * Room.TILE_SIZE;
-                newX = theEnteredDoor.getX();
+                newX = myPlayer.getX();
                 break;
             case Door.SOUTH:
                 newY = Room.TILE_SIZE;
-                newX = theEnteredDoor.getX();
+                newX = myPlayer.getX();
                 break;
             case Door.EAST:
                 newX = Room.TILE_SIZE;
-                newY = theEnteredDoor.getY();
+                newY = myPlayer.getY();
                 break;
             case Door.WEST:
                 newX = (Room.GRID_WIDTH - 2) * Room.TILE_SIZE;
-                newY = theEnteredDoor.getY();
+                newY = myPlayer.getY();
                 break;
         }
         return new Point(newX, newY);
@@ -161,8 +216,8 @@ public class DungeonCrawlerLogic {
     }
 
     public void setCurrentRoom(Room newRoom) {
-        Room oldRoom = this.myCurrentRoom;
-        this.myCurrentRoom = newRoom;
+        Room oldRoom = myCurrentRoom;
+        myCurrentRoom = newRoom;
         myPCS.firePropertyChange(CURRENT_ROOM_PROPERTY, oldRoom, newRoom);
     }
 
@@ -180,24 +235,28 @@ public class DungeonCrawlerLogic {
 
     public void playerMoveLeft(boolean pressed) {
         if (myPlayer != null) {
+            //AudioManager.playFootstep();
             myPlayer.setMovingLeft(pressed);
         }
     }
 
     public void playerMoveRight(boolean pressed) {
         if (myPlayer != null) {
+            //AudioManager.playFootstep();
             myPlayer.setMovingRight(pressed);
         }
     }
 
     public void playerMoveUp(boolean pressed) {
         if (myPlayer != null) {
+            //AudioManager.playFootstep();
             myPlayer.setMovingUp(pressed);
         }
     }
 
     public void playerMoveDown(boolean pressed) {
         if (myPlayer != null) {
+            //AudioManager.playFootstep();
             myPlayer.setMovingDown(pressed);
         }
     }
