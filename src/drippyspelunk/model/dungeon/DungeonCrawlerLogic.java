@@ -4,6 +4,7 @@ import drippyspelunk.controller.audio.AudioManager;
 import drippyspelunk.controller.core.StateManager;
 import drippyspelunk.model.dungeon.entity.*;
 import drippyspelunk.model.dungeon.entity.asset.Door;
+import drippyspelunk.model.dungeon.entity.asset.Trap;
 import drippyspelunk.model.dungeon.entity.asset.Wall;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
@@ -157,6 +158,16 @@ public class DungeonCrawlerLogic {
                     SwingUtilities.invokeLater(() ->
                             StateManager.getInstance().goToCombatScreen()
                     );
+                    return;
+                }
+            } else if (obj instanceof Trap) {
+                if (playerBounds.intersects(obj.getBounds())) {
+                    // Lower Health? Lower Visibility? Trap the Player for some amount of time? Lower their Speed?
+                    // All of these but randomized together?
+                    obj.update();
+                    System.out.println("Touched a Trap");
+                    // Disarm the trap never to be used again.
+
                     return;
                 }
             }
