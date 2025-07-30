@@ -14,7 +14,7 @@ public class AudioManager {
     private static GameState theCurrentState;
 
     // Audio file paths - adjust these to match your project structure
-    private static final String AUDIO_PATH = "assets/audio/";
+    private static final String AUDIO_PATH = "audio/";
     private static final String MUSIC_PATH = AUDIO_PATH + "music/";
     private static final String SFX_PATH = AUDIO_PATH + "sfx/";
     private static final String UI_PATH = AUDIO_PATH + "ui/";
@@ -23,7 +23,7 @@ public class AudioManager {
     private static final String TITLE_MUSIC = MUSIC_PATH + "title_theme.wav";
     private static final String DUNGEON_MUSIC = MUSIC_PATH + "dungeon_ambient.wav";
     private static final String VICTORY_MUSIC = MUSIC_PATH + "victory.wav";
-    private static final String GAME_OVER_MUSIC = MUSIC_PATH + "game_over.wav";
+    private static final String GAME_OVER_MUSIC = MUSIC_PATH + "gameover.wav";
 
     // Sound effect files
     private static final String FOOTSTEP_SFX = SFX_PATH + "footstep.wav";

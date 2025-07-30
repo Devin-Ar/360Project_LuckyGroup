@@ -1,8 +1,9 @@
 package drippyspelunk.controller.audio;
 
 import javax.sound.sampled.*;
-import java.io.File;
+// import java.io.File; // REMOVE THIS IMPORT IF YOU HAVE IT, to prevent accidental File usage
 import java.io.IOException;
+import java.io.InputStream; // MAKE SURE THIS IS IMPORTED
 import java.util.HashMap;
 import java.util.Map;
 
@@ -24,8 +25,21 @@ public class AudioPlayer {
     private static final float DEFAULT_SFX_VOLUME = 0.8f;
 
     public AudioPlayer(String theFilepath) {
+        // This is the primary constructor used for both music and SFX (via preloadMusic)
         try {
-            AudioInputStream audioStream = AudioSystem.getAudioInputStream(new File(theFilepath));
+            // 1. Get the InputStream from the ClassLoader
+            // Using getClass().getClassLoader() is generally safe for resources bundled with your application.
+            InputStream audioStreamInput = getClass().getClassLoader().getResourceAsStream(theFilepath);
+
+            if (audioStreamInput == null) {
+                // If the resource is not found on the classpath, throw an IOException.
+                // This will be caught by the calling code (e.g., AudioManager.initialize)
+                // and should give a more informative error than FileNotFoundException from a non-existent File.
+                throw new IOException("Resource not found on classpath: " + theFilepath);
+            }
+
+            // 2. Pass the InputStream to AudioSystem.getAudioInputStream()
+            AudioInputStream audioStream = AudioSystem.getAudioInputStream(audioStreamInput);
             myClip = AudioSystem.getClip();
             myClip.open(audioStream);
 
@@ -36,7 +50,9 @@ public class AudioPlayer {
 
         } catch (UnsupportedAudioFileException | IOException | LineUnavailableException e) {
             System.err.println("Error loading audio file: " + theFilepath);
-            e.printStackTrace();
+            // It's good practice to rethrow as a RuntimeException for critical failures like this
+            // so that the program doesn't continue assuming audio is loaded.
+            throw new RuntimeException("Failed to initialize AudioPlayer for: " + theFilepath, e);
         }
     }
 
@@ -94,9 +110,17 @@ public class AudioPlayer {
      * Static method to preload and cache music players
      */
     public static void preloadMusic(String theIdentifier, String theFilepath) {
-        AudioPlayer player = new AudioPlayer(theFilepath);
-        player.setVolume(DEFAULT_MUSIC_VOLUME);
-        myMusicPlayers.put(theIdentifier, player);
+        try {
+            // This will call the constructor above, which now uses ClassLoader
+            AudioPlayer player = new AudioPlayer(theFilepath);
+            player.setVolume(DEFAULT_MUSIC_VOLUME);
+            myMusicPlayers.put(theIdentifier, player);
+        } catch (RuntimeException e) {
+            // Catch the RuntimeException thrown by the constructor
+            System.err.println("Failed to preload music '" + theIdentifier + "': " + e.getMessage());
+            // Optionally, you might want to handle this more gracefully, e.g.,
+            // by setting a flag that music is unavailable, or using a "silent" AudioPlayer.
+        }
     }
 
     /**
@@ -122,7 +146,12 @@ public class AudioPlayer {
             Clip effectClip = mySoundEffects.get(theFilepath);
 
             if (effectClip == null || !effectClip.isOpen()) {
-                AudioInputStream stream = AudioSystem.getAudioInputStream(new File(theFilepath));
+                // 3. For sound effects, also use ClassLoader and InputStream
+                InputStream streamInput = AudioPlayer.class.getClassLoader().getResourceAsStream(theFilepath);
+                if (streamInput == null) {
+                    throw new IOException("Sound effect resource not found on classpath: " + theFilepath);
+                }
+                AudioInputStream stream = AudioSystem.getAudioInputStream(streamInput);
                 effectClip = AudioSystem.getClip();
                 effectClip.open(stream);
                 mySoundEffects.put(theFilepath, effectClip);
@@ -137,12 +166,13 @@ public class AudioPlayer {
                 gainControl.setValue(gain);
             }
 
+            // Always reset frame position for short effects
             effectClip.setFramePosition(0);
             effectClip.start();
 
         } catch (Exception e) {
             System.err.println("Error playing sound effect: " + theFilepath);
-            e.printStackTrace();
+            e.printStackTrace(); // Keep stack trace for SFX, as it might not be a critical error for the app
         }
     }
 
