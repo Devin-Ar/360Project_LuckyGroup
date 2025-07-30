@@ -29,7 +29,7 @@ public class DungeonCrawlerRoomConnectionsGenerator {
                     String roomName = String.valueOf(roomID);
                     Room temp_room = new Room(roomID, roomName);
 
-                    if(Grid[i][j] == 8){
+                    if(Grid[i][j] == 8) {
                         temp_room.addObject(GameObjectFactory.createGameObject(
                                 GameObjectFactory.TYPE_ENEMY,
                                 Room.TILE_SIZE * 5,
@@ -37,30 +37,35 @@ public class DungeonCrawlerRoomConnectionsGenerator {
                                 32,
                                 32,
                                 "Impostor"));
+                    } else if(Grid[i][j] == 7){
                         temp_room.addObject(GameObjectFactory.createGameObject(
                                 GameObjectFactory.TYPE_BOMB,
                                 Room.TILE_SIZE * 6,
                                 Room.TILE_SIZE * 5,
                                 32,
                                 32));
+                    } else if(Grid[i][j] == 11){  //NOT INTEGRATED YET, WILL DO THIS LATER
                         temp_room.addObject(GameObjectFactory.createGameObject(
                                 GameObjectFactory.TYPE_BREAKABLE_WALL,
                                 Room.TILE_SIZE * 5,
                                 Room.TILE_SIZE * 6,
                                 32,
                                 32));
+                    } else if(Grid[i][j] == 12){ //NOT INTEGRATED YET, WILL DO THIS LATER
                         temp_room.addObject(GameObjectFactory.createGameObject(
                                 GameObjectFactory.TYPE_CHEST,
                                 Room.TILE_SIZE * 6,
                                 Room.TILE_SIZE * 6,
                                 32,
                                 32));
+                    } else if(Grid[i][j] == 5){
                         temp_room.addObject(GameObjectFactory.createGameObject(
                                 GameObjectFactory.TYPE_TRAP,
                                 Room.TILE_SIZE * 7,
                                 Room.TILE_SIZE * 5,
                                 32,
                                 32));
+                    } else if(Grid[i][j] == 6){
                         temp_room.addObject(PotionFactory.createPotion(
                                 PotionFactory.TYPE_HEALING,
                                 Room.TILE_SIZE * 7,
@@ -68,7 +73,15 @@ public class DungeonCrawlerRoomConnectionsGenerator {
                                 32,
                                 32,
                                 0));
+                    } else if(Grid[i][j] == 4){
+                        temp_room.addObject(GameObjectFactory.createGameObject(
+                                GameObjectFactory.TYPE_PILLAR,
+                                Room.TILE_SIZE * 8,
+                                Room.TILE_SIZE * 8,
+                                32,
+                                32));
                     }
+
 
                     // add all 4 doors
                     //check these directions
