@@ -25,9 +25,9 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
                                     final DungeonScreenPanel theView,
                                     final StateManager theStateManager) {
         super();
-        this.myLogic = theLogic;
-        this.myView = theView;
-        this.myStateManager = theStateManager;
+        myLogic = theLogic;
+        myView = theView;
+        myStateManager = theStateManager;
     }
 
     @Override
