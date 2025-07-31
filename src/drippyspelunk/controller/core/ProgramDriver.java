@@ -172,7 +172,6 @@ public class ProgramDriver implements Runnable {
 
     public void togglePause() {
         myIsPaused.set(!myIsPaused.get());
-        System.out.println("Game Pause Toggled.");
     }
 
     public boolean isPaused() { // New method to query pause state

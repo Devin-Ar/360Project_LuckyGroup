@@ -13,7 +13,6 @@ import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
  */
 public class StateManager {
 
-    private int myGuiScale;
     private IState myCurrentScene;
     private ProgramDriver myDriver;
     private static StateManager myInstance;
@@ -33,10 +32,11 @@ public class StateManager {
     // Since the constructor is Singleton we need a way to get info.
     public void setGameEngine(final ProgramDriver theDriver) {
         myDriver = theDriver;
-        myGuiScale = theDriver.getGuiScale();
     }
 
     private void transitionToState(final IState theNewState) {
+
+        AudioManager.stopAllLoopingSFX();
 
         GameState targetMusicState = null;
         if (theNewState instanceof TitleScreenState) {
@@ -72,7 +72,7 @@ public class StateManager {
 
     // The state of the title screen doesn't really matter so this will do.
     public void goToTitleScreen() {
-        transitionToState(new TitleScreenState(this, myGuiScale));
+        transitionToState(new TitleScreenState(this, myDriver.getGuiScale()));
         System.out.println("Transitioned to Title Screen.");
     }
 
@@ -80,7 +80,7 @@ public class StateManager {
     public void goToDungeonCrawler() {
         DungeonCrawlerLogic gameLogic = new DungeonCrawlerLogic();
 
-        transitionToState(new DungeonCrawlerState(gameLogic, myGuiScale));
+        transitionToState(new DungeonCrawlerState(gameLogic, myDriver.getGuiScale()));
         System.out.println("Transitioned to Dungeon Crawler.");
     }
 
@@ -116,7 +116,7 @@ public class StateManager {
         return myDriver != null && myDriver.isPaused();
     }
     public void goToCombatScreen() {
-        transitionToState(new CombatPhaseState(myGuiScale));
+        transitionToState(new CombatPhaseState(myDriver.getGuiScale()));
         System.out.println("Transitioned to Combat Screen.");
     }
 }
