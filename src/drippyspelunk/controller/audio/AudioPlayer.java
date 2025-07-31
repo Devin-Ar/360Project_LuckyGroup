@@ -1,57 +1,45 @@
 package drippyspelunk.controller.audio;
 
 import javax.sound.sampled.*;
-// import java.io.File; // REMOVE THIS IMPORT IF YOU HAVE IT, to prevent accidental File usage
 import java.io.IOException;
-import java.io.InputStream; // MAKE SURE THIS IS IMPORTED
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
+
+import static drippyspelunk.controller.audio.AudioManager.DEFAULT_MUSIC_VOLUME;
+import static drippyspelunk.controller.audio.AudioManager.DEFAULT_SFX_VOLUME;
 
 /**
  * AudioPlayer class with volume control and looping capabilities.
  *
  * @author David Norman
- * @version 1.0
+ * @author Devin Arroyo
+ * @version 1.1
  */
 public class AudioPlayer {
-    private Clip myClip;
+    private final Clip myClip;
     private FloatControl myVolumeControl;
     private static final Map<String, Clip> mySoundEffects = new HashMap<>();
     private static final Map<String, AudioPlayer> myMusicPlayers = new HashMap<>();
-    private boolean isLooping = false;
-
-    // Default volume levels (0.0 to 1.0)
-    private static final float DEFAULT_MUSIC_VOLUME = 0.7f;
-    private static final float DEFAULT_SFX_VOLUME = 0.8f;
 
     public AudioPlayer(String theFilepath) {
-        // This is the primary constructor used for both music and SFX (via preloadMusic)
         try {
-            // 1. Get the InputStream from the ClassLoader
-            // Using getClass().getClassLoader() is generally safe for resources bundled with your application.
             InputStream audioStreamInput = getClass().getClassLoader().getResourceAsStream(theFilepath);
 
             if (audioStreamInput == null) {
-                // If the resource is not found on the classpath, throw an IOException.
-                // This will be caught by the calling code (e.g., AudioManager.initialize)
-                // and should give a more informative error than FileNotFoundException from a non-existent File.
                 throw new IOException("Resource not found on classpath: " + theFilepath);
             }
 
-            // 2. Pass the InputStream to AudioSystem.getAudioInputStream()
             AudioInputStream audioStream = AudioSystem.getAudioInputStream(audioStreamInput);
             myClip = AudioSystem.getClip();
             myClip.open(audioStream);
 
-            // Get volume control if available
             if (myClip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
                 myVolumeControl = (FloatControl) myClip.getControl(FloatControl.Type.MASTER_GAIN);
             }
 
         } catch (UnsupportedAudioFileException | IOException | LineUnavailableException e) {
             System.err.println("Error loading audio file: " + theFilepath);
-            // It's good practice to rethrow as a RuntimeException for critical failures like this
-            // so that the program doesn't continue assuming audio is loaded.
             throw new RuntimeException("Failed to initialize AudioPlayer for: " + theFilepath, e);
         }
     }
@@ -67,23 +55,21 @@ public class AudioPlayer {
     }
 
     /**
-     * Play the audio clip in a continuous loop
+     * Play the audio clip in a continuous loop.
      */
     public void playLoop() {
         if (myClip != null) {
             myClip.setFramePosition(0);
             myClip.loop(Clip.LOOP_CONTINUOUSLY);
-            isLooping = true;
         }
     }
 
     /**
-     * Stop the audio clip
+     * Stop the audio clip.
      */
     public void stop() {
         if (myClip != null && myClip.isRunning()) {
             myClip.stop();
-            isLooping = false;
         }
     }
 

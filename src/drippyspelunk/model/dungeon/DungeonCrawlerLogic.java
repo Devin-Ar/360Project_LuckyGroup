@@ -1,6 +1,5 @@
 package drippyspelunk.model.dungeon;
 
-import drippyspelunk.controller.audio.AudioManager;
 import drippyspelunk.controller.core.StateManager;
 import drippyspelunk.model.dungeon.entity.*;
 import drippyspelunk.model.dungeon.entity.asset.Door;
@@ -27,22 +26,24 @@ import java.util.Map;
  * @author Devin Arroyo
  * @author Mark Malyshev
  * @author David Norman
- * @version 1.6
+ * @version 1.7
  */
 public class DungeonCrawlerLogic {
 
     public static final String PLAYER_POSITION_PROPERTY = "playerPosition";
     public static final String CURRENT_ROOM_PROPERTY = "myCurrentRoom";
     public static final String GAME_TICK_PROPERTY = "gameTick";
+    public static final String PLAYER_MOVED_PROPERTY = "playerMoved";
+    public static final String PLAYER_STOPPED_PROPERTY = "playerStopped";
     public static final int LOGICAL_GAME_WIDTH = 480;
     public static final int LOGICAL_GAME_HEIGHT = 360;
-    private boolean myInCombat = false;
 
+    private boolean myInCombat = false;
+    private boolean myPlayerIsCurrentlyMoving = false;
 
     private final PropertyChangeSupport myPCS;
 
     private Player myPlayer;
-    private Enemy myEnemy;
 
     private Map<Integer, Room> myRooms;
     private Room myCurrentRoom;
@@ -76,16 +77,13 @@ public class DungeonCrawlerLogic {
         Grid[ending_pos_x][ending_pos_y] = -2;
 
         // Map generated
-        while(true) { //Generates maps until a relatively empty one appears
+        do { //Generates maps until a relatively empty one appears
             Grid = new int[grid_size_i][grid_size_j];
             Grid[ending_pos_x][ending_pos_y] = -2;
             Grid = DT.generateGridPillars(Grid, starting_pos_x, starting_pos_y, pillar_amount);
             //DT.printGrid(Grid);
             //System.out.println(DT.sumGrid(Grid));
-            if (DT.sumGrid(Grid) <= grid_size_i * grid_size_j * room_percent) {
-                break;
-            }
-        }
+        } while (!(DT.sumGrid(Grid) <= grid_size_i * grid_size_j * room_percent));
         DT.populateRooms(traps, potions, bombs, monsters, Grid);
         // starting position relabeled
         Grid[ending_pos_x][ending_pos_y] = 10;
@@ -112,7 +110,11 @@ public class DungeonCrawlerLogic {
     public void update(long theElapsedTime) {
         myTickCounter++;
 
+        int oldPlayerX = myPlayer.getX();
+        int oldPlayerY = myPlayer.getY();
+
         myPlayer.update();
+
         if(myCurrentRoom.getEnemies() != null){
             // Iterate through each enemy in the list
             for (Enemy enemy : myCurrentRoom.getEnemies()) {
@@ -122,6 +124,16 @@ public class DungeonCrawlerLogic {
         }
         handlePlayerCollision();
         checkDoorTransition();
+
+        boolean playerActuallyMoved = (myPlayer.getX() != oldPlayerX || myPlayer.getY() != oldPlayerY);
+
+        if (playerActuallyMoved && !myPlayerIsCurrentlyMoving) {
+            myPlayerIsCurrentlyMoving = true;
+            myPCS.firePropertyChange(PLAYER_MOVED_PROPERTY, null, null);
+        } else if (!playerActuallyMoved && myPlayerIsCurrentlyMoving) {
+            myPlayerIsCurrentlyMoving = false;
+            myPCS.firePropertyChange(PLAYER_STOPPED_PROPERTY, null, null);
+        }
 
         myPCS.firePropertyChange(PLAYER_POSITION_PROPERTY, null, myPlayer.getBounds());
         myPCS.firePropertyChange(GAME_TICK_PROPERTY, null, myTickCounter);
@@ -179,7 +191,6 @@ public class DungeonCrawlerLogic {
 
         for (Door door : myCurrentRoom.getDoorsInRoom()) {
             if (playerBounds.intersects(door.getBounds())) {
-                //AudioManager.playDoorOpen();
 
                 int targetRoomId = door.getTargetRoomId();
                 Room targetRoom = myRooms.get(targetRoomId);
@@ -231,10 +242,6 @@ public class DungeonCrawlerLogic {
         return Collections.emptyList();
     }
 
-    public Room getCurrentRoom() {
-        return myCurrentRoom;
-    }
-
     public void setCurrentRoom(Room newRoom) {
         Room oldRoom = myCurrentRoom;
         myCurrentRoom = newRoom;
@@ -249,34 +256,26 @@ public class DungeonCrawlerLogic {
         return LOGICAL_GAME_HEIGHT;
     }
 
-    public long getGameTickCounter() {
-        return myTickCounter;
-    }
-
     public void playerMoveLeft(boolean pressed) {
         if (myPlayer != null) {
-            //AudioManager.playFootstep();
             myPlayer.setMovingLeft(pressed);
         }
     }
 
     public void playerMoveRight(boolean pressed) {
         if (myPlayer != null) {
-            //AudioManager.playFootstep();
             myPlayer.setMovingRight(pressed);
         }
     }
 
     public void playerMoveUp(boolean pressed) {
         if (myPlayer != null) {
-            //AudioManager.playFootstep();
             myPlayer.setMovingUp(pressed);
         }
     }
 
     public void playerMoveDown(boolean pressed) {
         if (myPlayer != null) {
-            //AudioManager.playFootstep();
             myPlayer.setMovingDown(pressed);
         }
     }

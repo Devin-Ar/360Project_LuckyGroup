@@ -1,27 +1,28 @@
-// File: DungeonCrawlerController.java
 package drippyspelunk.controller.input;
 
+import drippyspelunk.controller.audio.AudioManager;
 import drippyspelunk.controller.core.StateManager;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
-import drippyspelunk.view.dungeon.DungeonScreen; // Changed import
 import drippyspelunk.view.dungeon.DungeonScreenPanel;
 
 import java.awt.event.KeyEvent;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 
 /**
  * Controls for the dungeon crawler.
  *
  * @author Devin Arroyo
- * @version 1.5
+ * @version 1.6
  */
-public class DungeonCrawlerController implements IController {
+public class DungeonCrawlerController implements IController, PropertyChangeListener {
 
     private final DungeonCrawlerLogic myLogic;
     private final StateManager myStateManager;
     private final DungeonScreenPanel myView; // Changed type
 
     public DungeonCrawlerController(final DungeonCrawlerLogic theLogic,
-                                    final DungeonScreenPanel theView, // Changed parameter type
+                                    final DungeonScreenPanel theView,
                                     final StateManager theStateManager) {
         super();
         this.myLogic = theLogic;
@@ -31,7 +32,7 @@ public class DungeonCrawlerController implements IController {
 
     @Override
     public void keyTyped(final KeyEvent theEvent) {
-        // Not used for this controller
+
     }
 
     @Override
@@ -39,9 +40,9 @@ public class DungeonCrawlerController implements IController {
         final int key = theEvent.getKeyCode();
 
         if (myStateManager.isGamePaused()) {
-            if (key == KeyEvent.VK_F) {
+            if (key == KeyEvent.VK_P) {
                 myView.getDungeonScreen().toggleOverlayVisibility();
-                myStateManager.toggleGamePause();
+                myStateManager.unpauseGame();
             }
         } else {
 
@@ -50,11 +51,10 @@ public class DungeonCrawlerController implements IController {
             case KeyEvent.VK_D, KeyEvent.VK_RIGHT -> myLogic.playerMoveRight(true);
             case KeyEvent.VK_S, KeyEvent.VK_DOWN -> myLogic.playerMoveDown(true);
             case KeyEvent.VK_W, KeyEvent.VK_UP -> myLogic.playerMoveUp(true);
-            //case KeyEvent.VK_P -> myStateManager.toggleGamePause();
             case KeyEvent.VK_ESCAPE -> myStateManager.goToTitleScreen();
-            case KeyEvent.VK_F -> {
+            case KeyEvent.VK_P -> {
                 myView.getDungeonScreen().toggleOverlayVisibility();
-                myStateManager.toggleGamePause();
+                myStateManager.pauseGame();
             }
             default -> {
                 // Do nothing for unhandled keys
@@ -74,15 +74,16 @@ public class DungeonCrawlerController implements IController {
             case KeyEvent.VK_W, KeyEvent.VK_UP -> myLogic.playerMoveUp(false);
             default -> {
 
-        if (!myStateManager.isGamePaused()) {
-
-                    // Do nothing for unhandled keys
-                }
             }
         }
     }
 
-    public StateManager getStateManager() {
-        return myStateManager;
+    @Override
+    public void propertyChange(PropertyChangeEvent evt) {
+        if (DungeonCrawlerLogic.PLAYER_MOVED_PROPERTY.equals(evt.getPropertyName())) {
+            AudioManager.startFootsteps();
+        } else if (DungeonCrawlerLogic.PLAYER_STOPPED_PROPERTY.equals(evt.getPropertyName())) {
+            AudioManager.stopFootsteps();
+        }
     }
 }
