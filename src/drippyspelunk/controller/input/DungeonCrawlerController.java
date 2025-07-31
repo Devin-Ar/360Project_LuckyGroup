@@ -13,7 +13,7 @@ import java.beans.PropertyChangeListener;
  * Controls for the dungeon crawler.
  *
  * @author Devin Arroyo
- * @version 1.6
+ * @version 1.7
  */
 public class DungeonCrawlerController implements IController, PropertyChangeListener {
 
@@ -40,29 +40,39 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
         final int key = theEvent.getKeyCode();
 
         if (myStateManager.isGamePaused()) {
-            if (key == KeyEvent.VK_P) {
-                myView.getDungeonScreen().toggleOverlayVisibility();
-                myStateManager.unpauseGame();
+            switch (key) {
+                case KeyEvent.VK_P -> {
+                    myView.getDungeonScreen().toggleOverlayVisibility();
+                    myStateManager.unpauseGame();
+                }
+                case KeyEvent.VK_S -> System.out.println("Save Game Key");
+                case KeyEvent.VK_L -> System.out.println("Load Game Key");
+                case KeyEvent.VK_ESCAPE -> {
+                    myStateManager.unpauseGame();
+                    myStateManager.goToTitleScreen();
+                }
+                default -> {
+                    // Do nothing for unhandled keys
+                }
             }
         } else {
 
-        switch (key) {
-            case KeyEvent.VK_A, KeyEvent.VK_LEFT -> myLogic.playerMoveLeft(true);
-            case KeyEvent.VK_D, KeyEvent.VK_RIGHT -> myLogic.playerMoveRight(true);
-            case KeyEvent.VK_S, KeyEvent.VK_DOWN -> myLogic.playerMoveDown(true);
-            case KeyEvent.VK_W, KeyEvent.VK_UP -> myLogic.playerMoveUp(true);
-            case KeyEvent.VK_ESCAPE -> myStateManager.goToTitleScreen();
-            case KeyEvent.VK_P -> {
-                myView.getDungeonScreen().toggleOverlayVisibility();
-                myStateManager.pauseGame();
-            }
-            default -> {
-                // Do nothing for unhandled keys
-            }
+                switch (key) {
+                    case KeyEvent.VK_A, KeyEvent.VK_LEFT -> myLogic.playerMoveLeft(true);
+                    case KeyEvent.VK_D, KeyEvent.VK_RIGHT -> myLogic.playerMoveRight(true);
+                    case KeyEvent.VK_S, KeyEvent.VK_DOWN -> myLogic.playerMoveDown(true);
+                    case KeyEvent.VK_W, KeyEvent.VK_UP -> myLogic.playerMoveUp(true);
+                    case KeyEvent.VK_ESCAPE -> myStateManager.goToTitleScreen();
+                    case KeyEvent.VK_P -> {
+                        myView.getDungeonScreen().toggleOverlayVisibility();
+                        myStateManager.pauseGame();
+                    }
+                    default -> {
+                        // Do nothing for unhandled keys
+                    }
+                }
         }
-
     }
-        }
     @Override
     public void keyReleased(final KeyEvent theEvent) {
         final int key = theEvent.getKeyCode();
