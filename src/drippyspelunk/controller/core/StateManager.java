@@ -3,13 +3,14 @@ package drippyspelunk.controller.core;
 import drippyspelunk.controller.audio.*;
 import drippyspelunk.controller.states.*;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
+import drippyspelunk.controller.config.ConfigManager;
 
 /**
  * Manages the state of the application and allows for scene changes.
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.6
+ * @version 1.9
  */
 public class StateManager {
 
@@ -18,6 +19,9 @@ public class StateManager {
     private static StateManager myInstance;
 
     private StateManager() {
+        ConfigManager.initialize();
+        System.out.println("(In StateManager.java) ConfigManager Initialized");
+
         AudioManager.initialize();
         System.out.println("(In StateManager.java) AudioManager Initialized");
     }
@@ -57,7 +61,9 @@ public class StateManager {
 
         // Let the Driver handle the stuff
         if (myDriver != null) {
-            myDriver.updateWindowContent(theNewState);
+            myDriver.updateWindowContent(theNewState,
+                    theNewState.getController(),
+                    ConfigManager.getInstance().getBoolean("Scene", "fullscreen", false));
         }
 
         // Update StateManager's internal reference *after* driver has accepted the new scene
@@ -65,6 +71,16 @@ public class StateManager {
 
         System.out.println(theNewState.getClass().getSimpleName() + " transitioned.");
     }
+
+    public void reinitializeTitleScreen() {
+        ConfigManager.initialize();
+
+        AudioManager.stopMusic();
+        AudioManager.playMusicForState(GameState.TITLE_SCREEN);
+
+        goToTitleScreen();
+    }
+
 
     // The following methods use transitionToScene, but will likely need reworking
 
@@ -113,7 +129,4 @@ public class StateManager {
     public boolean isGamePaused() {
         return myDriver != null && myDriver.isPaused();
     }
-
-    // Note: Removed goToCombatScreen() method since combat is now handled within the dungeon view
-    // Combat transitions are managed by DungeonCrawlerLogic internally
 }

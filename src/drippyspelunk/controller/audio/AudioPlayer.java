@@ -6,41 +6,40 @@ import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 
-import static drippyspelunk.controller.audio.AudioManager.DEFAULT_MUSIC_VOLUME;
-import static drippyspelunk.controller.audio.AudioManager.DEFAULT_SFX_VOLUME;
-
 /**
  * AudioPlayer class with volume control and looping capabilities.
  *
  * @author David Norman
  * @author Devin Arroyo
- * @version 1.1
+ * @version 1.3
  */
 public class AudioPlayer {
-    private final Clip myClip;
-    private FloatControl myVolumeControl;
-    private static final Map<String, Clip> mySoundEffects = new HashMap<>();
-    private static final Map<String, AudioPlayer> myMusicPlayers = new HashMap<>();
 
-    public AudioPlayer(String theFilepath) {
+    private static final Map<String, AudioPlayer> myMusicPlayers = new HashMap<>();
+    private final Clip myClip;
+    private final FloatControl myVolumeControl;
+
+    public AudioPlayer(final String theFilepath) {
         try {
-            InputStream audioStreamInput = getClass().getClassLoader().getResourceAsStream(theFilepath);
+            final InputStream audioStreamInput = getClass().getClassLoader().getResourceAsStream(theFilepath);
 
             if (audioStreamInput == null) {
                 throw new IOException("Resource not found on classpath: " + theFilepath);
             }
 
-            AudioInputStream audioStream = AudioSystem.getAudioInputStream(audioStreamInput);
+            final AudioInputStream audioStream = AudioSystem.getAudioInputStream(audioStreamInput);
             myClip = AudioSystem.getClip();
             myClip.open(audioStream);
 
             if (myClip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
                 myVolumeControl = (FloatControl) myClip.getControl(FloatControl.Type.MASTER_GAIN);
+            } else {
+                myVolumeControl = null;
             }
 
-        } catch (UnsupportedAudioFileException | IOException | LineUnavailableException e) {
+        } catch (final UnsupportedAudioFileException | IOException | LineUnavailableException exception) {
             System.err.println("Error loading audio file: " + theFilepath);
-            throw new RuntimeException("Failed to initialize AudioPlayer for: " + theFilepath, e);
+            throw new RuntimeException("Failed to initialize AudioPlayer for: " + theFilepath, exception);
         }
     }
 
@@ -76,11 +75,11 @@ public class AudioPlayer {
     /**
      * Set volume (0.0 to 1.0)
      */
-    public void setVolume(float volume) {
+    public void setVolume(final float theVolume) {
         if (myVolumeControl != null) {
-            float min = myVolumeControl.getMinimum();
-            float max = myVolumeControl.getMaximum();
-            float gain = min + (max - min) * volume;
+            final float min = myVolumeControl.getMinimum();
+            final float max = myVolumeControl.getMaximum();
+            final float gain = min + (max - min) * theVolume;
             myVolumeControl.setValue(gain);
         }
     }
@@ -89,76 +88,65 @@ public class AudioPlayer {
      * Check if the clip is currently playing
      */
     public boolean isPlaying() {
-        return myClip != null && myClip.isRunning();
+        boolean playing = false;
+        if (myClip != null) {
+            playing = myClip.isRunning();
+        }
+        return playing;
     }
 
     /**
      * Static method to preload and cache music players
      */
-    public static void preloadMusic(String theIdentifier, String theFilepath) {
+    public static void preloadMusic(final String theIdentifier, final String theFilepath) {
         try {
-            // This will call the constructor above, which now uses ClassLoader
-            AudioPlayer player = new AudioPlayer(theFilepath);
-            player.setVolume(DEFAULT_MUSIC_VOLUME);
+            final AudioPlayer player = new AudioPlayer(theFilepath);
+            player.setVolume(AudioManager.getDefaultVolume());
             myMusicPlayers.put(theIdentifier, player);
-        } catch (RuntimeException e) {
-            // Catch the RuntimeException thrown by the constructor
-            System.err.println("Failed to preload music '" + theIdentifier + "': " + e.getMessage());
-            // Optionally, you might want to handle this more gracefully, e.g.,
-            // by setting a flag that music is unavailable, or using a "silent" AudioPlayer.
+        } catch (final RuntimeException exception) {
+            exception.printStackTrace();
         }
     }
 
     /**
      * Get a preloaded music player
      */
-    public static AudioPlayer getMusicPlayer(String theIdentifier) {
+    public static AudioPlayer getMusicPlayer(final String theIdentifier) {
         return myMusicPlayers.get(theIdentifier);
     }
 
     /**
      * Static helper method to play quick sound effects
      */
-    public static void playSoundEffect(String theFilepath) {
-        playSoundEffect(theFilepath, DEFAULT_SFX_VOLUME);
-    }
-
-    /**
-     * Static helper method to play sound effects with custom volume
-     */
-    public static void playSoundEffect(String theFilepath, float theVolume) {
+    public static void playSoundEffect(final String theFilepath, final float theVolume) {
         try {
-            // Check if we already have this sound effect loaded
-            Clip effectClip = mySoundEffects.get(theFilepath);
-
-            if (effectClip == null || !effectClip.isOpen()) {
-                // 3. For sound effects, also use ClassLoader and InputStream
-                InputStream streamInput = AudioPlayer.class.getClassLoader().getResourceAsStream(theFilepath);
-                if (streamInput == null) {
-                    throw new IOException("Sound effect resource not found on classpath: " + theFilepath);
-                }
-                AudioInputStream stream = AudioSystem.getAudioInputStream(streamInput);
-                effectClip = AudioSystem.getClip();
-                effectClip.open(stream);
-                mySoundEffects.put(theFilepath, effectClip);
+            final InputStream streamInput = AudioPlayer.class.getClassLoader().getResourceAsStream(theFilepath);
+            if (streamInput == null) {
+                throw new IOException("Sound effect resource not found on classpath: " + theFilepath);
             }
+            final AudioInputStream stream = AudioSystem.getAudioInputStream(streamInput);
+            final Clip effectClip = AudioSystem.getClip();
+            effectClip.open(stream);
 
-            // Set volume if control is available
             if (effectClip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
-                FloatControl gainControl = (FloatControl) effectClip.getControl(FloatControl.Type.MASTER_GAIN);
-                float min = gainControl.getMinimum();
-                float max = gainControl.getMaximum();
-                float gain = min + (max - min) * theVolume;
+                final FloatControl gainControl = (FloatControl) effectClip.getControl(FloatControl.Type.MASTER_GAIN);
+                final float min = gainControl.getMinimum();
+                final float max = gainControl.getMaximum();
+                final float gain = min + (max - min) * theVolume;
                 gainControl.setValue(gain);
             }
 
-            // Always reset frame position for short effects
+            effectClip.addLineListener(event -> {
+                if (event.getType() == LineEvent.Type.STOP) {
+                    event.getLine().close();
+                }
+            });
+
             effectClip.setFramePosition(0);
             effectClip.start();
 
-        } catch (Exception e) {
-            System.err.println("Error playing sound effect: " + theFilepath);
-            e.printStackTrace(); // Keep stack trace for SFX, as it might not be a critical error for the app
+        } catch (final Exception exception) {
+            exception.printStackTrace();
         }
     }
 
@@ -172,22 +160,10 @@ public class AudioPlayer {
     }
 
     /**
-     * Static method to clean up all sound effects
-     */
-    public static void cleanupSoundEffects() {
-        for (Clip clip : mySoundEffects.values()) {
-            if (clip != null) {
-                clip.close();
-            }
-        }
-        mySoundEffects.clear();
-    }
-
-    /**
      * Static method to clean up all music players
      */
     public static void cleanupMusicPlayers() {
-        for (AudioPlayer player : myMusicPlayers.values()) {
+        for (final AudioPlayer player : myMusicPlayers.values()) {
             if (player != null) {
                 player.dispose();
             }

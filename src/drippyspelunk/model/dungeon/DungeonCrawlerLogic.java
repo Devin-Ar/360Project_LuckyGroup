@@ -1,6 +1,5 @@
 package drippyspelunk.model.dungeon;
 
-import drippyspelunk.controller.core.StateManager;
 import drippyspelunk.model.dungeon.entity.*;
 import drippyspelunk.model.dungeon.entity.asset.Door;
 import drippyspelunk.model.dungeon.entity.asset.Trap;
@@ -9,7 +8,6 @@ import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
 import drippyspelunk.model.dungeon.factory.GameObjectFactory;
 
-import javax.swing.*;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.beans.PropertyChangeListener;
@@ -26,7 +24,7 @@ import java.util.Map;
  * @author Devin Arroyo
  * @author Mark Malyshev
  * @author David Norman
- * @version 1.8
+ * @version 1.9
  */
 public class DungeonCrawlerLogic {
 
@@ -36,6 +34,7 @@ public class DungeonCrawlerLogic {
     public static final String PLAYER_MOVED_PROPERTY = "playerMoved";
     public static final String PLAYER_STOPPED_PROPERTY = "playerStopped";
     public static final String COMBAT_STATE_CHANGED_PROPERTY = "combatStateChanged";
+    public static final String PLAYER_DOOR_PROPERTY = "playerDoor";
     public static final String COMBAT_ENEMY_PROPERTY = "combatEnemy";
     public static final int LOGICAL_GAME_WIDTH = 480;
     public static final int LOGICAL_GAME_HEIGHT = 360;
@@ -154,7 +153,7 @@ public class DungeonCrawlerLogic {
         }
 
         myPCS.firePropertyChange(PLAYER_POSITION_PROPERTY, null, myPlayer.getBounds());
-        myPCS.firePropertyChange(GAME_TICK_PROPERTY, null, myTickCounter);
+        myPCS.firePropertyChange(GAME_TICK_PROPERTY, null, null);
     }
 
     private void handlePlayerCollision() {
@@ -205,6 +204,11 @@ public class DungeonCrawlerLogic {
     private void startCombat(Enemy enemy) {
         myInCombat = true;
         myCurrentCombatEnemy = enemy;
+        myPlayer.setMovingDown(false);
+        myPlayer.setMovingUp(false);
+        myPlayer.setMovingLeft(false);
+        myPlayer.setMovingRight(false);
+
 
         // Store original positions and current room
         myPlayerPreCombatPosition = new Point(myPlayer.getX(), myPlayer.getY());
@@ -310,6 +314,7 @@ public class DungeonCrawlerLogic {
                     myPlayer.setY(newPlayerPos.y);
 
                     setCurrentRoom(targetRoom);
+                    myPCS.firePropertyChange(PLAYER_DOOR_PROPERTY, null, null);
                 }
             }
         }

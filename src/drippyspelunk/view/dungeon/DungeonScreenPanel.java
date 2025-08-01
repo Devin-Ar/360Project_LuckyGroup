@@ -1,4 +1,3 @@
-
 package drippyspelunk.view.dungeon;
 
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
@@ -15,33 +14,30 @@ import java.beans.PropertyChangeListener;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.1
+ * @version 1.2
  */
 public class DungeonScreenPanel extends JPanel implements PropertyChangeListener {
 
     private final DungeonScreen myDungeonScreen;
-    private CombatOverlay myCombatOverlay;
-    private DungeonCrawlerLogic myLogic;
+    private final CombatOverlay myCombatOverlay;
 
-    public DungeonScreenPanel(DungeonCrawlerLogic theLogic,
-                              int theGuiScale,
-                              int theGameViewLogicalWidth,
-                              int theGameViewLogicalHeight,
-                              int miniMapPanelWidth,
-                              int miniMapPanelHeight,
-                              int playerInformationPanelWidth,
-                              int playerInformationPanelHeight,
-                              int controlsPanelWidth,
-                              int controlsPanelHeight) {
+    public DungeonScreenPanel(final DungeonCrawlerLogic theLogic,
+                              final int theGuiScale,
+                              final int theGameViewLogicalWidth,
+                              final int theGameViewLogicalHeight,
+                              final int theMiniMapPanelWidth,
+                              final int theMiniMapPanelHeight,
+                              final int thePlayerInformationPanelWidth,
+                              final int thePlayerInformationPanelHeight,
+                              final int theControlsPanelWidth,
+                              final int theControlsPanelHeight) {
 
         super(new BorderLayout());
 
-        myLogic = theLogic;
         theLogic.addPropertyChangeListener(this);
 
         myDungeonScreen = new DungeonScreen(theLogic, theGameViewLogicalWidth, theGameViewLogicalHeight, theGuiScale);
 
-        // Create and add combat overlay to the dungeon screen
         myCombatOverlay = new CombatOverlay(theLogic, theGuiScale);
         myCombatOverlay.setBounds(0, 0, theGameViewLogicalWidth, theGameViewLogicalHeight);
         myCombatOverlay.setVisible(false);
@@ -49,12 +45,12 @@ public class DungeonScreenPanel extends JPanel implements PropertyChangeListener
 
         add(myDungeonScreen, BorderLayout.CENTER);
 
-        JPanel leftPanel = new JPanel(new BorderLayout());
-        leftPanel.add(new MiniMapPanel(miniMapPanelWidth, miniMapPanelHeight), BorderLayout.NORTH);
-        leftPanel.add(new PlayerInformationPanel(playerInformationPanelWidth, playerInformationPanelHeight), BorderLayout.CENTER);
+        final JPanel leftPanel = new JPanel(new BorderLayout());
+        leftPanel.add(new MiniMapPanel(theMiniMapPanelWidth, theMiniMapPanelHeight), BorderLayout.NORTH);
+        leftPanel.add(new PlayerInformationPanel(thePlayerInformationPanelWidth, thePlayerInformationPanelHeight), BorderLayout.CENTER);
         add(leftPanel, BorderLayout.WEST);
 
-        add(new PlayerControlsPanel(controlsPanelWidth, controlsPanelHeight), BorderLayout.EAST);
+        add(new PlayerControlsPanel(theControlsPanelWidth, theControlsPanelHeight), BorderLayout.EAST);
     }
 
     public DungeonScreen getDungeonScreen() {
@@ -62,17 +58,14 @@ public class DungeonScreenPanel extends JPanel implements PropertyChangeListener
     }
 
     @Override
-    public void propertyChange(PropertyChangeEvent evt) {
-        if (evt.getPropertyName().equals(DungeonCrawlerLogic.CURRENT_ROOM_PROPERTY) ||
-                evt.getPropertyName().equals(DungeonCrawlerLogic.GAME_TICK_PROPERTY) ||
-                evt.getPropertyName().equals(DungeonCrawlerLogic.PLAYER_POSITION_PROPERTY)
-        ) {
-            myDungeonScreen.repaint();
+    public void propertyChange(final PropertyChangeEvent theEvent) {
+        final String propertyName = theEvent.getPropertyName();
+        if (propertyName.equals(DungeonCrawlerLogic.GAME_TICK_PROPERTY)) {
+            repaint();
         }
 
-        // Handle combat state changes
-        if (DungeonCrawlerLogic.COMBAT_STATE_CHANGED_PROPERTY.equals(evt.getPropertyName())) {
-            boolean inCombat = (Boolean) evt.getNewValue();
+        if (DungeonCrawlerLogic.COMBAT_STATE_CHANGED_PROPERTY.equals(propertyName)) {
+            final boolean inCombat = (Boolean) theEvent.getNewValue();
             if (myCombatOverlay != null) {
                 myCombatOverlay.setVisible(inCombat);
                 myDungeonScreen.repaint();
@@ -80,7 +73,7 @@ public class DungeonScreenPanel extends JPanel implements PropertyChangeListener
         }
     }
 
-    public void render(long currentTime) {
+    public void render(final long theCurrentTime) {
         repaint();
     }
 }

@@ -3,6 +3,7 @@ package drippyspelunk.controller.core;
 import drippyspelunk.controller.input.IController;
 import drippyspelunk.controller.states.IState;
 import drippyspelunk.view.ApplicationWindow;
+import drippyspelunk.controller.config.ConfigManager;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -12,15 +13,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * It implements the {@link Runnable} interface to run the game logic in a separate thread.
  *
  * @author Devin Arroyo
- * @version 1.6
+ * @version 1.7
  */
 public class ProgramDriver implements Runnable {
-
-    /**
-     * A temporary variable to represent a potential GUI scale. This constant defines a scaling factor
-     * for graphical user interface elements.
-     */
-    private static final int GUI_SCALE = 2;
 
     /**
      * An integer representing 1,000,000. This constant is used for converting nanoseconds to milliseconds
@@ -76,11 +71,14 @@ public class ProgramDriver implements Runnable {
     }
 
     /**
-     * Switches the current state to a new state.
+     * Switches the current state to a new state and updates the window content accordingly.
+     * This method is now responsible for setting the GUI scale and fullscreen state.
      *
-     * @param theNewState
+     * @param theNewState The new state to transition to.
+     * @param theNewController The controller for the new state.
+     * @param theIsFullscreen The fullscreen state to apply.
      */
-    public void updateWindowContent(final IState theNewState) {
+    public void updateWindowContent(final IState theNewState, final IController theNewController, final boolean theIsFullscreen) {
         stop();
 
         if (myCurrentState != null) {
@@ -89,11 +87,11 @@ public class ProgramDriver implements Runnable {
         }
 
         if (myCurrentController != null) {
-            myApplicationWindow.removeCurrentKeyListener(myCurrentController); // Changed method call
+            myApplicationWindow.removeCurrentKeyListener(myCurrentController);
         }
 
-        myCurrentController = theNewState.getController();
-        myApplicationWindow.updateContent(theNewState, myCurrentController); // Changed method call
+        myCurrentController = theNewController;
+        myApplicationWindow.updateContent(theNewState, myCurrentController, theIsFullscreen);
         myCurrentState = theNewState;
 
         start();
@@ -167,7 +165,7 @@ public class ProgramDriver implements Runnable {
     }
 
     public int getGuiScale() {
-        return GUI_SCALE;
+        return ConfigManager.getInstance().getInt("Scene", "gui_scale", 1);
     }
 
     public void togglePause() {
