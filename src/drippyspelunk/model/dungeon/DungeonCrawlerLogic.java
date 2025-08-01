@@ -26,7 +26,7 @@ import java.util.Map;
  * @author Devin Arroyo
  * @author Mark Malyshev
  * @author David Norman
- * @version 1.7
+ * @version 1.8
  */
 public class DungeonCrawlerLogic {
 
@@ -35,11 +35,23 @@ public class DungeonCrawlerLogic {
     public static final String GAME_TICK_PROPERTY = "gameTick";
     public static final String PLAYER_MOVED_PROPERTY = "playerMoved";
     public static final String PLAYER_STOPPED_PROPERTY = "playerStopped";
+    public static final String COMBAT_STATE_CHANGED_PROPERTY = "combatStateChanged";
+    public static final String COMBAT_ENEMY_PROPERTY = "combatEnemy";
     public static final int LOGICAL_GAME_WIDTH = 480;
     public static final int LOGICAL_GAME_HEIGHT = 360;
 
+    // Combat positioning constants - positioned under health bars
+    private static final int COMBAT_PLAYER_X = 130;  // centered under player health bar
+    private static final int COMBAT_PLAYER_Y = 200;   // moved down to be under health bar
+    private static final int COMBAT_ENEMY_X = 310;   // moved further right to be under Impostor health bar
+    private static final int COMBAT_ENEMY_Y = 160;    // moved down to be visible under health bar
+
     private boolean myInCombat = false;
     private boolean myPlayerIsCurrentlyMoving = false;
+    private Enemy myCurrentCombatEnemy = null;
+    private Point myPlayerPreCombatPosition = null;
+    private Point myEnemyPreCombatPosition = null;
+    private Room myPreCombatRoom = null; // Store the room before combat
 
     private final PropertyChangeSupport myPCS;
 
@@ -103,8 +115,6 @@ public class DungeonCrawlerLogic {
                 0,
                 0);
         myTickCounter = 0;
-
-
     }
 
     public void update(long theElapsedTime) {
@@ -113,21 +123,29 @@ public class DungeonCrawlerLogic {
         int oldPlayerX = myPlayer.getX();
         int oldPlayerY = myPlayer.getY();
 
-        myPlayer.update();
+        // Only update player movement if not in combat
+        if (!myInCombat) {
+            myPlayer.update();
+        }
 
         if(myCurrentRoom.getEnemies() != null){
             // Iterate through each enemy in the list
             for (Enemy enemy : myCurrentRoom.getEnemies()) {
-                // Call the update2 method on each individual enemy object
-                enemy.update2(myPlayer.getX(), myPlayer.getY());
+                // Only update living enemies that aren't in combat
+                if (enemy.isAlive() && (!myInCombat || enemy != myCurrentCombatEnemy)) {
+                    enemy.update2(myPlayer.getX(), myPlayer.getY());
+                }
             }
         }
-        handlePlayerCollision();
-        checkDoorTransition();
+
+        if (!myInCombat) {
+            handlePlayerCollision();
+            checkDoorTransition();
+        }
 
         boolean playerActuallyMoved = (myPlayer.getX() != oldPlayerX || myPlayer.getY() != oldPlayerY);
 
-        if (playerActuallyMoved && !myPlayerIsCurrentlyMoving) {
+        if (playerActuallyMoved && !myPlayerIsCurrentlyMoving && !myInCombat) {
             myPlayerIsCurrentlyMoving = true;
             myPCS.firePropertyChange(PLAYER_MOVED_PROPERTY, null, null);
         } else if (!playerActuallyMoved && myPlayerIsCurrentlyMoving) {
@@ -164,12 +182,10 @@ public class DungeonCrawlerLogic {
                     }
                 }
             } else if (obj instanceof Enemy) {
-                if (playerBounds.intersects(obj.getBounds()) && !myInCombat) {
-                    myInCombat = true;
-                    System.out.println("Touched Mr. " + ((Enemy) obj).getName());
-                    SwingUtilities.invokeLater(() ->
-                            StateManager.getInstance().goToCombatScreen()
-                    );
+                Enemy enemy = (Enemy) obj;
+                // Only initiate combat with living enemies
+                if (playerBounds.intersects(obj.getBounds()) && !myInCombat && enemy.isAlive()) {
+                    startCombat(enemy);
                     return;
                 }
             } else if (obj instanceof Trap) {
@@ -184,6 +200,99 @@ public class DungeonCrawlerLogic {
                 }
             }
         }
+    }
+
+    private void startCombat(Enemy enemy) {
+        myInCombat = true;
+        myCurrentCombatEnemy = enemy;
+
+        // Store original positions and current room
+        myPlayerPreCombatPosition = new Point(myPlayer.getX(), myPlayer.getY());
+        myEnemyPreCombatPosition = new Point(enemy.getX(), enemy.getY());
+        myPreCombatRoom = myCurrentRoom; // Store the current room
+
+        // Move to combat positions
+        myPlayer.setX(COMBAT_PLAYER_X);
+        myPlayer.setY(COMBAT_PLAYER_Y);
+        enemy.setX(COMBAT_ENEMY_X);
+        enemy.setY(COMBAT_ENEMY_Y);
+
+        System.out.println("Starting combat with " + enemy.getName());
+
+        // Fire property change to notify UI
+        myPCS.firePropertyChange(COMBAT_STATE_CHANGED_PROPERTY, false, true);
+        myPCS.firePropertyChange(COMBAT_ENEMY_PROPERTY, null, enemy);
+    }
+
+    public void endCombat() {
+        if (!myInCombat) return;
+
+        myInCombat = false;
+
+        // Restore original positions
+        if (myPlayerPreCombatPosition != null) {
+            myPlayer.setX(myPlayerPreCombatPosition.x);
+            myPlayer.setY(myPlayerPreCombatPosition.y);
+        }
+
+        if (myEnemyPreCombatPosition != null && myCurrentCombatEnemy != null) {
+            myCurrentCombatEnemy.setX(myEnemyPreCombatPosition.x);
+            myCurrentCombatEnemy.setY(myEnemyPreCombatPosition.y);
+        }
+
+        // Restore the original room if it was stored
+        if (myPreCombatRoom != null) {
+            setCurrentRoom(myPreCombatRoom);
+        }
+
+        System.out.println("Combat ended");
+
+        // Clear combat references
+        myCurrentCombatEnemy = null;
+        myPlayerPreCombatPosition = null;
+        myEnemyPreCombatPosition = null;
+        myPreCombatRoom = null;
+
+        // Fire property change to notify UI
+        myPCS.firePropertyChange(COMBAT_STATE_CHANGED_PROPERTY, true, false);
+        myPCS.firePropertyChange(COMBAT_ENEMY_PROPERTY, null, null);
+    }
+
+    public void performAttack() {
+        if (!myInCombat || myCurrentCombatEnemy == null) return;
+
+        System.out.println("Player attacks " + myCurrentCombatEnemy.getName());
+        // TODO: Implement attack logic, damage calculation, etc.
+
+        // For now, just end combat after attack (you can modify this)
+        // endCombat();
+    }
+
+    public void openInventory() {
+        if (!myInCombat) return;
+
+        System.out.println("Opening inventory during combat");
+        // TODO: Implement inventory logic
+    }
+
+    public void runFromCombat() {
+        if (!myInCombat) return;
+
+        System.out.println("Running from combat");
+
+        // Mark the enemy as "fled from" so it won't chase or initiate combat
+        if (myCurrentCombatEnemy != null) {
+            // Set the enemy's health to 0 to effectively "remove" it
+            myCurrentCombatEnemy.setHealth(0);
+
+            // Move the enemy far off-screen so it won't interfere
+            myCurrentCombatEnemy.setX(-1000);
+            myCurrentCombatEnemy.setY(-1000);
+
+            System.out.println("Enemy " + myCurrentCombatEnemy.getName() + " has been disabled");
+        }
+
+        endCombat();
     }
 
     private void checkDoorTransition() {
@@ -257,27 +366,40 @@ public class DungeonCrawlerLogic {
     }
 
     public void playerMoveLeft(boolean pressed) {
-        if (myPlayer != null) {
+        if (myPlayer != null && !myInCombat) {
             myPlayer.setMovingLeft(pressed);
         }
     }
 
     public void playerMoveRight(boolean pressed) {
-        if (myPlayer != null) {
+        if (myPlayer != null && !myInCombat) {
             myPlayer.setMovingRight(pressed);
         }
     }
 
     public void playerMoveUp(boolean pressed) {
-        if (myPlayer != null) {
+        if (myPlayer != null && !myInCombat) {
             myPlayer.setMovingUp(pressed);
         }
     }
 
     public void playerMoveDown(boolean pressed) {
-        if (myPlayer != null) {
+        if (myPlayer != null && !myInCombat) {
             myPlayer.setMovingDown(pressed);
         }
+    }
+
+    // Getters for combat state
+    public boolean isInCombat() {
+        return myInCombat;
+    }
+
+    public Enemy getCurrentCombatEnemy() {
+        return myCurrentCombatEnemy;
+    }
+
+    public Player getPlayer() {
+        return myPlayer;
     }
 
     public void addPropertyChangeListener(PropertyChangeListener listener) {

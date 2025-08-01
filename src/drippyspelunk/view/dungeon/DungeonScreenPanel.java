@@ -1,6 +1,8 @@
+
 package drippyspelunk.view.dungeon;
 
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
+import drippyspelunk.view.combat.CombatOverlay;
 
 import javax.swing.*;
 import java.awt.*;
@@ -12,11 +14,14 @@ import java.beans.PropertyChangeListener;
  * including the main game view, minimap, player information, and controls.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @author David Norman
+ * @version 1.1
  */
 public class DungeonScreenPanel extends JPanel implements PropertyChangeListener {
 
-    private final DungeonScreen myDungeonScreen; // Now private to DungeonScreenPanel
+    private final DungeonScreen myDungeonScreen;
+    private CombatOverlay myCombatOverlay;
+    private DungeonCrawlerLogic myLogic;
 
     public DungeonScreenPanel(DungeonCrawlerLogic theLogic,
                               int theGuiScale,
@@ -31,9 +36,17 @@ public class DungeonScreenPanel extends JPanel implements PropertyChangeListener
 
         super(new BorderLayout());
 
+        myLogic = theLogic;
         theLogic.addPropertyChangeListener(this);
 
         myDungeonScreen = new DungeonScreen(theLogic, theGameViewLogicalWidth, theGameViewLogicalHeight, theGuiScale);
+
+        // Create and add combat overlay to the dungeon screen
+        myCombatOverlay = new CombatOverlay(theLogic, theGuiScale);
+        myCombatOverlay.setBounds(0, 0, theGameViewLogicalWidth, theGameViewLogicalHeight);
+        myCombatOverlay.setVisible(false);
+        myDungeonScreen.add(myCombatOverlay, JLayeredPane.MODAL_LAYER);
+
         add(myDungeonScreen, BorderLayout.CENTER);
 
         JPanel leftPanel = new JPanel(new BorderLayout());
@@ -55,6 +68,15 @@ public class DungeonScreenPanel extends JPanel implements PropertyChangeListener
                 evt.getPropertyName().equals(DungeonCrawlerLogic.PLAYER_POSITION_PROPERTY)
         ) {
             myDungeonScreen.repaint();
+        }
+
+        // Handle combat state changes
+        if (DungeonCrawlerLogic.COMBAT_STATE_CHANGED_PROPERTY.equals(evt.getPropertyName())) {
+            boolean inCombat = (Boolean) evt.getNewValue();
+            if (myCombatOverlay != null) {
+                myCombatOverlay.setVisible(inCombat);
+                myDungeonScreen.repaint();
+            }
         }
     }
 

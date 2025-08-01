@@ -9,7 +9,7 @@ import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.5
+ * @version 1.6
  */
 public class StateManager {
 
@@ -42,8 +42,6 @@ public class StateManager {
         if (theNewState instanceof TitleScreenState) {
             targetMusicState = GameState.TITLE_SCREEN;
         } else if (theNewState instanceof DungeonCrawlerState) {
-            targetMusicState = GameState.GAMEPLAY;
-        } else if (theNewState instanceof CombatPhaseState) {
             targetMusicState = GameState.GAMEPLAY;
         }
 
@@ -115,8 +113,7 @@ public class StateManager {
     public boolean isGamePaused() {
         return myDriver != null && myDriver.isPaused();
     }
-    public void goToCombatScreen() {
-        transitionToState(new CombatPhaseState(myDriver.getGuiScale()));
-        System.out.println("Transitioned to Combat Screen.");
-    }
+
+    // Note: Removed goToCombatScreen() method since combat is now handled within the dungeon view
+    // Combat transitions are managed by DungeonCrawlerLogic internally
 }
