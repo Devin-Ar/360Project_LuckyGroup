@@ -11,7 +11,7 @@ import java.io.IOException;
 public final class ConfigManager {
 
     private static final File MY_CONFIG_FILE = new File(
-            System.getProperty("user.dir") + "res/userdata/config/settings.ini");
+            System.getProperty("user.dir") + "/res/userdata/config/settings.ini");
 
     private static ConfigManager myInstance;
     private final Ini myIni;
