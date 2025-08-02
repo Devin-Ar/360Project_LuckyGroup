@@ -7,6 +7,9 @@ import java.io.IOException;
 
 /**
  * A singleton ConfigManager that handles INI file operations.
+ *
+ * @author Devin Arroyo
+ * @version 1.0
  */
 public final class ConfigManager {
 
