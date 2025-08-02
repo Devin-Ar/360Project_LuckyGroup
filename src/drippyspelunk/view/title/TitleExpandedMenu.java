@@ -158,7 +158,7 @@ public class TitleExpandedMenu extends JPanel {
         final JLabel guiScaleLabel = new JLabel("GUI Scale:");
         guiScaleLabel.setForeground(Color.WHITE);
         guiScaleLabel.setFont(new Font(FONT_NAME, Font.PLAIN, SETTINGS_FONT_SIZE * myGuiScale));
-        final SpinnerModel guiScaleModel = new SpinnerNumberModel(config.getInt(SCENE_SECTION, GUI_SCALE_KEY, 1), 1, 4, 1);
+        final SpinnerModel guiScaleModel = new SpinnerNumberModel(config.getInt(SCENE_SECTION, GUI_SCALE_KEY, 1), 1, 6, 1);
         myGuiScaleSpinner = new JSpinner(guiScaleModel);
         myGuiScaleSpinner.setFont(new Font(FONT_NAME, Font.PLAIN, SETTINGS_FONT_SIZE * myGuiScale));
         guiScalePanel.add(guiScaleLabel);

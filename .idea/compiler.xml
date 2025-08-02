@@ -7,6 +7,7 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="Drippy-Spelunk" />
+        <module name="360Project_LuckyGroup" />
       </profile>
     </annotationProcessing>
   </component>
