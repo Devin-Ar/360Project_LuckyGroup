@@ -1,6 +1,7 @@
 package drippyspelunk.model.menu;
 
 import drippyspelunk.controller.config.ConfigManager;
+
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.IOException;

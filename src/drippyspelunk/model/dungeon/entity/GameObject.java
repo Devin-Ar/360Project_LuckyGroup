@@ -21,12 +21,29 @@ public abstract class GameObject {
         myHeight = theHeight;
     }
 
-    public int getX() { return myX; }
-    public int getY() { return myY; }
-    public void setX(int theX) { myX = theX; }
-    public void setY(int theY) { myY = theY; }
-    public int getWidth() { return myWidth; }
-    public int getHeight() { return myHeight; }
+    public int getX() {
+        return myX;
+    }
+
+    public int getY() {
+        return myY;
+    }
+
+    public void setX(int theX) {
+        myX = theX;
+    }
+
+    public void setY(int theY) {
+        myY = theY;
+    }
+
+    public int getWidth() {
+        return myWidth;
+    }
+
+    public int getHeight() {
+        return myHeight;
+    }
 
     public Rectangle getBounds() {
         return new Rectangle(myX, myY, myWidth, myHeight);

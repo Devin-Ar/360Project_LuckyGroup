@@ -16,6 +16,6 @@ public class HealthPotion extends Potion {
 
     @Override
     public void applyEffect(Object target) {
-    // This potion will eventually do something, but as of making the player has not health system
+        // This potion will eventually do something, but as of making the player has not health system
     }
 }

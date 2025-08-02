@@ -59,7 +59,7 @@ public class Room {
             myRoomObjects.add(GameObjectFactory.createGameObject(
                     GameObjectFactory.TYPE_WALL, x * TILE_SIZE, 0, TILE_SIZE, TILE_SIZE));
             myRoomObjects.add(GameObjectFactory.createGameObject(
-                    GameObjectFactory.TYPE_WALL,x * TILE_SIZE, (GRID_HEIGHT - 1) * TILE_SIZE, TILE_SIZE, TILE_SIZE));
+                    GameObjectFactory.TYPE_WALL, x * TILE_SIZE, (GRID_HEIGHT - 1) * TILE_SIZE, TILE_SIZE, TILE_SIZE));
         }
 
         // Left and Right Walls
@@ -70,6 +70,7 @@ public class Room {
                     GameObjectFactory.TYPE_WALL, (GRID_WIDTH - 1) * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE));
         }
     }
+
     //TargetRoomId is the room this door will open into.
     public void addDoor(int theDirection, int theTargetRoomId) {
         int doorX = 0;

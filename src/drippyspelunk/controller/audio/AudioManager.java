@@ -102,6 +102,7 @@ public class AudioManager implements AudioEventListener {
 
     /**
      * Gets the default volume.
+     *
      * @return The default volume.
      */
     public static float getDefaultVolume() {
@@ -110,6 +111,7 @@ public class AudioManager implements AudioEventListener {
 
     /**
      * Sets the music volume.
+     *
      * @param theVolume The volume to set.
      */
     public static void setMusicVolume(final float theVolume) {
@@ -121,6 +123,7 @@ public class AudioManager implements AudioEventListener {
 
     /**
      * Sets the SFX volume.
+     *
      * @param theVolume The volume to set.
      */
     public static void setSfxVolume(final float theVolume) {
@@ -129,6 +132,7 @@ public class AudioManager implements AudioEventListener {
 
     /**
      * Sets the UI volume.
+     *
      * @param theVolume The volume to set.
      */
     public static void setUiVolume(final float theVolume) {
@@ -137,6 +141,7 @@ public class AudioManager implements AudioEventListener {
 
     /**
      * Plays the appropriate music for a given game state.
+     *
      * @param theState The game state.
      */
     public static void playMusicForState(final GameState theState) {
@@ -213,7 +218,7 @@ public class AudioManager implements AudioEventListener {
      * Plays a non-looping sound effect
      *
      * @param theFilepath The full path to the sfx file.
-     * @param theVolume The desired volume of the sfx.
+     * @param theVolume   The desired volume of the sfx.
      */
     private static void playSoundEffect(final String theFilepath, final float theVolume) {
         AudioPlayer.playSoundEffect(theFilepath, theVolume);
@@ -222,9 +227,9 @@ public class AudioManager implements AudioEventListener {
     /**
      * Plays a looping sound effect
      *
-     * @param theSfxId An identifier for a looping sound effect.
+     * @param theSfxId   An identifier for a looping sound effect.
      * @param theSfxPath The full path to the sfx file.
-     * @param theVolume The desired volume of the sfx.
+     * @param theVolume  The desired volume of the sfx.
      */
     private static void startLoopingSFX(final String theSfxId, final String theSfxPath, final float theVolume) {
         if (myActiveLoopingSFX.containsKey(theSfxId)) {

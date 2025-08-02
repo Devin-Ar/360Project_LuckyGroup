@@ -12,7 +12,7 @@ import java.awt.*;
  * @author Devin Arroyo
  * @version 1.7
  */
-public class DungeonScreen extends JLayeredPane{ // Renamed class
+public class DungeonScreen extends JLayeredPane { // Renamed class
 
     private static final int WALL_OFFSCREEN_AMOUNT = 28;
 

@@ -21,6 +21,7 @@ public abstract class Potion extends GameObject {
     }
 
     public abstract void applyEffect(Object target);
+
     @Override
     public void update() {
 

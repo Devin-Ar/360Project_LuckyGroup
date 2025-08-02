@@ -62,6 +62,7 @@ public class ApplicationWindow {
 
     /**
      * Toggles the application between undecorated and decorated mode.
+     *
      * @param theIsUndecorated true to enable undecorated, false for decorated.
      */
     public void setUndecorated(boolean theIsUndecorated) {

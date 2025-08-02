@@ -12,9 +12,13 @@ import javax.swing.JComponent; // Import JComponent
  */
 public interface IState {
     void init();
+
     void activate();
+
     void dispose();
+
     void update(long currentTime);
+
     void render(long currentTime);
 
     IController getController();
