@@ -7,7 +7,7 @@
     <groupId>LuckyGroup</groupId>
     <artifactId>360Project_LuckyGroup</artifactId>
     <version>1.0</version>
-    <name>360Project_LuckyGroup</name>
+    <name>DrippySpelunk</name>
 
     <properties>
         <maven.compiler.source>21</maven.compiler.source>
