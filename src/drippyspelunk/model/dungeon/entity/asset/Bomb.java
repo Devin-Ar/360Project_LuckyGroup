@@ -9,7 +9,7 @@ import drippyspelunk.model.dungeon.entity.GameObject;
  * @author Devin Arroyo
  * @version 1.0
  */
-public class Bomb extends GameObject {
+public class Bomb extends Consumable {
 
     public Bomb(int theX, int theY, int theWidth, int theHeight) {
         super(theX, theY, theWidth, theHeight);
