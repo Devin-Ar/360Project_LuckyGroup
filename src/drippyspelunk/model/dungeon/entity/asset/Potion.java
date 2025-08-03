@@ -1,14 +1,16 @@
 package drippyspelunk.model.dungeon.entity.asset;
 
 import drippyspelunk.model.dungeon.entity.GameObject;
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
 
 /**
  * Base class for all potions.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @author Mark Malyshe
+ * @version 1.1
  */
-public abstract class Potion extends GameObject {
+public abstract class  Potion extends Consumable {
     protected String myEffectDescription;
 
     public Potion(int theX, int theY, int theWidth, int theHeight, String theEffectDescription) {
@@ -20,7 +22,7 @@ public abstract class Potion extends GameObject {
         return myEffectDescription;
     }
 
-    public abstract void applyEffect(Object target);
+    public abstract void applyEffect(Player target);
 
     @Override
     public void update() {

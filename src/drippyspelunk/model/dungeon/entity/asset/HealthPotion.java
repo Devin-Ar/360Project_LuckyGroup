@@ -1,5 +1,7 @@
 package drippyspelunk.model.dungeon.entity.asset;
 
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
+
 /**
  * An example potion that uses the potion factory. Not fully implemented.
  *
@@ -15,7 +17,7 @@ public class HealthPotion extends Potion {
     }
 
     @Override
-    public void applyEffect(Object target) {
-        // This potion will eventually do something, but as of making the player has not health system
+    public void applyEffect(Player target) {
+        target.heal(20);
     }
 }

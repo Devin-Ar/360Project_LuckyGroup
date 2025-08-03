@@ -15,7 +15,8 @@ import java.util.List;
  * within the DungeonCrawlerView's layered pane.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @author Mark Malyshev
+ * @version 1.1
  */
 public class DungeonContentPanel extends JPanel { // Class name changed
 
@@ -80,8 +81,8 @@ public class DungeonContentPanel extends JPanel { // Class name changed
                     g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
                 }
                 case Trap trap -> {
-                    g2d.setColor(Color.DARK_GRAY.darker().darker().darker());
-                    g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
+                    g2d.setColor(new Color(80, 80, 80, 30));
+                    g2d.fillRect(renderX, renderY, renderWidth, renderHeight); //traps are bigger than the rest, and look like the floor
                 }
                 default -> {
                     g2d.setColor(Color.GREEN.darker());

@@ -26,7 +26,9 @@ public class Player extends GameObject {
 
     // Combat-related fields
     private int myHealth = 100;
-    private int myMaxHealth = 100;
+    private final int myMaxHealth = 100;
+
+
 
     public Player(int theX, int theY) {
         super(theX, theY, 32, 32);
