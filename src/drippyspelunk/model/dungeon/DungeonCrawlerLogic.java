@@ -78,10 +78,10 @@ public class DungeonCrawlerLogic {
         int ending_pos_x = 2;
         int ending_pos_y = 18;   //must be both even
         double room_percent = .4;  // between 1 and 0.01
-        int traps = 3;
+        int traps = 10;
         int potions = 4;
         int bombs = 3;
-        int monsters = 7;
+        int monsters = 4;
         int pillar_amount = 4;
         int[][] Grid = new int[grid_size_i][grid_size_j];
         // Starting position
@@ -189,11 +189,13 @@ public class DungeonCrawlerLogic {
                 }
             } else if (obj instanceof Trap) {
                 if (playerBounds.intersects(obj.getBounds())) {
-                    // Lower Health? Lower Visibility? Trap the Player for some amount of time? Lower their Speed?
-                    // All of these but randomized together?
-                    obj.update();
-                    System.out.println("Touched a Trap");
-                    // Disarm the trap never to be used again.
+                    // Lower Health only for now
+                    //potentiall randomized later?
+                    //obj.update();
+                    myPlayer.takeDamage(20);
+                    System.out.println("Touched a Trap!! Lost 20 damage");
+                    // Delete the trap never to be used again.
+                    myCurrentRoom.removeObject(obj);
 
                     return;
                 }

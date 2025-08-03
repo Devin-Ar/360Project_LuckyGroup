@@ -80,7 +80,7 @@ public class DungeonContentPanel extends JPanel { // Class name changed
                     g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
                 }
                 case Trap trap -> {
-                    g2d.setColor(Color.BLACK);
+                    g2d.setColor(Color.DARK_GRAY.darker().darker().darker());
                     g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
                 }
                 default -> {

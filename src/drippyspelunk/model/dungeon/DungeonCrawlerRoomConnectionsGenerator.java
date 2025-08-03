@@ -63,8 +63,8 @@ public class DungeonCrawlerRoomConnectionsGenerator {
                                 GameObjectFactory.TYPE_TRAP,
                                 Room.TILE_SIZE * 7,
                                 Room.TILE_SIZE * 5,
-                                32,
-                                32));
+                                32*4,
+                                32*4));
                     } else if (Grid[i][j] == 6) {
                         temp_room.addObject(PotionFactory.createPotion(
                                 PotionFactory.TYPE_HEALING,
