@@ -1,6 +1,7 @@
 package drippyspelunk.model.dungeon;
 
 import drippyspelunk.model.dungeon.entity.*;
+import drippyspelunk.model.dungeon.entity.asset.Consumable;
 import drippyspelunk.model.dungeon.entity.asset.Door;
 import drippyspelunk.model.dungeon.entity.asset.Trap;
 import drippyspelunk.model.dungeon.entity.asset.Wall;
@@ -24,7 +25,7 @@ import java.util.Map;
  * @author Devin Arroyo
  * @author Mark Malyshev
  * @author David Norman
- * @version 1.9
+ * @version 1.10
  */
 public class DungeonCrawlerLogic {
 
@@ -56,6 +57,8 @@ public class DungeonCrawlerLogic {
 
     private Player myPlayer;
 
+    private Inventory<Consumable> myInventory;  // Can hold any Consumable
+
     private Map<Integer, Room> myRooms;
     private Room myCurrentRoom;
     private long myTickCounter;
@@ -63,13 +66,14 @@ public class DungeonCrawlerLogic {
     public DungeonCrawlerLogic() {
         myPCS = new PropertyChangeSupport(this);
         myRooms = new HashMap<>();
+
     }
 
     public void init() {
         DungeonCrawlerRoomConnectionsGenerator generator = new DungeonCrawlerRoomConnectionsGenerator();
         DungeonCrawlerLabyrinthGenerator DT = new DungeonCrawlerLabyrinthGenerator();
 
-        //This information will later be defined by the hardness setting
+        //This information will later be defined by the Difficulty setting
         int grid_size_i = 20;
         int grid_size_j = 20;
 
@@ -79,9 +83,9 @@ public class DungeonCrawlerLogic {
         int ending_pos_y = 18;   //must be both even
         double room_percent = .4;  // between 1 and 0.01
         int traps = 3;
-        int potions = 4;
-        int bombs = 3;
-        int monsters = 7;
+        int potions = 10;
+        int bombs = 5;
+        int monsters = 4;
         int pillar_amount = 4;
         int[][] Grid = new int[grid_size_i][grid_size_j];
         // Starting position
@@ -114,6 +118,8 @@ public class DungeonCrawlerLogic {
                 0,
                 0);
         myTickCounter = 0;
+        this.myInventory = new Inventory<>();
+
     }
 
     public void update(long theElapsedTime) {
@@ -189,15 +195,30 @@ public class DungeonCrawlerLogic {
                 }
             } else if (obj instanceof Trap) {
                 if (playerBounds.intersects(obj.getBounds())) {
-                    // Lower Health? Lower Visibility? Trap the Player for some amount of time? Lower their Speed?
-                    // All of these but randomized together?
-                    obj.update();
-                    System.out.println("Touched a Trap");
-                    // Disarm the trap never to be used again.
-
+                    // Lower Health trap only for now
+                    //potentially randomized later?
+                    //obj.update();
+                    myPlayer.takeDamage(20);
+                    System.out.println("Touched a Trap!! Lost 20 damage");
+                    // Delete the trap never to be used again.
+                    myCurrentRoom.removeObject(obj);
+                    return;
+                }
+            } else if (obj instanceof Consumable) {
+                if (playerBounds.intersects(obj.getBounds())) {
+                    // Health potion only for now
+                    // potentially randomized later?
+                    // obj.update();
+                    if(myInventory.add((Consumable)obj)) {
+                        System.out.println("Found a Consumable...Picked up");
+                        myCurrentRoom.removeObject(obj);
+                    } else{
+                        System.out.println("Found a Consumable... No room in inventory!");
+                    }
                     return;
                 }
             }
+
         }
     }
 

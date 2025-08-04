@@ -153,6 +153,8 @@ public class Room {
         }
     }
 
+
+
     public int getId() {
         return myRoomID;
     }
@@ -193,7 +195,7 @@ public class Room {
         return myWestExit;
     }
 
-    public boolean containsEnemyType() {
+    public boolean containsEnemyType() {  //deprecated, to be deleted
         for (Object obj : myRoomObjects) {
             if (obj instanceof Enemy) {
                 return true; // Found an Enemy, so return true immediately
