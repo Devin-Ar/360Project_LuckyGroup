@@ -17,25 +17,25 @@ public class CombatAttackDialog extends JDialog {
         HEAVY("Heavy Attack", 40, 65, 40, 60),
         HAIL_MARY("Hail Mary", 80, 100, 20, 30);
 
-        private final String name;
-        private final int minDamage;
-        private final int maxDamage;
-        private final int minHitChance;
-        private final int maxHitChance;
+        private final String myName;
+        private final int myMinDamage;
+        private final int myMaxDamage;
+        private final int myMinHitChance;
+        private final int myMaxHitChance;
 
         AttackType(String theName, int theMinDmg, int theMaxDmg, int theMinHit, int theMaxHit) {
-            this.name = theName;
-            this.minDamage = theMinDmg;
-            this.maxDamage = theMaxDmg;
-            this.minHitChance = theMinHit;
-            this.maxHitChance = theMaxHit;
+            myName = theName;
+            myMinDamage = theMinDmg;
+            myMaxDamage = theMaxDmg;
+            myMinHitChance = theMinHit;
+            myMaxHitChance = theMaxHit;
         }
 
-        public String getName() { return name; }
-        public int getMinDamage() { return minDamage; }
-        public int getMaxDamage() { return maxDamage; }
-        public int getMinHitChance() { return minHitChance; }
-        public int getMaxHitChance() { return maxHitChance; }
+        public String getMyName() { return myName; }
+        public int getMyMinDamage() { return myMinDamage; }
+        public int getMyMaxDamage() { return myMaxDamage; }
+        public int getMyMinHitChance() { return myMinHitChance; }
+        public int getMaxHitChance() { return myMaxHitChance; }
     }
 
     private AttackType selectedAttack = null;
@@ -90,7 +90,7 @@ public class CombatAttackDialog extends JDialog {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setPreferredSize(new Dimension(200 * guiScale, 60 * guiScale));
 
-        JButton button = new JButton(attackType.getName());
+        JButton button = new JButton(attackType.getMyName());
         button.setPreferredSize(new Dimension(200 * guiScale, 30 * guiScale));
 
         Color color = switch (attackType) {
@@ -106,8 +106,8 @@ public class CombatAttackDialog extends JDialog {
         });
 
         JLabel infoLabel = new JLabel("Damage: " +
-                attackType.getMinDamage() + "-" + attackType.getMaxDamage() +
-                " | Hit: " + attackType.getMinHitChance() + "-" + attackType.getMaxHitChance() + "%", SwingConstants.CENTER);
+                attackType.getMyMinDamage() + "-" + attackType.getMyMaxDamage() +
+                " | Hit: " + attackType.getMyMinHitChance() + "-" + attackType.getMaxHitChance() + "%", SwingConstants.CENTER);
         infoLabel.setFont(new Font("Arial", Font.PLAIN, 10 * guiScale));
 
         panel.add(button, BorderLayout.NORTH);

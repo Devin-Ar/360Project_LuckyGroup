@@ -43,21 +43,21 @@ public class CombatManager {
      */
     public CombatResult performPlayerAttack(AttackType attackType, Enemy target) {
         // Calculate hit chance
-        int hitChance = random.nextInt(attackType.getMaxHitChance() - attackType.getMinHitChance() + 1)
-                + attackType.getMinHitChance();
+        int hitChance = random.nextInt(attackType.getMaxHitChance() - attackType.getMyMinHitChance() + 1)
+                + attackType.getMyMinHitChance();
 
         boolean hits = random.nextInt(100) < hitChance;
 
         if (hits) {
             // Calculate damage
-            int damage = random.nextInt(attackType.getMaxDamage() - attackType.getMinDamage() + 1)
-                    + attackType.getMinDamage();
+            int damage = random.nextInt(attackType.getMyMaxDamage() - attackType.getMyMinDamage() + 1)
+                    + attackType.getMyMinDamage();
 
             // Apply damage
             target.takeDamage(damage);
 
             String message = String.format("%s hits %s for %d damage!",
-                    attackType.getName(), target.getName(), damage);
+                    attackType.getMyName(), target.getName(), damage);
 
             if (!target.isAlive()) {
                 message += " " + target.getName() + " is defeated!";
@@ -65,7 +65,7 @@ public class CombatManager {
 
             return new CombatResult(true, damage, message);
         } else {
-            String message = String.format("%s missed!", attackType.getName());
+            String message = String.format("%s missed!", attackType.getMyName());
             return new CombatResult(false, 0, message);
         }
     }

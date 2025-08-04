@@ -17,16 +17,16 @@ import java.lang.reflect.Field;
  */
 public class CombatInventoryDialog extends JDialog {
 
-    private final Inventory<Consumable> inventory;
-    private final int guiScale;
-    private Consumable selectedItem = null;
+    private final Inventory<Consumable> myInventory;
+    private final int myGuiScale;
+    private Consumable mySelectedItem = null;
     private static final int SLOT_SIZE = 64;
     private static final int SLOT_SPACING = 8;
 
     public CombatInventoryDialog(JFrame theParent, Inventory<Consumable> theInventory, int theGuiScale) {
         super(theParent, "Select Item to Use", true);
-        this.inventory = theInventory;
-        this.guiScale = theGuiScale;
+        this.myInventory = theInventory;
+        this.myGuiScale = theGuiScale;
         initializeDialog();
     }
 
@@ -35,8 +35,8 @@ public class CombatInventoryDialog extends JDialog {
 
         // Title
         JLabel titleLabel = new JLabel("Select Item to Use", SwingConstants.CENTER);
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 14 * guiScale));
-        titleLabel.setBorder(BorderFactory.createEmptyBorder(10 * guiScale, 10 * guiScale, 10 * guiScale, 10 * guiScale));
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 14 * myGuiScale));
+        titleLabel.setBorder(BorderFactory.createEmptyBorder(10 * myGuiScale, 10 * myGuiScale, 10 * myGuiScale, 10 * myGuiScale));
         add(titleLabel, BorderLayout.NORTH);
 
         // Inventory panel - horizontal layout
@@ -58,8 +58,8 @@ public class CombatInventoryDialog extends JDialog {
 
     private JPanel createHorizontalInventoryPanel() {
         JPanel panel = new JPanel();
-        panel.setLayout(new FlowLayout(FlowLayout.CENTER, SLOT_SPACING * guiScale, 10 * guiScale));
-        panel.setBorder(BorderFactory.createEmptyBorder(10 * guiScale, 10 * guiScale, 10 * guiScale, 10 * guiScale));
+        panel.setLayout(new FlowLayout(FlowLayout.CENTER, SLOT_SPACING * myGuiScale, 10 * myGuiScale));
+        panel.setBorder(BorderFactory.createEmptyBorder(10 * myGuiScale, 10 * myGuiScale, 10 * myGuiScale, 10 * myGuiScale));
         panel.setBackground(new Color(40, 40, 40));
 
         // Get items from inventory using reflection
@@ -116,11 +116,11 @@ public class CombatInventoryDialog extends JDialog {
 
                 // Draw border
                 g2d.setColor(Color.WHITE);
-                g2d.setStroke(new BasicStroke(2 * guiScale));
+                g2d.setStroke(new BasicStroke(2 * myGuiScale));
                 g2d.drawRect(1, 1, getWidth() - 3, getHeight() - 3);
 
                 // Draw item name (with line break if it has a space)
-                g2d.setFont(new Font("Arial", Font.BOLD, 12 * guiScale));
+                g2d.setFont(new Font("Arial", Font.BOLD, 12 * myGuiScale));
                 g2d.setColor(Color.WHITE);
                 FontMetrics fm = g2d.getFontMetrics();
 
@@ -141,18 +141,18 @@ public class CombatInventoryDialog extends JDialog {
                 }
 
                 // Draw slot number
-                g2d.setFont(new Font("Arial", Font.BOLD, 8 * guiScale));
-                g2d.drawString(String.valueOf(theSlotNumber), 3 * guiScale, 12 * guiScale);
+                g2d.setFont(new Font("Arial", Font.BOLD, 8 * myGuiScale));
+                g2d.drawString(String.valueOf(theSlotNumber), 3 * myGuiScale, 12 * myGuiScale);
             }
         };
 
-        button.setPreferredSize(new Dimension(SLOT_SIZE * guiScale, SLOT_SIZE * guiScale));
+        button.setPreferredSize(new Dimension(SLOT_SIZE * myGuiScale, SLOT_SIZE * myGuiScale));
         button.setBackground(new Color(60, 60, 60));
         button.setBorder(BorderFactory.createLineBorder(Color.GRAY, 2));
         button.setFocusPainted(false);
 
         button.addActionListener(e -> {
-            selectedItem = theItem;
+            mySelectedItem = theItem;
             dispose();
         });
 
@@ -178,11 +178,11 @@ public class CombatInventoryDialog extends JDialog {
 
                 // Draw slot number
                 g2d.setColor(Color.GRAY);
-                g2d.setFont(new Font("Arial", Font.BOLD, 8 * guiScale));
-                g2d.drawString(String.valueOf(slotNumber), 3 * guiScale, 12 * guiScale);
+                g2d.setFont(new Font("Arial", Font.BOLD, 8 * myGuiScale));
+                g2d.drawString(String.valueOf(slotNumber), 3 * myGuiScale, 12 * myGuiScale);
 
                 // Draw "Empty" text
-                g2d.setFont(new Font("Arial", Font.PLAIN, 10 * guiScale));
+                g2d.setFont(new Font("Arial", Font.PLAIN, 10 * myGuiScale));
                 FontMetrics fm = g2d.getFontMetrics();
                 String emptyText = "Empty";
                 int textX = (getWidth() - fm.stringWidth(emptyText)) / 2;
@@ -191,7 +191,7 @@ public class CombatInventoryDialog extends JDialog {
             }
         };
 
-        emptySlot.setPreferredSize(new Dimension(SLOT_SIZE * guiScale, SLOT_SIZE * guiScale));
+        emptySlot.setPreferredSize(new Dimension(SLOT_SIZE * myGuiScale, SLOT_SIZE * myGuiScale));
         emptySlot.setBackground(new Color(50, 50, 50));
         emptySlot.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY, 2));
 
@@ -202,9 +202,9 @@ public class CombatInventoryDialog extends JDialog {
     private List<Consumable> getInventoryItems() {
         try {
             // Use reflection to access the private myItems field
-            Field itemsField = inventory.getClass().getDeclaredField("myItems");
+            Field itemsField = myInventory.getClass().getDeclaredField("myItems");
             itemsField.setAccessible(true);
-            return (List<Consumable>) itemsField.get(inventory);
+            return (List<Consumable>) itemsField.get(myInventory);
         } catch (Exception e) {
             System.err.println("Error accessing inventory items: " + e.getMessage());
             return List.of();
@@ -214,15 +214,15 @@ public class CombatInventoryDialog extends JDialog {
     private void styleButton(JButton button, Color color) {
         button.setBackground(color);
         button.setForeground(Color.WHITE);
-        button.setFont(new Font("Arial", Font.BOLD, 12 * guiScale));
+        button.setFont(new Font("Arial", Font.BOLD, 12 * myGuiScale));
         button.setBorder(BorderFactory.createRaisedBevelBorder());
         button.setFocusPainted(false);
         button.setOpaque(true);
-        button.setPreferredSize(new Dimension(80 * guiScale, 30 * guiScale));
+        button.setPreferredSize(new Dimension(80 * myGuiScale, 30 * myGuiScale));
     }
 
     public Consumable showAndGetSelectedItem() {
         setVisible(true);
-        return selectedItem;
+        return mySelectedItem;
     }
 }
