@@ -39,7 +39,7 @@ public class TitleExpandedMenu extends JPanel {
 
     private static final String SCENE_SECTION = "Scene";
     private static final String GUI_SCALE_KEY = "gui_scale";
-    private static final String FULLSCREEN_KEY = "fullscreen";
+    private static final String UNDECORATED_KEY = "undecorated";
     private static final String AUDIO_SECTION = "Audio";
     private static final String MUSIC_KEY = "music";
     private static final String SFX_KEY = "sfx";
@@ -170,7 +170,7 @@ public class TitleExpandedMenu extends JPanel {
         myUndecoratedCheckbox = new JCheckBox("Undecorated Window");
         myUndecoratedCheckbox.setForeground(Color.WHITE);
         myUndecoratedCheckbox.setBackground(new Color(0, 0, 0, 0));
-        myUndecoratedCheckbox.setSelected(config.getBoolean(SCENE_SECTION, FULLSCREEN_KEY, false));
+        myUndecoratedCheckbox.setSelected(config.getBoolean(SCENE_SECTION, UNDECORATED_KEY, false));
         myUndecoratedCheckbox.setFont(new Font(FONT_NAME, Font.PLAIN, SETTINGS_FONT_SIZE * myGuiScale));
         panel.add(myUndecoratedCheckbox, gbc);
 

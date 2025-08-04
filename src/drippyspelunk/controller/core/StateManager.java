@@ -63,7 +63,7 @@ public class StateManager {
         if (myDriver != null) {
             myDriver.updateWindowContent(theNewState,
                     theNewState.getController(),
-                    ConfigManager.getInstance().getBoolean("Scene", "fullscreen", false));
+                    ConfigManager.getInstance().getBoolean("Scene", "undecorated", false));
         }
 
         // Update StateManager's internal reference *after* driver has accepted the new scene

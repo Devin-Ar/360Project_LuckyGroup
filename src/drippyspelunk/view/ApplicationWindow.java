@@ -19,14 +19,13 @@ public class ApplicationWindow {
     public ApplicationWindow(boolean theIsUndecorated) {
         myFrame = new JFrame("Drippy Spelunk");
         myFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        // Do not set undecorated here; it will be handled by setUndecorated
+        myFrame.setUndecorated(theIsUndecorated);
         myFrame.setVisible(true);
         myFrame.setResizable(false);
     }
 
     public void updateContent(final IState theNewScene, IController theNewController, boolean theIsUndecorated) {
         SwingUtilities.invokeLater(() -> {
-            // First, apply fullscreen or windowed settings
             setUndecorated(theIsUndecorated);
 
             // Now, update the content
@@ -66,25 +65,15 @@ public class ApplicationWindow {
      * @param theIsUndecorated true to enable undecorated, false for decorated.
      */
     public void setUndecorated(boolean theIsUndecorated) {
-        GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
-        GraphicsDevice gd = ge.getDefaultScreenDevice();
-
         if (myFrame.isUndecorated() == theIsUndecorated) {
-            // No change needed, state is already correct
             return;
         }
 
-        if (theIsUndecorated) {
-            // Toggle to undecorated
-            myFrame.dispose();
-            myFrame.setUndecorated(true);
-            gd.setFullScreenWindow(myFrame);
-        } else {
-            // Toggle to decorated mode
-            myFrame.dispose();
-            myFrame.setUndecorated(false);
-            gd.setFullScreenWindow(null);
-            myFrame.setVisible(true);
-        }
+        myFrame.dispose();
+        myFrame.setUndecorated(theIsUndecorated);
+        myFrame.pack();
+        myFrame.setLocationRelativeTo(null);
+        myFrame.setVisible(true);
+        myFrame.requestFocusInWindow();
     }
 }

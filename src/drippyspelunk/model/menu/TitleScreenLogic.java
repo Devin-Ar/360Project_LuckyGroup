@@ -23,12 +23,12 @@ public class TitleScreenLogic {
 
     }
 
-    public void applyAndSaveSettings(final int theGuiScale, final boolean theFullscreen,
+    public void applyAndSaveSettings(final int theGuiScale, final boolean theUndecorated,
                                      final float theMusicVolume, final float theSfxVolume, final float theUiVolume) {
         ConfigManager config = ConfigManager.getInstance();
         try {
             config.setValue("Scene", "gui_scale", String.valueOf(theGuiScale));
-            config.setValue("Scene", "fullscreen", String.valueOf(theFullscreen));
+            config.setValue("Scene", "undecorated", String.valueOf(theUndecorated));
             config.setValue("Audio", "music", String.valueOf(theMusicVolume));
             config.setValue("Audio", "sfx", String.valueOf(theSfxVolume));
             config.setValue("Audio", "ui", String.valueOf(theUiVolume));

@@ -72,13 +72,13 @@ public class ProgramDriver implements Runnable {
 
     /**
      * Switches the current state to a new state and updates the window content accordingly.
-     * This method is now responsible for setting the GUI scale and fullscreen state.
+     * This method is now responsible for setting the GUI scale and undecorated state.
      *
      * @param theNewState      The new state to transition to.
      * @param theNewController The controller for the new state.
-     * @param theIsFullscreen  The fullscreen state to apply.
+     * @param theIsUndecorated  The undecorated state to apply.
      */
-    public void updateWindowContent(final IState theNewState, final IController theNewController, final boolean theIsFullscreen) {
+    public void updateWindowContent(final IState theNewState, final IController theNewController, final boolean theIsUndecorated) {
         stop();
 
         if (myCurrentState != null) {
@@ -91,7 +91,7 @@ public class ProgramDriver implements Runnable {
         }
 
         myCurrentController = theNewController;
-        myApplicationWindow.updateContent(theNewState, myCurrentController, theIsFullscreen);
+        myApplicationWindow.updateContent(theNewState, myCurrentController, theIsUndecorated);
         myCurrentState = theNewState;
 
         start();

@@ -65,7 +65,7 @@ public final class ConfigManager {
         boolean mySuccess = false;
         final Ini defaultIni = new Ini();
         defaultIni.put("Scene", "gui_scale", "1");
-        defaultIni.put("Scene", "fullscreen", "false");
+        defaultIni.put("Scene", "undecorated", "false");
         defaultIni.put("Audio", "music", "0.8f");
         defaultIni.put("Audio", "sfx", "0.8f");
         defaultIni.put("Audio", "ui", "0.8f");
