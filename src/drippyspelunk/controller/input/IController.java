@@ -1,6 +1,7 @@
 package drippyspelunk.controller.input;
 
 import java.awt.event.KeyListener;
+
 /**
  * Interface for controls.
  *

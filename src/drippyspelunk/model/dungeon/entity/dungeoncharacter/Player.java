@@ -6,7 +6,8 @@ import drippyspelunk.model.dungeon.entity.GameObject;
  * Dungeon Player Object.
  *
  * @author Devin Arroyo
- * @version 1.2
+ * @author David Norman
+ * @version 1.3
  */
 public class Player extends GameObject {
 
@@ -22,6 +23,12 @@ public class Player extends GameObject {
     private int speed = 3;
     private final int PLAYER_WIDTH = 32;
     private final int PLAYER_HEIGHT = 32;
+
+    // Combat-related fields
+    private int myHealth = 100;
+    private final int myMaxHealth = 100;
+
+
 
     public Player(int theX, int theY) {
         super(theX, theY, 32, 32);
@@ -73,16 +80,45 @@ public class Player extends GameObject {
             }
         }
     }
+
     public void setMovingLeft(boolean theMovingLeft) {
         myMovingLeft = theMovingLeft;
     }
+
     public void setMovingRight(boolean theMovingRight) {
         myMovingRight = theMovingRight;
     }
+
     public void setMovingUp(boolean theMovingUp) {
         myMovingUp = theMovingUp;
     }
+
     public void setMovingDown(boolean theMovingDown) {
         myMovingDown = theMovingDown;
+    }
+
+    // Combat-related methods
+    public int getHealth() {
+        return myHealth;
+    }
+
+    public int getMaxHealth() {
+        return myMaxHealth;
+    }
+
+    public void setHealth(int health) {
+        myHealth = Math.max(0, Math.min(health, myMaxHealth));
+    }
+
+    public void takeDamage(int damage) {
+        setHealth(myHealth - damage);
+    }
+
+    public void heal(int healAmount) {
+        setHealth(myHealth + healAmount);
+    }
+
+    public boolean isAlive() {
+        return myHealth > 0;
     }
 }

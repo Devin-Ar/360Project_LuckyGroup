@@ -1,6 +1,5 @@
 package drippyspelunk.controller.states;
 
-import drippyspelunk.controller.audio.*;
 import drippyspelunk.controller.core.StateManager;
 import drippyspelunk.controller.input.DungeonCrawlerController;
 import drippyspelunk.controller.input.IController;
@@ -13,7 +12,7 @@ import javax.swing.*;
  * The state of a Dungeon Crawler instance. needs work.
  *
  * @author Devin Arroyo
- * @version 1.1
+ * @version 1.2
  */
 public class DungeonCrawlerState implements IState {
 
@@ -52,6 +51,7 @@ public class DungeonCrawlerState implements IState {
         myController = new DungeonCrawlerController(myLogic, dungeonScreenForController, myStateManager);
 
         myLogic.addPropertyChangeListener(dungeonScreenForController);
+        myLogic.addPropertyChangeListener(myController);
     }
 
 
@@ -67,13 +67,13 @@ public class DungeonCrawlerState implements IState {
     @Override
     public void activate() {
         System.out.println("Dungeon Crawler Activated");
-        AudioManager.playMusicForState(GameState.GAMEPLAY);
     }
 
     @Override
     public void dispose() {
         System.out.println("Disposing Dungeon Crawler ");
         myLogic.removePropertyChangeListener(myFullPanel);
+        myLogic.removePropertyChangeListener(myController);
         myLogic = null;
         myController = null;
         myStateManager = null;

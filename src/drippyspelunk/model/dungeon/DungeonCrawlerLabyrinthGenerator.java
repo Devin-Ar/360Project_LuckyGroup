@@ -139,7 +139,7 @@ public class DungeonCrawlerLabyrinthGenerator {
                     randI = random.nextInt(Grid.length / 2) * 2;
                     randJ = random.nextInt(Grid.length / 2) * 2;
                 } while (Grid[randI][randJ] != 2 && Grid[randI][randJ] != 3);
-                Grid[randI][randJ] = t+5;
+                Grid[randI][randJ] = t + 5;
 
             }
         }

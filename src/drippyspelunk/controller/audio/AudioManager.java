@@ -1,164 +1,293 @@
 package drippyspelunk.controller.audio;
 
 import drippyspelunk.controller.states.GameState;
+import drippyspelunk.controller.config.ConfigManager;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
- * Centralized audio management system for the dungeon crawler game.
- * Handles background music, sound effects, and UI sounds.
+ * Manages all audio for the application, acting as its own event dispatcher.
  *
  * @author David Norman
- * @version 1.1
+ * @author Devin Arroyo
+ * @version 2.1
  */
-public class AudioManager {
-    private static AudioPlayer theCurrentMusic;
-    private static GameState theCurrentState;
+public class AudioManager implements AudioEventListener {
 
-    // Audio file paths - adjust these to match your project structure
-    private static final String AUDIO_PATH = "assets/audio/";
-    private static final String MUSIC_PATH = AUDIO_PATH + "music/";
-    private static final String SFX_PATH = AUDIO_PATH + "sfx/";
-    private static final String UI_PATH = AUDIO_PATH + "ui/";
-
-    // Music files
-    private static final String TITLE_MUSIC = MUSIC_PATH + "title_theme.wav";
-    private static final String DUNGEON_MUSIC = MUSIC_PATH + "dungeon_ambient.wav";
-    private static final String VICTORY_MUSIC = MUSIC_PATH + "victory.wav";
-    private static final String GAME_OVER_MUSIC = MUSIC_PATH + "game_over.wav";
-
-    // Sound effect files
-    private static final String FOOTSTEP_SFX = SFX_PATH + "footstep.wav";
-    private static final String BOMB_EXPLOSION_SFX = SFX_PATH + "bomb_explosion.wav";
-    private static final String POTION_CONSUME_SFX = SFX_PATH + "potion_drink.wav";
-    private static final String DOOR_OPEN_SFX = SFX_PATH + "door_open.wav";
-    private static final String TREASURE_SFX = SFX_PATH + "treasure_pickup.wav";
-    private static final String PILLAR_FOUND_SFX = SFX_PATH + "pillar_found.wav";
-
-    // UI sound file
+    private static final String SFX_PATH = "audio/sfx/";
+    private static final String MUSIC_PATH = "audio/music/";
+    private static final String UI_PATH = "audio/ui/";
+    private static final String SFX_FOOTSTEP_ID = "footstep";
+    private static final String SFX_FOOTSTEP_PATH = SFX_PATH + "footstep.wav";
+    private static final String DOOR_SFX = SFX_PATH + "door_open.wav";
     private static final String MENU_SELECT_SFX = UI_PATH + "menu_select.wav";
+    private static final float DEFAULT_VOLUME = 0.8f;
+    private static final AudioManager INSTANCE = new AudioManager();
+    private static final Map<String, AudioPlayer> myActiveLoopingSFX = new HashMap<>();
+    private static final List<AudioEventListener> myListeners = new ArrayList<>();
+
+    private static float myCurrentMusicVolume;
+    private static float myCurrentSfxVolume;
+    private static float myCurrentUiVolume;
+    private static AudioPlayer myCurrentMusic;
+    private static GameState myCurrentState;
+    private static GameState myPreviousMusicState = null;
+
+
+    private AudioManager() {
+        // Private constructor
+    }
 
     /**
-     * Initialize the audio system and preload music
+     * Initializes the AudioManager, preloading all necessary audio files and
+     * registering itself as an audio event listener.
      */
     public static void initialize() {
-        System.out.println("Initializing Audio Manager...");
+        myCurrentMusicVolume = ConfigManager.getInstance().getFloat("Audio", "music", DEFAULT_VOLUME);
+        myCurrentSfxVolume = ConfigManager.getInstance().getFloat("Audio", "sfx", DEFAULT_VOLUME);
+        myCurrentUiVolume = ConfigManager.getInstance().getFloat("Audio", "ui", DEFAULT_VOLUME);
 
-        // Preload all music tracks
-        AudioPlayer.preloadMusic("title", TITLE_MUSIC);
-        AudioPlayer.preloadMusic("dungeon", DUNGEON_MUSIC);
-        AudioPlayer.preloadMusic("victory", VICTORY_MUSIC);
-        AudioPlayer.preloadMusic("gameOver", GAME_OVER_MUSIC);
+        AudioPlayer.preloadMusic("title", MUSIC_PATH + "title_theme.wav");
+        AudioPlayer.preloadMusic("dungeon", MUSIC_PATH + "dungeon_ambient.wav");
+        AudioPlayer.preloadMusic("victory", MUSIC_PATH + "victory.wav");
+        AudioPlayer.preloadMusic("gameOver", MUSIC_PATH + "gameover.wav");
 
-        System.out.println("Audio Manager initialized successfully!");
+        addListener(INSTANCE);
+
+        System.out.println("AudioManager initialized.");
     }
 
     /**
-     * Play background music for the specified game state
+     * Adds a listener to receive audio events.
+     *
+     * @param theListener The listener to add.
      */
-    public static void playMusicForState(GameState theState) {
-        // Stop current music if playing
-        if (theCurrentMusic != null) {
-            theCurrentMusic.stop();
+    public static void addListener(final AudioEventListener theListener) {
+        myListeners.add(theListener);
+    }
+
+    /**
+     * Dispatches an audio event to all registered listeners.
+     * This method is the public interface for other classes to trigger audio events.
+     *
+     * @param theEvent The event to dispatch.
+     */
+    public static void dispatch(final AudioEvent theEvent) {
+        for (AudioEventListener listener : myListeners) {
+            listener.onAudioEvent(theEvent);
+        }
+    }
+
+    /**
+     * Handles incoming audio events and plays the corresponding sound effects.
+     * This is the central point for all SFX playback logic.
+     *
+     * @param theEvent The audio event that occurred.
+     */
+    @Override
+    public void onAudioEvent(final AudioEvent theEvent) {
+        switch (theEvent) {
+            case MENU_SELECT -> playMenuSelect();
+            case PLAYER_DOOR_OPEN -> playDoorSFX();
+            case PLAYER_FOOTSTEP_START -> startFootsteps();
+            case PLAYER_FOOTSTEP_STOP -> stopFootsteps();
+            default -> {
+                // Do nothing for unhandled events
+            }
+        }
+    }
+
+    /**
+     * Gets the default volume.
+     *
+     * @return The default volume.
+     */
+    public static float getDefaultVolume() {
+        return DEFAULT_VOLUME;
+    }
+
+    /**
+     * Sets the music volume.
+     *
+     * @param theVolume The volume to set.
+     */
+    public static void setMusicVolume(final float theVolume) {
+        myCurrentMusicVolume = theVolume;
+        if (myCurrentMusic != null) {
+            myCurrentMusic.setVolume(theVolume);
+        }
+    }
+
+    /**
+     * Sets the SFX volume.
+     *
+     * @param theVolume The volume to set.
+     */
+    public static void setSfxVolume(final float theVolume) {
+        myCurrentSfxVolume = theVolume;
+    }
+
+    /**
+     * Sets the UI volume.
+     *
+     * @param theVolume The volume to set.
+     */
+    public static void setUiVolume(final float theVolume) {
+        myCurrentUiVolume = theVolume;
+    }
+
+    /**
+     * Plays the appropriate music for a given game state.
+     *
+     * @param theState The game state.
+     */
+    public static void playMusicForState(final GameState theState) {
+        if (theState == GameState.PAUSE_MENU) {
+            if (myCurrentState != GameState.PAUSE_MENU) {
+                myPreviousMusicState = myCurrentState;
+            }
+            if (myCurrentMusic != null) {
+                myCurrentMusic.setVolume(0.3f);
+            }
+            stopAllLoopingSFX();
+            myCurrentState = theState;
+            return;
         }
 
-        theCurrentState = theState;
+        if (myCurrentState == GameState.PAUSE_MENU && theState == myPreviousMusicState) {
+            resumeMusic();
+            myCurrentState = theState;
+            return;
+        }
+
+        if (myCurrentState == theState && myCurrentMusic != null && myCurrentMusic.isPlaying()) {
+            return;
+        }
+
+        if (myCurrentMusic != null) {
+            myCurrentMusic.stop();
+        }
+
+        myCurrentState = theState;
 
         switch (theState) {
-            case TITLE_SCREEN:
-                theCurrentMusic = AudioPlayer.getMusicPlayer("title");
-                break;
-            case GAMEPLAY:
-                theCurrentMusic = AudioPlayer.getMusicPlayer("dungeon");
-                break;
-            case VICTORY:
-                theCurrentMusic = AudioPlayer.getMusicPlayer("victory");
-                break;
-            case GAME_OVER:
-                theCurrentMusic = AudioPlayer.getMusicPlayer("gameOver");
-                break;
-            case PAUSE_MENU:
-                // Keep current music but lower volume or pause
-                if (theCurrentMusic != null) {
-                    theCurrentMusic.setVolume(0.3f);
-                }
-                return; // Don't start new music
-            default:
+            case TITLE_SCREEN -> myCurrentMusic = AudioPlayer.getMusicPlayer("title");
+            case GAMEPLAY -> myCurrentMusic = AudioPlayer.getMusicPlayer("dungeon");
+            case VICTORY -> myCurrentMusic = AudioPlayer.getMusicPlayer("victory");
+            case GAME_OVER -> myCurrentMusic = AudioPlayer.getMusicPlayer("gameOver");
+            default -> {
                 System.out.println("No music defined for state: " + theState);
+                myCurrentMusic = null;
                 return;
+            }
         }
 
-        if (theCurrentMusic != null) {
-            theCurrentMusic.playLoop();
+        if (myCurrentMusic != null) {
+            myCurrentMusic.playLoop();
+            myCurrentMusic.setVolume(myCurrentMusicVolume);
         }
     }
 
     /**
-     * Resume music after pause menu
+     * Resumes the current music.
      */
     public static void resumeMusic() {
-        if (theCurrentMusic != null) {
-            theCurrentMusic.setVolume(0.6f); // Restore normal volume
+        if (myCurrentMusic != null) {
+            myCurrentMusic.setVolume(myCurrentMusicVolume);
+            if (!myCurrentMusic.isPlaying()) {
+                myCurrentMusic.playLoop();
+            }
         }
     }
 
     /**
-     * Stop all music
+     * Stops the current music.
      */
     public static void stopMusic() {
-        if (theCurrentMusic != null) {
-            theCurrentMusic.stop();
-            theCurrentMusic = null;
+        if (myCurrentMusic != null) {
+            myCurrentMusic.stop();
+            myCurrentMusic = null;
+        }
+        myCurrentState = null;
+    }
+
+    /**
+     * Plays a non-looping sound effect
+     *
+     * @param theFilepath The full path to the sfx file.
+     * @param theVolume   The desired volume of the sfx.
+     */
+    private static void playSoundEffect(final String theFilepath, final float theVolume) {
+        AudioPlayer.playSoundEffect(theFilepath, theVolume);
+    }
+
+    /**
+     * Plays a looping sound effect
+     *
+     * @param theSfxId   An identifier for a looping sound effect.
+     * @param theSfxPath The full path to the sfx file.
+     * @param theVolume  The desired volume of the sfx.
+     */
+    private static void startLoopingSFX(final String theSfxId, final String theSfxPath, final float theVolume) {
+        if (myActiveLoopingSFX.containsKey(theSfxId)) {
+            AudioPlayer player = myActiveLoopingSFX.get(theSfxId);
+            if (!player.isPlaying()) {
+                player.playLoop();
+                player.setVolume(theVolume);
+            }
+            return;
+        }
+        AudioPlayer player = new AudioPlayer(theSfxPath);
+        player.setVolume(theVolume);
+        player.playLoop();
+        myActiveLoopingSFX.put(theSfxId, player);
+    }
+
+    /**
+     * Stops a specific looping sound effect.
+     *
+     * @param theSfxId The identifier for the looping sound effect to stop.
+     */
+    private static void stopLoopingSFX(final String theSfxId) {
+        AudioPlayer player = myActiveLoopingSFX.get(theSfxId);
+        if (player != null) {
+            player.stop();
+            player.dispose();
+            myActiveLoopingSFX.remove(theSfxId);
         }
     }
 
-    // Sound Effect Methods
-    public static void playFootstep() {
-        AudioPlayer.playSoundEffect(FOOTSTEP_SFX, 0.9f);
+    private static void playMenuSelect() {
+        playSoundEffect(MENU_SELECT_SFX, myCurrentUiVolume);
     }
-    public static void playBombExplosion() {
-        AudioPlayer.playSoundEffect(BOMB_EXPLOSION_SFX, 0.9f);
-    }
-    public static void playPotionConsume() {
-        AudioPlayer.playSoundEffect(POTION_CONSUME_SFX, 0.7f);
-    }
-    public static void playDoorOpen() {
-        AudioPlayer.playSoundEffect(DOOR_OPEN_SFX, 0.8f);
-    }
-    public static void playTreasurePickup() {
-        AudioPlayer.playSoundEffect(TREASURE_SFX, 0.8f);
-    }
-    public static void playPillarFound() {
-        AudioPlayer.playSoundEffect(PILLAR_FOUND_SFX, 0.9f);
-    }
-
-    // UI Sound Method
-    public static void playMenuSelect() {
-        AudioPlayer.playSoundEffect(MENU_SELECT_SFX, 0.7f);
-    }
-
 
     /**
-     * Set master music volume (0.0 to 1.0)
+     * Starts the footstep looping sound effect with default volume.
      */
-    public static void setMusicVolume(float volume) {
-        if (theCurrentMusic != null) {
-            theCurrentMusic.setVolume(volume);
+    private static void startFootsteps() {
+        startLoopingSFX(SFX_FOOTSTEP_ID, SFX_FOOTSTEP_PATH, myCurrentSfxVolume);
+    }
+
+    /**
+     * Stops the footstep looping sound effect.
+     */
+    private static void stopFootsteps() {
+        stopLoopingSFX(SFX_FOOTSTEP_ID);
+    }
+
+    private static void playDoorSFX() {
+        playSoundEffect(DOOR_SFX, myCurrentSfxVolume);
+    }
+
+    /**
+     * Stops all currently looping sound effects.
+     */
+    public static void stopAllLoopingSFX() {
+        for (String sfxId : new ArrayList<>(myActiveLoopingSFX.keySet())) {
+            stopLoopingSFX(sfxId);
         }
-    }
-
-    /**
-     * Get current game state
-     */
-    public static GameState getCurrentState() {
-        return theCurrentState;
-    }
-
-    /**
-     * Cleanup all audio resources
-     */
-    public static void cleanup() {
-        stopMusic();
-        AudioPlayer.cleanupSoundEffects();
-        AudioPlayer.cleanupMusicPlayers();
-        System.out.println("Audio Manager cleaned up successfully!");
     }
 }

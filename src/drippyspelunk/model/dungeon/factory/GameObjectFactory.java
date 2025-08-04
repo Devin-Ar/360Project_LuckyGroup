@@ -19,6 +19,7 @@ public class GameObjectFactory {
     public static final String TYPE_WALL = "wall";
     public static final String TYPE_BOMB = "bomb";
     public static final String TYPE_TRAP = "trap";
+    public static final String TYPE_PILLAR = "pillar";
     public static final String TYPE_CHEST = "chest";
     public static final String TYPE_BREAKABLE_WALL = "breakable_wall";
 
@@ -52,6 +53,8 @@ public class GameObjectFactory {
                     throw new IllegalArgumentException("Door Spawn Failed, invalid parameters.");
                 }
             }
+
+            case TYPE_PILLAR -> new Pillar(theX, theY, theWidth, theHeight);
 
             case TYPE_BOMB -> new Bomb(theX, theY, theWidth, theHeight);
 

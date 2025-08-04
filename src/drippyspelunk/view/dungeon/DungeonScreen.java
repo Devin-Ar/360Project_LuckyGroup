@@ -4,21 +4,18 @@ import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
 
 import javax.swing.*;
 import java.awt.*;
-import java.beans.PropertyChangeEvent;
-import java.beans.PropertyChangeListener;
 
 /**
  * The view of the dungeon crawler. Now a layered panel for drawing different elements.
  * It coordinates different visual layers, delegating game content drawing to DungeonCrawlerContentPanel.
  *
  * @author Devin Arroyo
- * @version 1.6
+ * @version 1.7
  */
-public class DungeonScreen extends JLayeredPane{ // Renamed class
+public class DungeonScreen extends JLayeredPane { // Renamed class
 
     private static final int WALL_OFFSCREEN_AMOUNT = 28;
 
-    private final DungeonContentPanel myGameContentPanel;
     private final DungeonOverlayPanel myOverlayPanel;
 
     public DungeonScreen(DungeonCrawlerLogic theLogic, int logicalWidth, int logicalHeight, int theGuiScale) {
@@ -27,11 +24,11 @@ public class DungeonScreen extends JLayeredPane{ // Renamed class
         setOpaque(true);
         setBackground(Color.DARK_GRAY.darker().darker());
 
-        myGameContentPanel = new DungeonContentPanel(theLogic, theGuiScale, WALL_OFFSCREEN_AMOUNT);
-        myGameContentPanel.setBounds(0, 0, logicalWidth, logicalHeight);
-        add(myGameContentPanel, JLayeredPane.DEFAULT_LAYER);
+        DungeonContentPanel gameContentPanel = new DungeonContentPanel(theLogic, theGuiScale, WALL_OFFSCREEN_AMOUNT);
+        gameContentPanel.setBounds(0, 0, logicalWidth, logicalHeight);
+        add(gameContentPanel, JLayeredPane.DEFAULT_LAYER);
 
-        myOverlayPanel = new DungeonOverlayPanel(logicalWidth, logicalHeight, theGuiScale, "Drippy Spelunk");
+        myOverlayPanel = new DungeonOverlayPanel(logicalWidth, logicalHeight);
         myOverlayPanel.setBounds(0, 0, logicalWidth, logicalHeight);
         myOverlayPanel.setVisible(false);
         add(myOverlayPanel, JLayeredPane.PALETTE_LAYER);

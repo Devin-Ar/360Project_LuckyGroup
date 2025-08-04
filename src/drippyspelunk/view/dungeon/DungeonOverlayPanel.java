@@ -8,21 +8,64 @@ import java.awt.*;
  * designed to be displayed on top of other layers in a JLayeredPane for the Dungeon Crawler.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @version 1.1
  */
 public class DungeonOverlayPanel extends JPanel { // Class name changed
 
     private final int myLogicalWidth;
     private final int myLogicalHeight;
-    private final int myGuiScale;
-    private final String myGameTitle;
 
-    public DungeonOverlayPanel(int theLogicalWidth, int theLogicalHeight, int theGuiScale, String theGameTitle) {
+    public DungeonOverlayPanel(int theLogicalWidth, int theLogicalHeight) {
         myLogicalWidth = theLogicalWidth;
         myLogicalHeight = theLogicalHeight;
-        myGuiScale = theGuiScale;
-        myGameTitle = theGameTitle;
+
         setOpaque(false);
+        setLayout(new BorderLayout());
+
+        JPanel textPanel = new JPanel();
+        textPanel.setPreferredSize(new Dimension((theLogicalWidth / 4), theLogicalHeight));
+        textPanel.setLayout(new BoxLayout(textPanel, BoxLayout.Y_AXIS));
+        textPanel.setOpaque(false);
+
+        JTextField titleBox = new JTextField("DRIPPY SPELUNK IS PAUSED");
+        JTextField textBox1 = new JTextField("RESUME GAME: P");
+        JTextField textBox2 = new JTextField("SAVE GAME: S");
+        JTextField textBox3 = new JTextField("LOAD GAME: L");
+        JTextField textBox4 = new JTextField("RETURN TO MAIN MENU: ESC");
+
+        styleTextField(titleBox);
+        styleTextField(textBox1);
+        styleTextField(textBox2);
+        styleTextField(textBox3);
+        styleTextField(textBox4);
+
+        textPanel.add(titleBox);
+        textPanel.add(textBox1);
+        textPanel.add(textBox2);
+        textPanel.add(textBox3);
+        textPanel.add(textBox4);
+
+        add(textPanel, BorderLayout.WEST);
+
+        JPanel controlPanel = new JPanel();
+        controlPanel.setPreferredSize(new Dimension(((theLogicalWidth * 3) * 4), theLogicalHeight));
+        controlPanel.setOpaque(true);
+
+        controlPanel.setBackground(new Color(100, 0, 0, 25));
+        add(controlPanel, BorderLayout.CENTER);
+    }
+
+    private void styleTextField(JTextField textField) {
+        textField.setAlignmentX(Component.CENTER_ALIGNMENT);
+        textField.setForeground(Color.WHITE);
+        textField.setFont(new Font("Arial", Font.BOLD, 12));
+        textField.setEditable(false);
+        textField.setFocusable(false);
+
+        textField.setOpaque(false);
+        textField.setBorder(null);
+        textField.setHorizontalAlignment(JTextField.CENTER);
+
     }
 
     @Override
@@ -31,28 +74,13 @@ public class DungeonOverlayPanel extends JPanel { // Class name changed
 
         Graphics2D g2d = (Graphics2D) g.create();
 
-        int panelWidth = myLogicalWidth;
-        int panelHeight = myLogicalHeight;
-
-        // 1. Draw the Gradient Background
-        Color startColor = new Color(0, 0, 0, 150);
+        // Gradient Background
+        Color startColor = new Color(0, 0, 0, 255);
         Color endColor = new Color(50, 50, 50, 150);
-        GradientPaint gradientPaint = new GradientPaint(0, 0, startColor, 0, panelHeight, endColor);
+        GradientPaint gradientPaint = new GradientPaint(0, 0, startColor, ((float) myLogicalWidth / 4), 0, endColor);
         g2d.setPaint(gradientPaint);
-        g2d.fillRect(0, 0, panelWidth, panelHeight);
+        g2d.fillRect(0, 0, (myLogicalWidth / 4), myLogicalHeight);
 
-        // 2. Draw the Game Title Text
-        g2d.setColor(Color.WHITE);
-        g2d.setFont(new Font("Arial", Font.BOLD, 48 * myGuiScale / 2));
-
-        FontMetrics fm = g2d.getFontMetrics();
-        int textWidth = fm.stringWidth(myGameTitle);
-        int textHeight = fm.getHeight();
-
-        int textX = (panelWidth - textWidth) / 2;
-        int textY = (panelHeight - textHeight) / 2 + fm.getAscent();
-
-        g2d.drawString(myGameTitle, textX, textY);
 
         g2d.dispose();
     }
