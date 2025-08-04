@@ -106,16 +106,16 @@ public class Player extends GameObject {
         return myMaxHealth;
     }
 
-    public void setHealth(int health) {
-        myHealth = Math.max(0, Math.min(health, myMaxHealth));
+    public void setHealth(int theHealth) {
+        myHealth = Math.max(0, Math.min(theHealth, myMaxHealth));
     }
 
-    public void takeDamage(int damage) {
-        setHealth(myHealth - damage);
+    public void takeDamage(int theDamage) {
+        setHealth(myHealth - theDamage);
     }
 
-    public void heal(int healAmount) {
-        setHealth(myHealth + healAmount);
+    public void heal(int theHealAmount) {
+        setHealth(myHealth + theHealAmount);
     }
 
     public boolean isAlive() {

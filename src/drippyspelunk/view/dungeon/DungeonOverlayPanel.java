@@ -55,16 +55,16 @@ public class DungeonOverlayPanel extends JPanel { // Class name changed
         add(controlPanel, BorderLayout.CENTER);
     }
 
-    private void styleTextField(JTextField textField) {
-        textField.setAlignmentX(Component.CENTER_ALIGNMENT);
-        textField.setForeground(Color.WHITE);
-        textField.setFont(new Font("Arial", Font.BOLD, 12));
-        textField.setEditable(false);
-        textField.setFocusable(false);
+    private void styleTextField(JTextField theTextField) {
+        theTextField.setAlignmentX(Component.CENTER_ALIGNMENT);
+        theTextField.setForeground(Color.WHITE);
+        theTextField.setFont(new Font("Arial", Font.BOLD, 12));
+        theTextField.setEditable(false);
+        theTextField.setFocusable(false);
 
-        textField.setOpaque(false);
-        textField.setBorder(null);
-        textField.setHorizontalAlignment(JTextField.CENTER);
+        theTextField.setOpaque(false);
+        theTextField.setBorder(null);
+        theTextField.setHorizontalAlignment(JTextField.CENTER);
 
     }
 

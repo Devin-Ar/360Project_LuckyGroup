@@ -2,8 +2,6 @@ package drippyspelunk.model.dungeon.entity.dungeoncharacter;
 
 import drippyspelunk.model.dungeon.entity.GameObject;
 
-import java.math.*;
-
 /**
  * Dungeon Enemies object.
  *
@@ -32,8 +30,8 @@ public class Enemy extends GameObject {
     }
 
 
-    public void update2(int playerX, int playerY) {
-        double radianAngle = Math.atan2(playerY - this.myY, playerX - this.myX);
+    public void update2(int thePlayerX, int thePlayerY) {
+        double radianAngle = Math.atan2(thePlayerY - this.myY, thePlayerX - this.myX);
         int newX = (int) Math.floor(Math.cos(radianAngle) * this.mySpeed + this.myX);
         int newY = (int) Math.floor(Math.sin(radianAngle) * this.mySpeed + this.myY);
         this.setX(newX);
@@ -49,24 +47,24 @@ public class Enemy extends GameObject {
         return myMaxHealth;
     }
 
-    public void setHealth(int health) {
-        myHealth = Math.max(0, Math.min(health, myMaxHealth));
+    public void setHealth(int theHealth) {
+        myHealth = Math.max(0, Math.min(theHealth, myMaxHealth));
     }
 
-    public void takeDamage(int damage) {
-        setHealth(myHealth - damage);
+    public void takeDamage(int theDamage) {
+        setHealth(myHealth - theDamage);
     }
 
-    public void heal(int healAmount) {
-        setHealth(myHealth + healAmount);
+    public void heal(int theHealAmount) {
+        setHealth(myHealth + theHealAmount);
     }
 
     public boolean isAlive() {
         return myHealth > 0;
     }
 
-    public void setMaxHealth(int maxHealth) {
-        myMaxHealth = maxHealth;
+    public void setMaxHealth(int theMaxHealth) {
+        myMaxHealth = theMaxHealth;
         if (myHealth > myMaxHealth) myHealth = myMaxHealth;
     }
 

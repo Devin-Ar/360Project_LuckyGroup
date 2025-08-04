@@ -47,12 +47,12 @@ public class DungeonCrawlerLabyrinthGenerator {
     //Display the Dungeon as an array
 
 
-    public void generateGrid(int[][] Grid, int starting_pos_x, int starting_pos_y, int goal_value) {
+    public void generateGrid(int[][] theGrid, int theStartingPosX, int theStartingPosY, int theGoalValue) {
 
-        int i = starting_pos_x;
-        int j = starting_pos_y;
-        int ii = starting_pos_x;
-        int jj = starting_pos_y;
+        int i = theStartingPosX;
+        int j = theStartingPosY;
+        int ii = theStartingPosX;
+        int jj = theStartingPosY;
         int prevI = i;
         int prevJ = j;
 
@@ -82,17 +82,17 @@ public class DungeonCrawlerLabyrinthGenerator {
 
 
             // Check boundaries
-            if (i < 0 || i >= Grid.length || j < 0 || j >= Grid[0].length) { //Returns the iterator somewhere back to the path
+            if (i < 0 || i >= theGrid.length || j < 0 || j >= theGrid[0].length) { //Returns the iterator somewhere back to the path
                 while (true) {
-                    if (goal_value == -2) {
-                        int backTrackI = random.nextInt(Grid.length / 2) * 2;
-                        int backTrackJ = random.nextInt(Grid.length / 2) * 2;
+                    if (theGoalValue == -2) {
+                        int backTrackI = random.nextInt(theGrid.length / 2) * 2;
+                        int backTrackJ = random.nextInt(theGrid.length / 2) * 2;
 
                         i = backTrackI;
                         ii = backTrackI;
                         j = backTrackJ;
                         jj = backTrackJ;
-                        if (Grid[i][j] == 2) {
+                        if (theGrid[i][j] == 2) {
                             break;
                         }
                     } else {
@@ -107,16 +107,16 @@ public class DungeonCrawlerLabyrinthGenerator {
                 continue; // Try another direction
             }
 
-            if (Grid[i][j] == goal_value) {
-                Grid[ii][jj] = 1;
+            if (theGrid[i][j] == theGoalValue) {
+                theGrid[ii][jj] = 1;
                 break;
             } else {
-                if (goal_value == -2) {
-                    Grid[ii][jj] = 1;
-                    Grid[i][j] = 2;
+                if (theGoalValue == -2) {
+                    theGrid[ii][jj] = 1;
+                    theGrid[i][j] = 2;
                 } else {
-                    Grid[ii][jj] = 1;
-                    Grid[i][j] = 3;
+                    theGrid[ii][jj] = 1;
+                    theGrid[i][j] = 3;
                 }
 
             }
@@ -129,17 +129,17 @@ public class DungeonCrawlerLabyrinthGenerator {
     }
 
 
-    public void populateRooms(int traps, int potions, int bombs, int monsters, int[][] Grid) {
-        int[] types = {traps, potions, bombs, monsters};
+    public void populateRooms(int theTraps, int thePotions, int theBombs, int theMonsters, int[][] theGrid) {
+        int[] types = {theTraps, thePotions, theBombs, theMonsters};
         int randI;
         int randJ;
         for (int t = 0; t < types.length; t++) {
             for (int r = 0; r < types[t]; r++) {
                 do {
-                    randI = random.nextInt(Grid.length / 2) * 2;
-                    randJ = random.nextInt(Grid.length / 2) * 2;
-                } while (Grid[randI][randJ] != 2 && Grid[randI][randJ] != 3);
-                Grid[randI][randJ] = t + 5;
+                    randI = random.nextInt(theGrid.length / 2) * 2;
+                    randJ = random.nextInt(theGrid.length / 2) * 2;
+                } while (theGrid[randI][randJ] != 2 && theGrid[randI][randJ] != 3);
+                theGrid[randI][randJ] = t + 5;
 
             }
         }

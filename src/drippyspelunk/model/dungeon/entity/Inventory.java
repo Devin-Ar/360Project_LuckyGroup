@@ -21,9 +21,9 @@ public class Inventory<T extends Consumable> {  // T must be Consumable or subcl
         }
     }
 
-    public boolean add(T obj){
+    public boolean add(T theObj){
         if(!this.isFull()) {
-            myItems.add(obj);
+            myItems.add(theObj);
             return true;
         } else {
             // Notify function caller that the object could not be picked up
@@ -31,18 +31,14 @@ public class Inventory<T extends Consumable> {  // T must be Consumable or subcl
         }
     }
 
-    public boolean remove(T obj){
+    public boolean remove(T theObj){
         if(myItems.isEmpty()) {
             return false;
         } else {
-            myItems.remove(obj);
+            myItems.remove(theObj);
             return true;
         }
 
     }
-
-
-
-
 
 }

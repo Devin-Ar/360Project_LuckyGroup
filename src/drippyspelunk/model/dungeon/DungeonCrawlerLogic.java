@@ -8,7 +8,12 @@ import drippyspelunk.model.dungeon.entity.asset.Wall;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
 import drippyspelunk.model.dungeon.factory.GameObjectFactory;
+import drippyspelunk.model.dungeon.combat.CombatManager;
+import drippyspelunk.view.combat.CombatAttackDialog;
+import drippyspelunk.view.combat.CombatAttackDialog.AttackType;
+import drippyspelunk.view.combat.CombatInventoryDialog;
 
+import javax.swing.*;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.beans.PropertyChangeListener;
@@ -20,12 +25,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Logic for the Dungeon Crawler.
+ * Logic for the Dungeon Crawler with integrated combat system.
  *
  * @author Devin Arroyo
  * @author Mark Malyshev
  * @author David Norman
- * @version 1.10
+ * @version 1.11
  */
 public class DungeonCrawlerLogic {
 
@@ -53,6 +58,11 @@ public class DungeonCrawlerLogic {
     private Point myEnemyPreCombatPosition = null;
     private Room myPreCombatRoom = null; // Store the room before combat
 
+    // Combat system fields
+    private CombatManager myCombatManager;
+    private boolean myIsPlayerTurn = true;
+    private boolean myIsBlocking = false;
+
     private final PropertyChangeSupport myPCS;
 
     private Player myPlayer;
@@ -66,7 +76,7 @@ public class DungeonCrawlerLogic {
     public DungeonCrawlerLogic() {
         myPCS = new PropertyChangeSupport(this);
         myRooms = new HashMap<>();
-
+        myCombatManager = new CombatManager();
     }
 
     public void init() {
@@ -109,7 +119,7 @@ public class DungeonCrawlerLogic {
 
         myRooms = generator.createDungeonFromGrid(Grid);
 
-        setCurrentRoom(myRooms.get(42)); //42 is a magic umber, since we are starting at point 2,2
+        setCurrentRoom(myRooms.get(42)); //42 is a magic number, since we are starting at point 2,2
 
         myPlayer = (Player) GameObjectFactory.createGameObject(
                 GameObjectFactory.TYPE_PLAYER,
@@ -206,12 +216,11 @@ public class DungeonCrawlerLogic {
                 }
             } else if (obj instanceof Consumable) {
                 if (playerBounds.intersects(obj.getBounds())) {
-                    // Health potion only for now
-                    // potentially randomized later?
-                    // obj.update();
                     if(myInventory.add((Consumable)obj)) {
                         System.out.println("Found a Consumable...Picked up");
                         myCurrentRoom.removeObject(obj);
+                        // Fire inventory changed event
+                        myPCS.firePropertyChange("inventoryChanged", null, myInventory);
                     } else{
                         System.out.println("Found a Consumable... No room in inventory!");
                     }
@@ -222,31 +231,35 @@ public class DungeonCrawlerLogic {
         }
     }
 
-    private void startCombat(Enemy enemy) {
+    private void startCombat(Enemy theEnemy) {
         myInCombat = true;
-        myCurrentCombatEnemy = enemy;
+        myCurrentCombatEnemy = theEnemy;
+        myIsPlayerTurn = true;
+        myIsBlocking = false;
+        myCombatManager.resetCombat(); // Reset block counter
+
         myPlayer.setMovingDown(false);
         myPlayer.setMovingUp(false);
         myPlayer.setMovingLeft(false);
         myPlayer.setMovingRight(false);
 
-
         // Store original positions and current room
         myPlayerPreCombatPosition = new Point(myPlayer.getX(), myPlayer.getY());
-        myEnemyPreCombatPosition = new Point(enemy.getX(), enemy.getY());
+        myEnemyPreCombatPosition = new Point(theEnemy.getX(), theEnemy.getY());
         myPreCombatRoom = myCurrentRoom; // Store the current room
 
         // Move to combat positions
         myPlayer.setX(COMBAT_PLAYER_X);
         myPlayer.setY(COMBAT_PLAYER_Y);
-        enemy.setX(COMBAT_ENEMY_X);
-        enemy.setY(COMBAT_ENEMY_Y);
+        theEnemy.setX(COMBAT_ENEMY_X);
+        theEnemy.setY(COMBAT_ENEMY_Y);
 
-        System.out.println("Starting combat with " + enemy.getName());
+        System.out.println("Starting combat with " + theEnemy.getName());
 
         // Fire property change to notify UI
         myPCS.firePropertyChange(COMBAT_STATE_CHANGED_PROPERTY, false, true);
-        myPCS.firePropertyChange(COMBAT_ENEMY_PROPERTY, null, enemy);
+        myPCS.firePropertyChange(COMBAT_ENEMY_PROPERTY, null, theEnemy);
+        myPCS.firePropertyChange("combatMessage", null, "Combat started with " + theEnemy.getName() + "!");
     }
 
     public void endCombat() {
@@ -284,26 +297,160 @@ public class DungeonCrawlerLogic {
     }
 
     public void performAttack() {
-        if (!myInCombat || myCurrentCombatEnemy == null) return;
+        if (!myInCombat || myCurrentCombatEnemy == null || !myIsPlayerTurn) return;
 
-        System.out.println("Player attacks " + myCurrentCombatEnemy.getName());
-        // TODO: Implement attack logic, damage calculation, etc.
+        // Show attack selection dialog
+        SwingUtilities.invokeLater(() -> {
+            JFrame topFrame = findTopFrame();
+            if (topFrame == null) return;
 
-        // For now, just end combat after attack (you can modify this)
-        // endCombat();
+            CombatAttackDialog dialog = new CombatAttackDialog(topFrame, 1); // Using scale 1
+            AttackType selectedAttack = dialog.showAndGetAttack();
+
+            if (selectedAttack != null) {
+                // Perform the attack
+                CombatManager.CombatResult result = myCombatManager.performPlayerAttack(selectedAttack, myCurrentCombatEnemy);
+                System.out.println(result.message);
+
+                // Fire property change to update UI
+                myPCS.firePropertyChange("combatMessage", null, result.message);
+
+                // Check if enemy is defeated
+                if (!myCurrentCombatEnemy.isAlive()) {
+                    System.out.println("Victory! " + myCurrentCombatEnemy.getName() + " has been defeated!");
+                    myPCS.firePropertyChange("combatMessage", null, "Victory! " + myCurrentCombatEnemy.getName() + " has been defeated!");
+                    endCombat();
+                } else {
+                    // Enemy's turn
+                    myIsPlayerTurn = false;
+                    performEnemyTurn();
+                }
+            }
+        });
+    }
+
+    private void performEnemyTurn() {
+        if (!myInCombat || myCurrentCombatEnemy == null || myIsPlayerTurn) return;
+
+        // Delay enemy attack for better game feel
+        new Thread(() -> {
+            try {
+                Thread.sleep(1000); // 1 second delay
+
+                SwingUtilities.invokeLater(() -> {
+                    CombatManager.CombatResult result;
+
+                    if (myIsBlocking) {
+                        boolean blocked = myCombatManager.attemptBlock();
+                        if (blocked) {
+                            result = new CombatManager.CombatResult(false, 0,
+                                    "Blocked the attack! (Block chance now: " + myCombatManager.getCurrentBlockChance() + "%)");
+                        } else {
+                            result = myCombatManager.performEnemyAttack(myCurrentCombatEnemy, myPlayer);
+                            result = new CombatManager.CombatResult(result.hit, result.damage,
+                                    "Block failed! " + result.message);
+                        }
+                        myIsBlocking = false;
+                    } else {
+                        result = myCombatManager.performEnemyAttack(myCurrentCombatEnemy, myPlayer);
+                    }
+
+                    System.out.println(result.message);
+                    myPCS.firePropertyChange("combatMessage", null, result.message);
+
+                    // Check if player is defeated
+                    if (!myPlayer.isAlive()) {
+                        System.out.println("Defeat! You have been slain by " + myCurrentCombatEnemy.getName());
+                        myPCS.firePropertyChange("combatMessage", null, "Defeat! You have been slain by " + myCurrentCombatEnemy.getName());
+                        // Handle game over
+                        myPCS.firePropertyChange("gameOver", null, null);
+                        endCombat();
+                    } else {
+                        // Player's turn again
+                        myIsPlayerTurn = true;
+                    }
+                });
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }).start();
     }
 
     public void openInventory() {
-        if (!myInCombat) return;
+        if (!myInCombat || !myIsPlayerTurn) return;
 
-        System.out.println("Opening inventory during combat");
-        // TODO: Implement inventory logic
+        SwingUtilities.invokeLater(() -> {
+            JFrame topFrame = findTopFrame();
+            if (topFrame == null) return;
+
+            CombatInventoryDialog dialog = new CombatInventoryDialog(topFrame, myInventory, 1); // Using scale 1
+            Consumable selectedItem = dialog.showAndGetSelectedItem();
+
+            if (selectedItem != null) {
+                // Use the item
+                String itemType = selectedItem.getClass().getSimpleName();
+
+                if (itemType.equals("HealthPotion") || itemType.equals("Potion")) {
+                    CombatManager.CombatResult result = myCombatManager.useHealthPotion(myPlayer);
+                    System.out.println(result.message);
+                    myPCS.firePropertyChange("combatMessage", null, result.message);
+
+                    // Remove item from inventory
+                    myInventory.remove(selectedItem);
+                    myCurrentRoom.removeObject(selectedItem);
+                    // Fire inventory changed event
+                    myPCS.firePropertyChange("inventoryChanged", null, myInventory);
+
+                    // Enemy's turn
+                    myIsPlayerTurn = false;
+                    performEnemyTurn();
+                } else if (itemType.equals("Bomb")) {
+                    // Bomb deals fixed damage to enemy
+                    int bombDamage = 50;
+                    myCurrentCombatEnemy.takeDamage(bombDamage);
+                    String message = "Bomb explodes for " + bombDamage + " damage!";
+
+                    if (!myCurrentCombatEnemy.isAlive()) {
+                        message += " " + myCurrentCombatEnemy.getName() + " is defeated!";
+                    }
+
+                    System.out.println(message);
+                    myPCS.firePropertyChange("combatMessage", null, message);
+
+                    // Remove item from inventory
+                    myInventory.remove(selectedItem);
+                    myCurrentRoom.removeObject(selectedItem);
+
+                    if (!myCurrentCombatEnemy.isAlive()) {
+                        endCombat();
+                    } else {
+                        // Enemy's turn
+                        myIsPlayerTurn = false;
+                        performEnemyTurn();
+                    }
+                }
+            }
+        });
+    }
+
+    public void performBlock() {
+        if (!myInCombat || myCurrentCombatEnemy == null || !myIsPlayerTurn) return;
+
+        myIsBlocking = true;
+        System.out.println("Preparing to block... (Current block chance: " + myCombatManager.getCurrentBlockChance() + "%)");
+        myPCS.firePropertyChange("combatMessage", null,
+                "Blocking stance! (Block chance: " + myCombatManager.getCurrentBlockChance() + "%)");
+
+        // Enemy's turn
+        myIsPlayerTurn = false;
+        performEnemyTurn();
     }
 
     public void runFromCombat() {
         if (!myInCombat) return;
 
         System.out.println("Running from combat");
+        myPCS.firePropertyChange("combatMessage", null, "You flee from combat!");
 
         // Mark the enemy as "fled from" so it won't chase or initiate combat
         if (myCurrentCombatEnemy != null) {
@@ -318,6 +465,16 @@ public class DungeonCrawlerLogic {
         }
 
         endCombat();
+    }
+
+    private JFrame findTopFrame() {
+        // Find the top-level JFrame
+        for (java.awt.Window window : java.awt.Window.getWindows()) {
+            if (window instanceof JFrame && window.isVisible()) {
+                return (JFrame) window;
+            }
+        }
+        return null;
     }
 
     private void checkDoorTransition() {
@@ -428,11 +585,23 @@ public class DungeonCrawlerLogic {
         return myPlayer;
     }
 
+    public Inventory<Consumable> getInventory() {
+        return myInventory;
+    }
+
     public void addPropertyChangeListener(PropertyChangeListener listener) {
         myPCS.addPropertyChangeListener(listener);
     }
 
     public void removePropertyChangeListener(PropertyChangeListener listener) {
         myPCS.removePropertyChangeListener(listener);
+    }
+
+    public void addPropertyChangeListener(String propertyName, PropertyChangeListener listener) {
+        myPCS.addPropertyChangeListener(propertyName, listener);
+    }
+
+    public void removePropertyChangeListener(String propertyName, PropertyChangeListener listener) {
+        myPCS.removePropertyChangeListener(propertyName, listener);
     }
 }

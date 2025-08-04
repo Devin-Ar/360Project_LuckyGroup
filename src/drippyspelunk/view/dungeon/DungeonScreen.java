@@ -18,18 +18,18 @@ public class DungeonScreen extends JLayeredPane { // Renamed class
 
     private final DungeonOverlayPanel myOverlayPanel;
 
-    public DungeonScreen(DungeonCrawlerLogic theLogic, int logicalWidth, int logicalHeight, int theGuiScale) {
+    public DungeonScreen(DungeonCrawlerLogic theLogic, int theLogicalWidth, int theLogicalHeight, int theGuiScale) {
 
-        setPreferredSize(new Dimension(logicalWidth, logicalHeight));
+        setPreferredSize(new Dimension(theLogicalWidth, theLogicalHeight));
         setOpaque(true);
         setBackground(Color.DARK_GRAY.darker().darker());
 
         DungeonContentPanel gameContentPanel = new DungeonContentPanel(theLogic, theGuiScale, WALL_OFFSCREEN_AMOUNT);
-        gameContentPanel.setBounds(0, 0, logicalWidth, logicalHeight);
+        gameContentPanel.setBounds(0, 0, theLogicalWidth, theLogicalHeight);
         add(gameContentPanel, JLayeredPane.DEFAULT_LAYER);
 
-        myOverlayPanel = new DungeonOverlayPanel(logicalWidth, logicalHeight);
-        myOverlayPanel.setBounds(0, 0, logicalWidth, logicalHeight);
+        myOverlayPanel = new DungeonOverlayPanel(theLogicalWidth, theLogicalHeight);
+        myOverlayPanel.setBounds(0, 0, theLogicalWidth, theLogicalHeight);
         myOverlayPanel.setVisible(false);
         add(myOverlayPanel, JLayeredPane.PALETTE_LAYER);
     }

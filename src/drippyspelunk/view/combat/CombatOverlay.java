@@ -8,13 +8,14 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.beans.PropertyChangeListener;
 
 /**
  * Combat overlay that appears over the dungeon screen during combat.
- * Shows health bars and combat buttons.
+ * Shows health bars, combat buttons, and combat messages.
  *
  * @author David Norman
- * @version 1.0
+ * @version 1.1
  */
 public class CombatOverlay extends JPanel {
 
@@ -22,9 +23,11 @@ public class CombatOverlay extends JPanel {
     private final int myGuiScale;
 
     private JButton myAttackButton;
+    private JButton myBlockButton;
     private JButton myInventoryButton;
     private JButton myRunButton;
     private JPanel myButtonPanel;
+    private JLabel myCombatMessageLabel;
 
     // Health bar colors
     private static final Color HEALTH_BAR_BACKGROUND = Color.DARK_GRAY;
@@ -43,6 +46,8 @@ public class CombatOverlay extends JPanel {
     private static final int COMBAT_ENEMY_Y = 160;   // moved down to be visible under health bar
     private static final int CHARACTER_WIDTH = 50;   // Update to actual sprite width if different
 
+    private PropertyChangeListener combatMessageListener;
+
     public CombatOverlay(DungeonCrawlerLogic theLogic, int theGuiScale) {
         myLogic = theLogic;
         myGuiScale = theGuiScale;
@@ -52,21 +57,25 @@ public class CombatOverlay extends JPanel {
 
         initializeButtons();
         setupLayout();
+        setupListeners();
     }
 
     private void initializeButtons() {
         myAttackButton = new JButton("Attack (A/1)");
-        myInventoryButton = new JButton("Inventory (I/2)");
-        myRunButton = new JButton("Run (R/3)");
+        myBlockButton = new JButton("Block (B/2)");
+        myInventoryButton = new JButton("Inventory (I/3)");
+        myRunButton = new JButton("Run (R/4)");
 
         // Scale button size
         Dimension buttonSize = new Dimension(80 * myGuiScale, 25 * myGuiScale);
         myAttackButton.setPreferredSize(buttonSize);
+        myBlockButton.setPreferredSize(buttonSize);
         myInventoryButton.setPreferredSize(buttonSize);
         myRunButton.setPreferredSize(buttonSize);
 
         // Style buttons for better visibility
         styleButton(myAttackButton, Color.RED);
+        styleButton(myBlockButton, new Color(100, 100, 255)); // Light blue
         styleButton(myInventoryButton, Color.BLUE);
         styleButton(myRunButton, Color.ORANGE);
 
@@ -75,6 +84,13 @@ public class CombatOverlay extends JPanel {
             @Override
             public void actionPerformed(ActionEvent e) {
                 myLogic.performAttack();
+            }
+        });
+
+        myBlockButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                myLogic.performBlock();
             }
         });
 
@@ -91,6 +107,14 @@ public class CombatOverlay extends JPanel {
                 myLogic.runFromCombat();
             }
         });
+
+        // Initialize combat message label
+        myCombatMessageLabel = new JLabel("Combat Started!", SwingConstants.CENTER);
+        myCombatMessageLabel.setFont(new Font("Arial", Font.BOLD, 12 * myGuiScale));
+        myCombatMessageLabel.setForeground(Color.WHITE);
+        myCombatMessageLabel.setBackground(new Color(0, 0, 0, 150));
+        myCombatMessageLabel.setOpaque(true);
+        myCombatMessageLabel.setBorder(BorderFactory.createEmptyBorder(5 * myGuiScale, 10 * myGuiScale, 5 * myGuiScale, 10 * myGuiScale));
     }
 
     private void styleButton(JButton button, Color color) {
@@ -103,15 +127,32 @@ public class CombatOverlay extends JPanel {
     }
 
     private void setupLayout() {
+        // Add combat message at the top
+        add(myCombatMessageLabel, BorderLayout.NORTH);
+
         myButtonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 5 * myGuiScale, 5 * myGuiScale));
         myButtonPanel.setOpaque(false);
 
         myButtonPanel.add(myAttackButton);
+        myButtonPanel.add(myBlockButton);
         myButtonPanel.add(myInventoryButton);
         myButtonPanel.add(myRunButton);
 
         // Position buttons at the bottom
         add(myButtonPanel, BorderLayout.SOUTH);
+    }
+
+    private void setupListeners() {
+        // Listen for combat messages
+        combatMessageListener = evt -> {
+            String message = (String) evt.getNewValue();
+            if (message != null) {
+                SwingUtilities.invokeLater(() -> {
+                    myCombatMessageLabel.setText(message);
+                });
+            }
+        };
+        myLogic.addPropertyChangeListener("combatMessage", combatMessageListener);
     }
 
     @Override
@@ -216,6 +257,18 @@ public class CombatOverlay extends JPanel {
         super.setVisible(visible);
         if (myButtonPanel != null) {
             myButtonPanel.setVisible(visible);
+        }
+        if (visible) {
+            myCombatMessageLabel.setText("Combat Started!");
+        }
+    }
+
+    @Override
+    public void removeNotify() {
+        super.removeNotify();
+        // Clean up listener when overlay is removed
+        if (combatMessageListener != null) {
+            myLogic.removePropertyChangeListener("combatMessage", combatMessageListener);
         }
     }
 }
