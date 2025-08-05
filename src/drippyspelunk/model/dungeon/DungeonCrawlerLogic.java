@@ -145,11 +145,12 @@ public class DungeonCrawlerLogic {
             myPlayer.update();
         }
 
-        if (myCurrentRoom.getEnemies() != null) {
+        // Only update enemies if NOT in combat at all
+        if (myCurrentRoom.getEnemies() != null && !myInCombat) {
             // Iterate through each enemy in the list
             for (Enemy enemy : myCurrentRoom.getEnemies()) {
-                // Only update living enemies that aren't in combat
-                if (enemy.isAlive() && (!myInCombat || enemy != myCurrentCombatEnemy)) {
+                // Only update living enemies when not in any combat
+                if (enemy.isAlive()) {
                     enemy.update2(myPlayer.getX(), myPlayer.getY());
                 }
             }
