@@ -18,6 +18,6 @@ public class HealthPotion extends Potion {
 
     @Override
     public void applyEffect(Player target) {
-        target.heal(20);
+        target.heal(myHealAmount);
     }
 }

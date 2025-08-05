@@ -92,10 +92,10 @@ public class DungeonCrawlerLogic {
         int ending_pos_x = 2;
         int ending_pos_y = 18;   //must be both even
         double room_percent = .4;  // between 1 and 0.01
-        int traps = 3;
-        int potions = 10;
-        int bombs = 5;
-        int monsters = 4;
+        int traps = 30;
+        int potions = 30;
+        int bombs = 30;
+        int monsters = 30;
         int pillar_amount = 4;
         int[][] Grid = new int[grid_size_i][grid_size_j];
         // Starting position
@@ -109,7 +109,9 @@ public class DungeonCrawlerLogic {
             //DT.printGrid(Grid);
             //System.out.println(DT.sumGrid(Grid));
         } while (!(DT.sumGrid(Grid) <= grid_size_i * grid_size_j * room_percent));
-        DT.populateRooms(traps, potions, bombs, monsters, Grid);
+
+
+        //DT.populateRooms(traps, potions, bombs, monsters, Grid);
         // starting position relabeled
         Grid[ending_pos_x][ending_pos_y] = 10;
         // Ending Position
@@ -117,7 +119,7 @@ public class DungeonCrawlerLogic {
 
         DT.asciiGrid(Grid);
 
-        myRooms = generator.createDungeonFromGrid(Grid);
+        myRooms = generator.createDungeonFromGrid(Grid, traps, potions, bombs, monsters );
 
         setCurrentRoom(myRooms.get(42)); //42 is a magic number, since we are starting at point 2,2
 
