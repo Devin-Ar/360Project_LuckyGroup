@@ -30,7 +30,7 @@ import java.util.Map;
  * @author Devin Arroyo
  * @author Mark Malyshev
  * @author David Norman
- * @version 1.11
+ * @version 1.12
  */
 public class DungeonCrawlerLogic {
 
@@ -42,6 +42,7 @@ public class DungeonCrawlerLogic {
     public static final String COMBAT_STATE_CHANGED_PROPERTY = "combatStateChanged";
     public static final String PLAYER_DOOR_PROPERTY = "playerDoor";
     public static final String COMBAT_ENEMY_PROPERTY = "combatEnemy";
+    public static final String GAME_OVER_PROPERTY = "gameOver";
     public static final int LOGICAL_GAME_WIDTH = 480;
     public static final int LOGICAL_GAME_HEIGHT = 360;
 
@@ -135,6 +136,11 @@ public class DungeonCrawlerLogic {
     }
 
     public void update(long theElapsedTime) {
+        if (!myPlayer.isAlive()) {
+            myPCS.firePropertyChange(GAME_OVER_PROPERTY, null, null);
+            return;
+        }
+
         myTickCounter++;
 
         int oldPlayerX = myPlayer.getX();
@@ -366,7 +372,7 @@ public class DungeonCrawlerLogic {
                         System.out.println("Defeat! You have been slain by " + myCurrentCombatEnemy.getName());
                         myPCS.firePropertyChange("combatMessage", null, "Defeat! You have been slain by " + myCurrentCombatEnemy.getName());
                         // Handle game over
-                        myPCS.firePropertyChange("gameOver", null, null);
+                        myPCS.firePropertyChange(GAME_OVER_PROPERTY, null, null);
                         endCombat();
                     } else {
                         // Player's turn again

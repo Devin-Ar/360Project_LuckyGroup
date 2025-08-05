@@ -10,7 +10,7 @@ import drippyspelunk.controller.config.ConfigManager;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.9
+ * @version 1.10
  */
 public class StateManager {
 
@@ -47,6 +47,8 @@ public class StateManager {
             targetMusicState = GameState.TITLE_SCREEN;
         } else if (theNewState instanceof DungeonCrawlerState) {
             targetMusicState = GameState.GAMEPLAY;
+        } else if (theNewState instanceof GameOverState) {
+            targetMusicState = GameState.GAME_OVER;
         }
 
         if (targetMusicState != null) {
@@ -96,6 +98,11 @@ public class StateManager {
 
         transitionToState(new DungeonCrawlerState(gameLogic, myDriver.getGuiScale()));
         System.out.println("Transitioned to Dungeon Crawler.");
+    }
+
+    public void goToGameOver() {
+        transitionToState(new GameOverState(this, myDriver.getGuiScale()));
+        System.out.println("Transitioned to Game Over.");
     }
 
     public void pauseGame() {

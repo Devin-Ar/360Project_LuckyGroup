@@ -147,6 +147,8 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
             AudioManager.dispatch(AudioEvent.PLAYER_FOOTSTEP_STOP);
         } else if (DungeonCrawlerLogic.PLAYER_DOOR_PROPERTY.equals(propertyName)) {
             AudioManager.dispatch(AudioEvent.PLAYER_DOOR_OPEN);
+        } else if (DungeonCrawlerLogic.GAME_OVER_PROPERTY.equals(propertyName)) {
+            myStateManager.goToGameOver();
         }
     }
 }
