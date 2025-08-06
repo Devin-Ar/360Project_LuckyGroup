@@ -277,3 +277,4 @@ public class DungeonCrawlerLabyrinthGenerator {
         return sum;
     }
 }
+

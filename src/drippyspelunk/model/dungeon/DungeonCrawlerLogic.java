@@ -63,6 +63,8 @@ public class DungeonCrawlerLogic {
     private Point myEnemyPreCombatPosition = null;
     private Room myPreCombatRoom = null; // Store the room before combat
 
+
+
     // Combat system fields
     private CombatManager myCombatManager;
     private boolean myIsPlayerTurn = true;
@@ -144,11 +146,12 @@ public class DungeonCrawlerLogic {
         Grid[ending_pos_x][ending_pos_y] = 10;
         // Ending Position
         Grid[starting_pos_x][starting_pos_y] = 9;
+        DT.asciiGrid(Grid);
 
         DT.asciiGrid(Grid);
 
         // Enhanced room generation with database enemies
-        myRooms = generator.createDungeonFromGrid(Grid, traps, potions, bombs, monsters);
+        myRooms = generator.createDungeonFromGrid(Grid, traps, potions, bombs);
 
         // Enhance rooms with database-driven enemies
         enhanceRoomsWithDatabaseEnemies();
@@ -209,6 +212,7 @@ public class DungeonCrawlerLogic {
         System.out.println("Room enhancement completed");
     }
 
+    // need to rework this logic to make it "distance to Pillar"
     /**
      * Enhances a specific room with database enemies based on room ID (difficulty)
      */

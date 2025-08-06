@@ -19,7 +19,7 @@ public class DungeonCrawlerRoomConnectionsGenerator {
     private final Random random = new Random();
 
 
-    public Map<Integer, Room> createDungeonFromGrid(int[][] Grid, int traps, int potions, int bombs, int monsters) {
+    public Map<Integer, Room> createDungeonFromGrid(int[][] Grid, int traps, int potions, int bombs) {
         Map<Integer, Room> rooms = new HashMap<>();
 
         // size of grid should be at least 6x6
@@ -83,9 +83,10 @@ public class DungeonCrawlerRoomConnectionsGenerator {
             }
         }
 
-        int[] types = {traps, potions, bombs, monsters};
+        int[] types = {traps, potions, bombs};
         int randI;
         int randJ;
+
         for (int t = 0; t < types.length; t++) {
             for (int r = 0; r < types[t]; r++) {
                 do {
@@ -96,35 +97,27 @@ public class DungeonCrawlerRoomConnectionsGenerator {
                 int roomID = randI * Grid.length + randJ;
                 String roomName = String.valueOf(roomID);
                 Room temp_room = rooms.get(roomID);
-                System.out.println("Pop type is " + t);
-                if (t == 3) {
-                    temp_room.addObject(GameObjectFactory.createGameObject(
-                            GameObjectFactory.TYPE_ENEMY,
-                            Room.TILE_SIZE * (random.nextInt(2,12)),
-                            Room.TILE_SIZE * random.nextInt(2,10),
-                            32,
-                            32,
-                            "Impostor"));
-                } else if (t == 2) {
+
+                if (t == 2) {
                     temp_room.addObject(GameObjectFactory.createGameObject(
                             GameObjectFactory.TYPE_BOMB,
-                            Room.TILE_SIZE * random.nextInt(2,12),
-                            Room.TILE_SIZE * random.nextInt(2,10),
+                            Room.TILE_SIZE * random.nextInt(2, 12),
+                            Room.TILE_SIZE * random.nextInt(2, 10),
                             32,
                             32));
 
                 } else if (t == 0) {
                     temp_room.addObject(GameObjectFactory.createGameObject(
                             GameObjectFactory.TYPE_TRAP,
-                            Room.TILE_SIZE * random.nextInt(3,5),
-                            Room.TILE_SIZE * random.nextInt(3,5),
+                            Room.TILE_SIZE * random.nextInt(2, 8),
+                            Room.TILE_SIZE * random.nextInt(2, 8),
                             32 * 4,
                             32 * 4));
                 } else if (t == 1) {
                     temp_room.addObject(PotionFactory.createPotion(
                             PotionFactory.TYPE_HEALING,
-                            Room.TILE_SIZE * random.nextInt(2,12),
-                            Room.TILE_SIZE * random.nextInt(3,10),
+                            Room.TILE_SIZE * random.nextInt(2, 12),
+                            Room.TILE_SIZE * random.nextInt(3, 10),
                             32,
                             32,
                             0));
