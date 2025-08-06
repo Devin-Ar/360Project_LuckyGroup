@@ -616,8 +616,8 @@ public class DungeonCrawlerLogic {
                         System.out.println("Defeat! You have been slain by " + myCurrentCombatEnemy.getName());
                         myPCS.firePropertyChange("combatMessage", null, "Defeat! You have been slain by " + myCurrentCombatEnemy.getName());
                         // Handle game over
-                        myPCS.firePropertyChange(GAME_OVER_PROPERTY, null, null);
                         endCombat();
+                        myPCS.firePropertyChange(GAME_OVER_PROPERTY, null, null);
                     } else {
                         // Player's turn now
                         myIsPlayerTurn = true;
@@ -694,7 +694,7 @@ public class DungeonCrawlerLogic {
     }
 
     public void performBlock() {
-        if (!myInCombat || myCurrentCombatEnemy == null || !myIsPlayerTurn) {
+        if ((!myInCombat || !myIsPlayerTurn) && (myCurrentCombatEnemy != null)) {
             if (!myIsPlayerTurn) {
                 System.out.println("It's not your turn! Wait for " + myCurrentCombatEnemy.getName() + " to finish their attack.");
                 myPCS.firePropertyChange("combatMessage", null, "Wait for your turn!");
