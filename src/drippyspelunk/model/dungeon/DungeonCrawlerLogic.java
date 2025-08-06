@@ -118,36 +118,36 @@ public class DungeonCrawlerLogic {
         DungeonCrawlerLabyrinthGenerator DT = new DungeonCrawlerLabyrinthGenerator();
 
         //This information will later be defined by the Difficulty setting
-        int grid_size_i = 20;
-        int grid_size_j = 20;
+        int small_grid_size_i = 20;
+        int small_grid_size_j = 20;
+        int big_grid_size = 40;
 
-        int starting_pos_x = 2;
-        int starting_pos_y = 2;  //must be both even
-        int ending_pos_x = 2;
-        int ending_pos_y = 18;   //must be both even
-        double room_percent = .4;  // between 1 and 0.01
+
+        int starting_pos_x = 4; // will be random
+        int starting_pos_y = 4;  //must be both even
+        int ending_pos_x = 16;  //will be random
+        int ending_pos_y = 16;   //must be both even
+        double room_percent = .8;  // between 1 and 0.01
         int traps = 30;
         int potions = 30;
         int bombs = 30;
-        int monsters = 40; // Increased for more variety
         int pillar_amount = 4;
-        int[][] Grid = new int[grid_size_i][grid_size_j];
+        int[][] Grid = new int[small_grid_size_i][small_grid_size_j];
         // Starting position
         Grid[ending_pos_x][ending_pos_y] = -2;
 
         // Map generated
         do { //Generates maps until a relatively empty one appears
-            Grid = new int[grid_size_i][grid_size_j];
+            Grid = new int[small_grid_size_i][small_grid_size_j];
             Grid[ending_pos_x][ending_pos_y] = -2;
-            Grid = DT.generateGridPillars(Grid, starting_pos_x, starting_pos_y, pillar_amount);
-        } while (!(DT.sumGrid(Grid) <= grid_size_i * grid_size_j * room_percent));
+            Grid = DT.generateGridPillars(Grid, starting_pos_x, starting_pos_y, pillar_amount,big_grid_size);
+        } while (!(DT.sumGrid(Grid) <= 40*40 * room_percent));
 
         // starting position relabeled
-        Grid[ending_pos_x][ending_pos_y] = 10;
+        Grid[ending_pos_x+10][ending_pos_y+10] = 10; //change this +10 to be the difference between small and big, divided by 2
         // Ending Position
-        Grid[starting_pos_x][starting_pos_y] = 9;
-        DT.asciiGrid(Grid);
-
+        Grid[starting_pos_x+10][starting_pos_y+10] = 9;
+        //Grid = DT.insertArray(Grid, 40);
         DT.asciiGrid(Grid);
 
         // Enhanced room generation with database enemies
@@ -156,7 +156,7 @@ public class DungeonCrawlerLogic {
         // Enhance rooms with database-driven enemies
         enhanceRoomsWithDatabaseEnemies();
 
-        setCurrentRoom(myRooms.get(42)); //42 is a magic number, since we are starting at point 2,2
+        setCurrentRoom(myRooms.get(starting_pos_x+10*Grid[1].length + starting_pos_y+10)); //42 is a magic number, since we are starting at point 2,2
 
         // Create player with selected character
         createPlayerWithSelectedCharacter();
@@ -206,7 +206,7 @@ public class DungeonCrawlerLogic {
 
         for (Map.Entry<Integer, Room> entry : myRooms.entrySet()) {
             Room room = entry.getValue();
-            enhanceRoomWithDatabaseEnemies(room, entry.getKey());
+            enhanceSingleRoomWithDatabaseEnemies(room, entry.getKey());
         }
 
         System.out.println("Room enhancement completed");
@@ -216,22 +216,11 @@ public class DungeonCrawlerLogic {
     /**
      * Enhances a specific room with database enemies based on room ID (difficulty)
      */
-    private void enhanceRoomWithDatabaseEnemies(Room room, int roomId) {
+    private void enhanceSingleRoomWithDatabaseEnemies(Room room, int roomId) {
         // Calculate room difficulty based on room ID and position
         int difficulty = calculateRoomDifficulty(roomId);
 
-        // Clear existing enemies to replace with database enemies
-        List<GameObject> objectsToRemove = new ArrayList<>();
-        for (GameObject obj : room.getObjectsInRoom()) {
-            if (obj instanceof Enemy) {
-                objectsToRemove.add(obj);
-            }
-        }
 
-        // Remove old enemies
-        for (GameObject obj : objectsToRemove) {
-            room.removeObject(obj);
-        }
 
         // Add new database-driven enemies
         int maxEnemies = Math.min(4, 1 + (difficulty / 2)); // 1-4 enemies based on difficulty

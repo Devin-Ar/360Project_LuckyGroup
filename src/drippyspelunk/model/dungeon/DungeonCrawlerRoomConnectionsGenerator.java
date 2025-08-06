@@ -56,6 +56,8 @@ public class DungeonCrawlerRoomConnectionsGenerator {
                     }
 
 
+
+
                     // add all 4 doors
                     //check these directions
                     if (i + 2 <= Grid.length) {
