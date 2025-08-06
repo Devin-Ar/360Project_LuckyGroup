@@ -7,12 +7,14 @@ import drippyspelunk.controller.config.ConfigManager;
 import drippyspelunk.view.character.CharacterSelectionDialog;
 import drippyspelunk.model.database.Character;
 
+import javax.swing.*;
+
 /**
  * Manages the state of the application and allows for scene changes.
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.11
+ * @version 1.12
  */
 public class StateManager {
 
@@ -65,9 +67,11 @@ public class StateManager {
 
         // Let the Driver handle the stuff
         if (myDriver != null) {
-            myDriver.updateWindowContent(theNewState,
-                    theNewState.getController(),
-                    ConfigManager.getInstance().getBoolean("Scene", "undecorated", false));
+            SwingUtilities.invokeLater(() -> {
+                myDriver.updateWindowContent(theNewState,
+                        theNewState.getController(),
+                        ConfigManager.getInstance().getBoolean("Scene", "undecorated", false));
+            });
         }
 
         // Update StateManager's internal reference *after* driver has accepted the new scene
