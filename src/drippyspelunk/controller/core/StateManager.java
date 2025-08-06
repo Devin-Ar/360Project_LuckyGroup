@@ -4,13 +4,15 @@ import drippyspelunk.controller.audio.*;
 import drippyspelunk.controller.states.*;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
 import drippyspelunk.controller.config.ConfigManager;
+import drippyspelunk.view.character.CharacterSelectionDialog;
+import drippyspelunk.model.database.Character;
 
 /**
  * Manages the state of the application and allows for scene changes.
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.10
+ * @version 1.11
  */
 public class StateManager {
 
@@ -94,7 +96,32 @@ public class StateManager {
 
     // This is not made with the ability to load existing states.
     public void goToDungeonCrawler() {
-        DungeonCrawlerLogic gameLogic = new DungeonCrawlerLogic();
+        // Show character selection dialog before creating the dungeon crawler
+        Character selectedCharacter = null;
+
+        try {
+            // Get the main window for the dialog parent
+            java.awt.Window mainWindow = getMainWindow();
+
+            // Show character selection dialog
+            selectedCharacter = CharacterSelectionDialog.showCharacterSelection(mainWindow);
+
+            if (selectedCharacter == null) {
+                // User cancelled selection, return to title screen
+                System.out.println("Character selection cancelled. Staying on title screen.");
+                return;
+            }
+
+            System.out.println("Selected character: " + selectedCharacter.getName() +
+                    " (" + selectedCharacter.getCharacterClass() + ")");
+
+        } catch (Exception e) {
+            System.err.println("Error showing character selection: " + e.getMessage());
+            System.out.println("Proceeding with default character.");
+        }
+
+        // Create DungeonCrawlerLogic with selected character (or null for default)
+        DungeonCrawlerLogic gameLogic = new DungeonCrawlerLogic(selectedCharacter);
 
         transitionToState(new DungeonCrawlerState(gameLogic, myDriver.getGuiScale()));
         System.out.println("Transitioned to Dungeon Crawler.");
@@ -135,5 +162,27 @@ public class StateManager {
 
     public boolean isGamePaused() {
         return myDriver != null && myDriver.isPaused();
+    }
+
+    /**
+     * Helper method to get the main application window for dialog parents
+     */
+    private java.awt.Window getMainWindow() {
+        if (myDriver != null) {
+            // Try to get the window from the driver's current state
+            if (myCurrentScene != null && myCurrentScene.getSceneUI() != null) {
+                return javax.swing.SwingUtilities.getWindowAncestor(myCurrentScene.getSceneUI());
+            }
+        }
+
+        // Fallback: find any active window
+        java.awt.Window[] windows = java.awt.Window.getWindows();
+        for (java.awt.Window window : windows) {
+            if (window.isDisplayable() && window.isVisible()) {
+                return window;
+            }
+        }
+
+        return null; // Will show dialog without parent
     }
 }

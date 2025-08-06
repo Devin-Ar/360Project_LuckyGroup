@@ -188,11 +188,14 @@ public class CombatOverlay extends JPanel {
         final int WALL_OFFSCREEN_AMOUNT = 28;
         int globalYOffset = WALL_OFFSCREEN_AMOUNT * myGuiScale;
 
+        // Get the player's character name, fallback to "Player" if not available
+        String playerName = getPlayerDisplayName(player);
+
         // Draw player health bar
         int playerRenderX = (COMBAT_PLAYER_X - CHARACTER_WIDTH / 2) * myGuiScale;
         int playerRenderY = COMBAT_PLAYER_Y * myGuiScale - globalYOffset;
         drawHealthBar(g2d, playerRenderX, playerRenderY + HEALTH_BAR_OFFSET_Y * myGuiScale,
-                player.getHealth(), player.getMaxHealth(), PLAYER_HEALTH_COLOR, "Player");
+                player.getHealth(), player.getMaxHealth(), PLAYER_HEALTH_COLOR, playerName);
 
         // Draw enemy health bar
         int enemyRenderX = (COMBAT_ENEMY_X - CHARACTER_WIDTH / 2) * myGuiScale + (CHARACTER_WIDTH * myGuiScale) / 2;
@@ -200,6 +203,38 @@ public class CombatOverlay extends JPanel {
 
         drawHealthBar(g2d, enemyRenderX, enemyRenderY + HEALTH_BAR_OFFSET_Y * myGuiScale,
                 enemy.getHealth(), enemy.getMaxHealth(), ENEMY_HEALTH_COLOR, enemy.getName());
+    }
+
+    /**
+     * Gets the display name for the player character.
+     * Uses the character's actual name from the database if available.
+     */
+    private String getPlayerDisplayName(Player player) {
+        if (player == null) {
+            return "Player";
+        }
+
+        // Try to get the character name from the player's character data
+        // Since Player has myCharacterData field, we need to access it through a getter method
+        // or use the character class name which is available
+        String characterClass = player.getCharacterClass();
+
+        // If we have character class info, and it's not the default, use it
+        if (characterClass != null && !characterClass.trim().isEmpty() && !characterClass.equals("Adventurer")) {
+            // For database characters, the character class might be something like "Thief", "Hero", etc.
+            // But we want the full name like "Shadow Thief", "Noble Hero"
+            // Let's use the DungeonCrawlerLogic to get the selected character name
+            String selectedCharacterName = myLogic.getSelectedCharacterName();
+            if (selectedCharacterName != null && !selectedCharacterName.trim().isEmpty()) {
+                return selectedCharacterName;
+            }
+
+            // Fallback to character class
+            return characterClass;
+        }
+
+        // Final fallback
+        return "Player";
     }
 
     private void drawHealthBar(Graphics2D g2d, int x, int y, int currentHealth, int maxHealth,

@@ -8,9 +8,10 @@ import java.util.Random;
 
 /**
  * Manages combat mechanics including damage calculation, hit chances, and blocking.
+ * Now uses database-driven enemy stats for more dynamic combat.
  *
  * @author David Norman
- * @version 1.0
+ * @version 1.1
  */
 public class CombatManager {
 
@@ -20,11 +21,6 @@ public class CombatManager {
     private static final int INITIAL_BLOCK_CHANCE = 90;
     private static final int MIN_BLOCK_CHANCE = 30;
     private static final int BLOCK_CHANCE_REDUCTION = 20;
-
-    // Enemy attack constants
-    private static final int ENEMY_MIN_DAMAGE = 10;
-    private static final int ENEMY_MAX_DAMAGE = 25;
-    private static final int ENEMY_HIT_CHANCE = 70;
 
     public static class CombatResult {
         public final boolean hit;
@@ -71,16 +67,23 @@ public class CombatManager {
     }
 
     /**
-     * Performs an enemy attack on the player.
+     * Performs an enemy attack on the player using database-driven stats.
      */
     public CombatResult performEnemyAttack(Enemy attacker, Player target) {
-        boolean hits = random.nextInt(100) < ENEMY_HIT_CHANCE;
+        // Use enemy's database stats for hit chance (convert to percentage)
+        int enemyHitChance = (int) (attacker.getHitChance() * 100);
+        boolean hits = random.nextInt(100) < enemyHitChance;
 
         if (hits) {
-            int damage = random.nextInt(ENEMY_MAX_DAMAGE - ENEMY_MIN_DAMAGE + 1) + ENEMY_MIN_DAMAGE;
+            // Use enemy's database damage range
+            int minDamage = attacker.getMinDamage();
+            int maxDamage = attacker.getMaxDamage();
+            int damage = random.nextInt(maxDamage - minDamage + 1) + minDamage;
+
             target.takeDamage(damage);
 
-            String message = String.format("%s attacks for %d damage!", attacker.getName(), damage);
+            String message = String.format("%s (%s) attacks for %d damage!",
+                    attacker.getName(), attacker.getCharacterClass(), damage);
 
             if (!target.isAlive()) {
                 message += " You have been defeated!";
@@ -105,6 +108,41 @@ public class CombatManager {
         }
 
         return blocked;
+    }
+
+    /**
+     * Performs a blocked enemy attack (reduced damage).
+     */
+    public CombatResult performBlockedEnemyAttack(Enemy attacker, Player target) {
+        // Enemy still needs to hit even when blocked
+        int enemyHitChance = (int) (attacker.getHitChance() * 100);
+        boolean hits = random.nextInt(100) < enemyHitChance;
+
+        if (hits) {
+            // Blocked attacks do reduced damage (25% of normal)
+            int minDamage = Math.max(1, attacker.getMinDamage() / 4);
+            int maxDamage = Math.max(2, attacker.getMaxDamage() / 4);
+            int damage = random.nextInt(maxDamage - minDamage + 1) + minDamage;
+
+            target.takeDamage(damage);
+
+            String message = String.format("You blocked %s's attack! Only took %d damage.",
+                    attacker.getName(), damage);
+
+            return new CombatResult(true, damage, message);
+        } else {
+            return new CombatResult(false, 0, "You blocked " + attacker.getName() + "'s missed attack!");
+        }
+    }
+
+    /**
+     * Calculates experience points gained from defeating an enemy.
+     */
+    public int calculateExperienceGain(Enemy defeatedEnemy) {
+        // Base XP based on enemy level and max health
+        int baseXP = defeatedEnemy.getLevel() * 10;
+        int healthBonus = defeatedEnemy.getMaxHealth() / 10;
+        return baseXP + healthBonus;
     }
 
     /**
@@ -141,5 +179,14 @@ public class CombatManager {
 
         String message = String.format("Used Health Potion! Healed %d HP.", actualHeal);
         return new CombatResult(true, actualHeal, message);
+    }
+
+    /**
+     * Determines if the player can run from combat based on enemy stats.
+     */
+    public boolean canRunFromCombat(Enemy enemy) {
+        // Higher level enemies are harder to run from
+        int escapeChance = Math.max(30, 80 - (enemy.getLevel() * 10));
+        return random.nextInt(100) < escapeChance;
     }
 }

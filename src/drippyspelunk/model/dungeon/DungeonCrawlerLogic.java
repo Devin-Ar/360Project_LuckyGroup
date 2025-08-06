@@ -9,9 +9,12 @@ import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
 import drippyspelunk.model.dungeon.factory.GameObjectFactory;
 import drippyspelunk.model.dungeon.combat.CombatManager;
+import drippyspelunk.model.dungeon.spawning.EnemySpawner;
 import drippyspelunk.view.combat.CombatAttackDialog;
 import drippyspelunk.view.combat.CombatAttackDialog.AttackType;
 import drippyspelunk.view.combat.CombatInventoryDialog;
+import drippyspelunk.model.database.Character;
+import drippyspelunk.model.database.DatabaseManager;
 
 import javax.swing.*;
 import java.awt.Point;
@@ -25,12 +28,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Logic for the Dungeon Crawler with integrated combat system.
+ * Logic for the Dungeon Crawler with integrated combat system and database character selection.
  *
  * @author Devin Arroyo
  * @author Mark Malyshev
  * @author David Norman
- * @version 1.12
+ * @version 1.13
  */
 public class DungeonCrawlerLogic {
 
@@ -43,13 +46,14 @@ public class DungeonCrawlerLogic {
     public static final String PLAYER_DOOR_PROPERTY = "playerDoor";
     public static final String COMBAT_ENEMY_PROPERTY = "combatEnemy";
     public static final String GAME_OVER_PROPERTY = "gameOver";
+    public static final String PLAYER_LEVEL_UP_PROPERTY = "playerLevelUp";
     public static final int LOGICAL_GAME_WIDTH = 480;
     public static final int LOGICAL_GAME_HEIGHT = 360;
 
     // Combat positioning constants - positioned under health bars
     private static final int COMBAT_PLAYER_X = 130;  // centered under player health bar
     private static final int COMBAT_PLAYER_Y = 200;   // moved down to be under health bar
-    private static final int COMBAT_ENEMY_X = 310;   // moved further right to be under Impostor health bar
+    private static final int COMBAT_ENEMY_X = 310;   // moved further right to be under enemy health bar
     private static final int COMBAT_ENEMY_Y = 160;    // moved down to be visible under health bar
 
     private boolean myInCombat = false;
@@ -64,6 +68,11 @@ public class DungeonCrawlerLogic {
     private boolean myIsPlayerTurn = true;
     private boolean myIsBlocking = false;
 
+    // Database integration fields
+    private Character mySelectedPlayerCharacter;
+    private EnemySpawner myEnemySpawner;
+    private DatabaseManager myDatabaseManager;
+
     private final PropertyChangeSupport myPCS;
 
     private Player myPlayer;
@@ -74,10 +83,32 @@ public class DungeonCrawlerLogic {
     private Room myCurrentRoom;
     private long myTickCounter;
 
-    public DungeonCrawlerLogic() {
+    /**
+     * Constructor with character selection support
+     */
+    public DungeonCrawlerLogic(Character selectedPlayerCharacter) {
         myPCS = new PropertyChangeSupport(this);
         myRooms = new HashMap<>();
         myCombatManager = new CombatManager();
+        mySelectedPlayerCharacter = selectedPlayerCharacter;
+
+        // Initialize database components
+        try {
+            myDatabaseManager = DatabaseManager.getInstance();
+            myEnemySpawner = new EnemySpawner();
+            System.out.println("Database integration initialized successfully");
+        } catch (Exception e) {
+            System.err.println("Warning: Database integration failed: " + e.getMessage());
+            myDatabaseManager = null;
+            myEnemySpawner = null;
+        }
+    }
+
+    /**
+     * Default constructor for backward compatibility
+     */
+    public DungeonCrawlerLogic() {
+        this(null); // Call main constructor with null character
     }
 
     public void init() {
@@ -96,7 +127,7 @@ public class DungeonCrawlerLogic {
         int traps = 30;
         int potions = 30;
         int bombs = 30;
-        int monsters = 30;
+        int monsters = 40; // Increased for more variety
         int pillar_amount = 4;
         int[][] Grid = new int[grid_size_i][grid_size_j];
         // Starting position
@@ -107,12 +138,8 @@ public class DungeonCrawlerLogic {
             Grid = new int[grid_size_i][grid_size_j];
             Grid[ending_pos_x][ending_pos_y] = -2;
             Grid = DT.generateGridPillars(Grid, starting_pos_x, starting_pos_y, pillar_amount);
-            //DT.printGrid(Grid);
-            //System.out.println(DT.sumGrid(Grid));
         } while (!(DT.sumGrid(Grid) <= grid_size_i * grid_size_j * room_percent));
 
-
-        //DT.populateRooms(traps, potions, bombs, monsters, Grid);
         // starting position relabeled
         Grid[ending_pos_x][ending_pos_y] = 10;
         // Ending Position
@@ -120,19 +147,158 @@ public class DungeonCrawlerLogic {
 
         DT.asciiGrid(Grid);
 
-        myRooms = generator.createDungeonFromGrid(Grid, traps, potions, bombs, monsters );
+        // Enhanced room generation with database enemies
+        myRooms = generator.createDungeonFromGrid(Grid, traps, potions, bombs, monsters);
+
+        // Enhance rooms with database-driven enemies
+        enhanceRoomsWithDatabaseEnemies();
 
         setCurrentRoom(myRooms.get(42)); //42 is a magic number, since we are starting at point 2,2
 
-        myPlayer = (Player) GameObjectFactory.createGameObject(
-                GameObjectFactory.TYPE_PLAYER,
-                myCurrentRoom.getSpawnPoint().x,
-                myCurrentRoom.getSpawnPoint().y,
-                0,
-                0);
+        // Create player with selected character
+        createPlayerWithSelectedCharacter();
+
         myTickCounter = 0;
         this.myInventory = new Inventory<>();
 
+        // Print player info for debugging
+        if (myPlayer != null) {
+            System.out.println("Player created: " + myPlayer.toString());
+        }
+    }
+
+    /**
+     * Creates the player using the selected character from database
+     */
+    private void createPlayerWithSelectedCharacter() {
+        Point spawnPoint = myCurrentRoom.getSpawnPoint();
+
+        if (mySelectedPlayerCharacter != null) {
+            myPlayer = Player.createFromCharacterData(spawnPoint.x, spawnPoint.y, mySelectedPlayerCharacter);
+            System.out.println("Created " + mySelectedPlayerCharacter.getName() + " (" +
+                    mySelectedPlayerCharacter.getCharacterClass() + ") with " +
+                    myPlayer.getMaxHealth() + " HP and " + myPlayer.getMoveSpeed() + " speed");
+        } else {
+            // Fallback to default player
+            myPlayer = (Player) GameObjectFactory.createGameObject(
+                    GameObjectFactory.TYPE_PLAYER,
+                    spawnPoint.x,
+                    spawnPoint.y,
+                    0,
+                    0);
+            System.out.println("Created default player");
+        }
+    }
+
+    /**
+     * Enhances generated rooms with database-driven enemies
+     */
+    private void enhanceRoomsWithDatabaseEnemies() {
+        if (myEnemySpawner == null) {
+            System.out.println("EnemySpawner not available, using default enemy generation");
+            return;
+        }
+
+        System.out.println("Enhancing rooms with database enemies...");
+
+        for (Map.Entry<Integer, Room> entry : myRooms.entrySet()) {
+            Room room = entry.getValue();
+            enhanceRoomWithDatabaseEnemies(room, entry.getKey());
+        }
+
+        System.out.println("Room enhancement completed");
+    }
+
+    /**
+     * Enhances a specific room with database enemies based on room ID (difficulty)
+     */
+    private void enhanceRoomWithDatabaseEnemies(Room room, int roomId) {
+        // Calculate room difficulty based on room ID and position
+        int difficulty = calculateRoomDifficulty(roomId);
+
+        // Clear existing enemies to replace with database enemies
+        List<GameObject> objectsToRemove = new ArrayList<>();
+        for (GameObject obj : room.getObjectsInRoom()) {
+            if (obj instanceof Enemy) {
+                objectsToRemove.add(obj);
+            }
+        }
+
+        // Remove old enemies
+        for (GameObject obj : objectsToRemove) {
+            room.removeObject(obj);
+        }
+
+        // Add new database-driven enemies
+        int maxEnemies = Math.min(4, 1 + (difficulty / 2)); // 1-4 enemies based on difficulty
+        List<Enemy> newEnemies = myEnemySpawner.spawnEnemiesForRoom(
+                difficulty,
+                maxEnemies,
+                Room.GRID_WIDTH * Room.TILE_SIZE,
+                Room.GRID_HEIGHT * Room.TILE_SIZE,
+                Room.TILE_SIZE * 2
+        );
+
+        // Add enemies to room
+        for (Enemy enemy : newEnemies) {
+            room.addObject(enemy);
+        }
+
+        // Occasionally add themed encounters for variety
+        if (Math.random() < 0.15 && difficulty >= 3) { // 15% chance for themed encounter in harder rooms
+            addThemedEncounter(room, difficulty);
+        }
+
+        System.out.println("Room " + roomId + " (difficulty " + difficulty + ") enhanced with " +
+                newEnemies.size() + " enemies");
+    }
+
+    /**
+     * Calculates room difficulty based on room ID
+     */
+    private int calculateRoomDifficulty(int roomId) {
+        // Starting room (42) is easy, difficulty increases with distance
+        int startingRoom = 42;
+        int distance = Math.abs(roomId - startingRoom);
+
+        // Convert distance to difficulty level (1-10)
+        int difficulty = Math.min(10, Math.max(1, 1 + (distance / 10)));
+
+        // Add some randomness
+        if (Math.random() < 0.3) {
+            difficulty += (Math.random() < 0.5) ? -1 : 1;
+            difficulty = Math.max(1, Math.min(10, difficulty));
+        }
+
+        return difficulty;
+    }
+
+    /**
+     * Adds a themed encounter to a room
+     */
+    private void addThemedEncounter(Room room, int difficulty) {
+        if (myEnemySpawner == null) return;
+
+        // Choose a random enemy class for themed encounter
+        String[] availableClasses = myEnemySpawner.getAvailableEnemyClasses().toArray(new String[0]);
+        if (availableClasses.length == 0) return;
+
+        String theme = availableClasses[(int)(Math.random() * availableClasses.length)];
+        int encounterSize = Math.min(3, 1 + (difficulty / 4)); // 1-3 enemies
+
+        // Find a good spot for the encounter
+        int centerX = (Room.GRID_WIDTH * Room.TILE_SIZE) / 2;
+        int centerY = (Room.GRID_HEIGHT * Room.TILE_SIZE) / 2;
+
+        List<Enemy> themedEnemies = myEnemySpawner.spawnThemedEncounter(
+                centerX, centerY, 32, 32, theme, encounterSize
+        );
+
+        for (Enemy enemy : themedEnemies) {
+            room.addObject(enemy);
+        }
+
+        System.out.println("Added themed " + theme + " encounter with " + themedEnemies.size() + " enemies");
     }
 
     public void update(long theElapsedTime) {
@@ -215,8 +381,6 @@ public class DungeonCrawlerLogic {
             } else if (obj instanceof Trap) {
                 if (playerBounds.intersects(obj.getBounds())) {
                     // Lower Health trap only for now
-                    //potentially randomized later?
-                    //obj.update();
                     myPlayer.takeDamage(20);
                     System.out.println("Touched a Trap!! Lost 20 damage");
                     // Delete the trap never to be used again.
@@ -236,16 +400,17 @@ public class DungeonCrawlerLogic {
                     return;
                 }
             }
-
         }
     }
 
     private void startCombat(Enemy theEnemy) {
         myInCombat = true;
         myCurrentCombatEnemy = theEnemy;
-        myIsPlayerTurn = true;
         myIsBlocking = false;
         myCombatManager.resetCombat(); // Reset block counter
+
+        // Determine who goes first based on attack speed
+        myIsPlayerTurn = determineFirstTurn(myPlayer, theEnemy);
 
         myPlayer.setMovingDown(false);
         myPlayer.setMovingUp(false);
@@ -263,16 +428,43 @@ public class DungeonCrawlerLogic {
         theEnemy.setX(COMBAT_ENEMY_X);
         theEnemy.setY(COMBAT_ENEMY_Y);
 
-        System.out.println("Starting combat with " + theEnemy.getName());
+        // Enhanced combat start message with turn order info
+        String combatStartMsg = "Combat started with " + theEnemy.getName();
+        if (theEnemy.getLevel() > 1) {
+            combatStartMsg += " (Level " + theEnemy.getLevel() + " " + theEnemy.getCharacterClass() + ")";
+        }
+
+        // Add turn order information
+        String turnOrderMsg;
+        if (myIsPlayerTurn) {
+            turnOrderMsg = "You attack first! (Your speed: " + myPlayer.getAttackSpeed() +
+                    " vs " + theEnemy.getName() + "'s speed: " + theEnemy.getAttackSpeed() + ")";
+        } else {
+            turnOrderMsg = theEnemy.getName() + " attacks first! (Their speed: " + theEnemy.getAttackSpeed() +
+                    " vs your speed: " + myPlayer.getAttackSpeed() + ")";
+        }
+
+        combatStartMsg += "! " + turnOrderMsg;
+        System.out.println(combatStartMsg);
 
         // Fire property change to notify UI
         myPCS.firePropertyChange(COMBAT_STATE_CHANGED_PROPERTY, false, true);
         myPCS.firePropertyChange(COMBAT_ENEMY_PROPERTY, null, theEnemy);
-        myPCS.firePropertyChange("combatMessage", null, "Combat started with " + theEnemy.getName() + "!");
+        myPCS.firePropertyChange("combatMessage", null, combatStartMsg);
+
+        // If enemy goes first, start enemy turn after a brief delay
+        if (!myIsPlayerTurn) {
+            performEnemyTurn();
+        }
     }
 
     public void endCombat() {
         if (!myInCombat) return;
+
+        // If enemy was defeated, award experience
+        if (myCurrentCombatEnemy != null && !myCurrentCombatEnemy.isAlive()) {
+            awardExperienceForVictory(myCurrentCombatEnemy);
+        }
 
         myInCombat = false;
 
@@ -282,7 +474,7 @@ public class DungeonCrawlerLogic {
             myPlayer.setY(myPlayerPreCombatPosition.y);
         }
 
-        if (myEnemyPreCombatPosition != null && myCurrentCombatEnemy != null) {
+        if (myEnemyPreCombatPosition != null && myCurrentCombatEnemy != null && myCurrentCombatEnemy.isAlive()) {
             myCurrentCombatEnemy.setX(myEnemyPreCombatPosition.x);
             myCurrentCombatEnemy.setY(myEnemyPreCombatPosition.y);
         }
@@ -305,8 +497,58 @@ public class DungeonCrawlerLogic {
         myPCS.firePropertyChange(COMBAT_ENEMY_PROPERTY, null, null);
     }
 
+    /**
+     * Determines who attacks first based on attack speed
+     *
+     * @param thePlayer The player character
+     * @param theEnemy  The enemy character
+     * @return true if player goes first, false if enemy goes first
+     */
+    private boolean determineFirstTurn(Player thePlayer, Enemy theEnemy) {
+        int playerSpeed = thePlayer.getAttackSpeed();
+        int enemySpeed = theEnemy.getAttackSpeed();
+
+        if (playerSpeed > enemySpeed) {
+            System.out.println("Player is faster! (Speed: " + playerSpeed + " vs " + enemySpeed + ")");
+            return true;
+        } else if (enemySpeed > playerSpeed) {
+            System.out.println("Enemy is faster! (Speed: " + enemySpeed + " vs " + playerSpeed + ")");
+            return false;
+        } else {
+            // Equal speed - random determination with slight player advantage
+            boolean playerFirst = Math.random() < 0.6; // 60% chance for player on ties
+            System.out.println("Equal speed! " + (playerFirst ? "Player" : "Enemy") + " wins initiative.");
+            return playerFirst;
+        }
+    }
+    private void awardExperienceForVictory(Enemy defeatedEnemy) {
+        if (myCombatManager == null) return;
+
+        int xpGained = myCombatManager.calculateExperienceGain(defeatedEnemy);
+        int oldLevel = myPlayer.getLevel();
+
+        myPlayer.addExperience(xpGained);
+
+        String victoryMsg = "Victory! Gained " + xpGained + " XP.";
+
+        // Check for level up
+        if (myPlayer.getLevel() > oldLevel) {
+            victoryMsg += " LEVEL UP! Now level " + myPlayer.getLevel() + "!";
+            myPCS.firePropertyChange(PLAYER_LEVEL_UP_PROPERTY, oldLevel, myPlayer.getLevel());
+        }
+
+        myPCS.firePropertyChange("combatMessage", null, victoryMsg);
+        System.out.println(victoryMsg);
+    }
+
     public void performAttack() {
-        if (!myInCombat || myCurrentCombatEnemy == null || !myIsPlayerTurn) return;
+        if (!myInCombat || myCurrentCombatEnemy == null || !myIsPlayerTurn) {
+            if (!myIsPlayerTurn) {
+                System.out.println("It's not your turn! Wait for " + myCurrentCombatEnemy.getName() + " to finish their attack.");
+                myPCS.firePropertyChange("combatMessage", null, "Wait for your turn!");
+            }
+            return;
+        }
 
         // Show attack selection dialog
         SwingUtilities.invokeLater(() -> {
@@ -326,9 +568,7 @@ public class DungeonCrawlerLogic {
 
                 // Check if enemy is defeated
                 if (!myCurrentCombatEnemy.isAlive()) {
-                    System.out.println("Victory! " + myCurrentCombatEnemy.getName() + " has been defeated!");
-                    myPCS.firePropertyChange("combatMessage", null, "Victory! " + myCurrentCombatEnemy.getName() + " has been defeated!");
-                    endCombat();
+                    endCombat(); // This will award XP and handle victory
                 } else {
                     // Enemy's turn
                     myIsPlayerTurn = false;
@@ -341,10 +581,15 @@ public class DungeonCrawlerLogic {
     private void performEnemyTurn() {
         if (!myInCombat || myCurrentCombatEnemy == null || myIsPlayerTurn) return;
 
+        // Determine delay based on enemy attack speed (faster enemies act quicker)
+        int baseDelay = 1500; // Base 1.5 seconds
+        int enemySpeed = myCurrentCombatEnemy.getAttackSpeed();
+        int adjustedDelay = Math.max(500, baseDelay - (enemySpeed * 100)); // Faster enemies = shorter delay
+
         // Delay enemy attack for better game feel
         new Thread(() -> {
             try {
-                Thread.sleep(1000); // 1 second delay
+                Thread.sleep(adjustedDelay);
 
                 SwingUtilities.invokeLater(() -> {
                     CombatManager.CombatResult result;
@@ -352,8 +597,7 @@ public class DungeonCrawlerLogic {
                     if (myIsBlocking) {
                         boolean blocked = myCombatManager.attemptBlock();
                         if (blocked) {
-                            result = new CombatManager.CombatResult(false, 0,
-                                    "Blocked the attack! (Block chance now: " + myCombatManager.getCurrentBlockChance() + "%)");
+                            result = myCombatManager.performBlockedEnemyAttack(myCurrentCombatEnemy, myPlayer);
                         } else {
                             result = myCombatManager.performEnemyAttack(myCurrentCombatEnemy, myPlayer);
                             result = new CombatManager.CombatResult(result.hit, result.damage,
@@ -375,8 +619,9 @@ public class DungeonCrawlerLogic {
                         myPCS.firePropertyChange(GAME_OVER_PROPERTY, null, null);
                         endCombat();
                     } else {
-                        // Player's turn again
+                        // Player's turn now
                         myIsPlayerTurn = true;
+                        myPCS.firePropertyChange("combatMessage", null, "Your turn! Choose your action.");
                     }
                 });
             } catch (InterruptedException e) {
@@ -386,7 +631,13 @@ public class DungeonCrawlerLogic {
     }
 
     public void openInventory() {
-        if (!myInCombat || !myIsPlayerTurn) return;
+        if (!myInCombat || !myIsPlayerTurn) {
+            if (myInCombat && !myIsPlayerTurn) {
+                System.out.println("It's not your turn! Wait for " + myCurrentCombatEnemy.getName() + " to finish their attack.");
+                myPCS.firePropertyChange("combatMessage", null, "Wait for your turn!");
+            }
+            return;
+        }
 
         SwingUtilities.invokeLater(() -> {
             JFrame topFrame = findTopFrame();
@@ -431,7 +682,7 @@ public class DungeonCrawlerLogic {
                     myCurrentRoom.removeObject(selectedItem);
 
                     if (!myCurrentCombatEnemy.isAlive()) {
-                        endCombat();
+                        endCombat(); // This will award XP
                     } else {
                         // Enemy's turn
                         myIsPlayerTurn = false;
@@ -443,7 +694,13 @@ public class DungeonCrawlerLogic {
     }
 
     public void performBlock() {
-        if (!myInCombat || myCurrentCombatEnemy == null || !myIsPlayerTurn) return;
+        if (!myInCombat || myCurrentCombatEnemy == null || !myIsPlayerTurn) {
+            if (!myIsPlayerTurn) {
+                System.out.println("It's not your turn! Wait for " + myCurrentCombatEnemy.getName() + " to finish their attack.");
+                myPCS.firePropertyChange("combatMessage", null, "Wait for your turn!");
+            }
+            return;
+        }
 
         myIsBlocking = true;
         System.out.println("Preparing to block... (Current block chance: " + myCombatManager.getCurrentBlockChance() + "%)");
@@ -456,24 +713,37 @@ public class DungeonCrawlerLogic {
     }
 
     public void runFromCombat() {
-        if (!myInCombat) return;
+        if (!myInCombat || myCurrentCombatEnemy == null) return;
 
-        System.out.println("Running from combat");
-        myPCS.firePropertyChange("combatMessage", null, "You flee from combat!");
+        // Use the combat manager to determine if escape is successful
+        boolean canEscape = myCombatManager.canRunFromCombat(myCurrentCombatEnemy);
 
-        // Mark the enemy as "fled from" so it won't chase or initiate combat
-        if (myCurrentCombatEnemy != null) {
-            // Set the enemy's health to 0 to effectively "remove" it
-            myCurrentCombatEnemy.setHealth(0);
+        if (canEscape) {
+            System.out.println("Successfully fled from combat!");
+            myPCS.firePropertyChange("combatMessage", null, "You successfully flee from combat!");
 
-            // Move the enemy far off-screen so it won't interfere
-            myCurrentCombatEnemy.setX(-1000);
-            myCurrentCombatEnemy.setY(-1000);
+            // Mark the enemy as "fled from" so it won't chase or initiate combat
+            if (myCurrentCombatEnemy != null) {
+                // Set the enemy's health to 0 to effectively "remove" it
+                myCurrentCombatEnemy.setHealth(0);
 
-            System.out.println("Enemy " + myCurrentCombatEnemy.getName() + " has been disabled");
+                // Move the enemy far off-screen so it won't interfere
+                myCurrentCombatEnemy.setX(-1000);
+                myCurrentCombatEnemy.setY(-1000);
+
+                System.out.println("Enemy " + myCurrentCombatEnemy.getName() + " has been disabled");
+            }
+
+            endCombat();
+        } else {
+            System.out.println("Failed to escape! " + myCurrentCombatEnemy.getName() + " blocks your path!");
+            myPCS.firePropertyChange("combatMessage", null,
+                    "Failed to escape! " + myCurrentCombatEnemy.getName() + " blocks your path!");
+
+            // Failed escape counts as a turn, enemy attacks
+            myIsPlayerTurn = false;
+            performEnemyTurn();
         }
-
-        endCombat();
     }
 
     private JFrame findTopFrame() {
@@ -509,7 +779,6 @@ public class DungeonCrawlerLogic {
 
     private Point calculateNewPlayerPosition(Door theEnteredDoor, Room theTargetRoom) {
         // Make the player appear where they should in the next room.
-        // When rooms are more fleshed-out, it may be necessary to have different spawn locations.
         int newX = myPlayer.getX();
         int newY = myPlayer.getY();
 
@@ -581,7 +850,7 @@ public class DungeonCrawlerLogic {
         }
     }
 
-    // Getters for combat state
+    // Enhanced getters for combat state
     public boolean isInCombat() {
         return myInCombat;
     }
@@ -598,6 +867,17 @@ public class DungeonCrawlerLogic {
         return myInventory;
     }
 
+    /**
+     * Gets the name of the selected player character from the database
+     * @return The character name, or null if no character was selected
+     */
+    public String getSelectedCharacterName() {
+        if (mySelectedPlayerCharacter != null) {
+            return mySelectedPlayerCharacter.getName();
+        }
+        return null;
+    }
+    // Property change support methods
     public void addPropertyChangeListener(PropertyChangeListener listener) {
         myPCS.addPropertyChangeListener(listener);
     }
