@@ -154,7 +154,7 @@ public class DungeonCrawlerLogic {
         myRooms = generator.createDungeonFromGrid(Grid, traps, potions, bombs);
 
         // Enhance rooms with database-driven enemies
-        enhanceRoomsWithDatabaseEnemies();
+        enhanceRoomsWithDatabaseEnemies(Grid);
 
         setCurrentRoom(myRooms.get(starting_pos_x+10*Grid[1].length + starting_pos_y+10)); //42 is a magic number, since we are starting at point 2,2
 
@@ -196,7 +196,7 @@ public class DungeonCrawlerLogic {
     /**
      * Enhances generated rooms with database-driven enemies
      */
-    private void enhanceRoomsWithDatabaseEnemies() {
+    private void enhanceRoomsWithDatabaseEnemies(int[][] Grid) {
         if (myEnemySpawner == null) {
             System.out.println("EnemySpawner not available, using default enemy generation");
             return;
@@ -206,7 +206,7 @@ public class DungeonCrawlerLogic {
 
         for (Map.Entry<Integer, Room> entry : myRooms.entrySet()) {
             Room room = entry.getValue();
-            enhanceSingleRoomWithDatabaseEnemies(room, entry.getKey());
+            enhanceSingleRoomWithDatabaseEnemies(room, entry.getKey(), Grid);
         }
 
         System.out.println("Room enhancement completed");
@@ -216,14 +216,15 @@ public class DungeonCrawlerLogic {
     /**
      * Enhances a specific room with database enemies based on room ID (difficulty)
      */
-    private void enhanceSingleRoomWithDatabaseEnemies(Room room, int roomId) {
+    private void enhanceSingleRoomWithDatabaseEnemies(Room room, int roomId, int[][] Grid) {
         // Calculate room difficulty based on room ID and position
-        int difficulty = calculateRoomDifficulty(roomId);
+        int gridI = (roomId)/ Grid[1].length;
+        int gridJ = roomId - gridI*Grid[1].length;
 
-
+        int difficulty = Grid[gridI][gridJ];
 
         // Add new database-driven enemies
-        int maxEnemies = Math.min(4, 1 + (difficulty / 2)); // 1-4 enemies based on difficulty
+        int maxEnemies = Math.min(4, (difficulty / 2)); // 0-4 enemies based on difficulty
         List<Enemy> newEnemies = myEnemySpawner.spawnEnemiesForRoom(
                 difficulty,
                 maxEnemies,
@@ -249,22 +250,22 @@ public class DungeonCrawlerLogic {
     /**
      * Calculates room difficulty based on room ID
      */
-    private int calculateRoomDifficulty(int roomId) {
-        // Starting room (42) is easy, difficulty increases with distance
-        int startingRoom = 42;
-        int distance = Math.abs(roomId - startingRoom);
-
-        // Convert distance to difficulty level (1-10)
-        int difficulty = Math.min(10, Math.max(1, 1 + (distance / 10)));
-
-        // Add some randomness
-        if (Math.random() < 0.3) {
-            difficulty += (Math.random() < 0.5) ? -1 : 1;
-            difficulty = Math.max(1, Math.min(10, difficulty));
-        }
-
-        return difficulty;
-    }
+//    private int calculateRoomDifficulty(int roomId) {
+//        // Starting room (42) is easy, difficulty increases with distance
+//        int startingRoom = 42;
+//        int distance = Math.abs(roomId - startingRoom);
+//
+//        // Convert distance to difficulty level (1-10)
+//        int difficulty = Math.min(10, Math.max(1, 1 + (distance / 10)));
+//
+//        // Add some randomness
+//        if (Math.random() < 0.3) {
+//            difficulty += (Math.random() < 0.5) ? -1 : 1;
+//            difficulty = Math.max(1, Math.min(10, difficulty));
+//        }
+//
+//        return difficulty;
+//    }
 
     /**
      * Adds a themed encounter to a room
