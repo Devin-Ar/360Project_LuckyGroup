@@ -153,10 +153,10 @@ public class DungeonCrawlerLogic {
         // Enhanced room generation with database enemies
         myRooms = generator.createDungeonFromGrid(Grid, traps, potions, bombs);
 
+        setCurrentRoom(myRooms.get(starting_pos_x+10*Grid[1].length + starting_pos_y+10)); //42 is a magic number, since we are starting at point 2,2
+
         // Enhance rooms with database-driven enemies
         enhanceRoomsWithDatabaseEnemies(Grid);
-
-        setCurrentRoom(myRooms.get(starting_pos_x+10*Grid[1].length + starting_pos_y+10)); //42 is a magic number, since we are starting at point 2,2
 
         // Create player with selected character
         createPlayerWithSelectedCharacter();
