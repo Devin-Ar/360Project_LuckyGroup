@@ -13,7 +13,7 @@ import java.util.Map;
  *
  * @author David Norman
  * @author Devin Arroyo
- * @version 2.1
+ * @version 2.2
  */
 public class AudioManager implements AudioEventListener {
 
@@ -90,10 +90,10 @@ public class AudioManager implements AudioEventListener {
     @Override
     public void onAudioEvent(final AudioEvent theEvent) {
         switch (theEvent) {
-            case MENU_SELECT -> playMenuSelect();
-            case PLAYER_DOOR_OPEN -> playDoorSFX();
-            case PLAYER_FOOTSTEP_START -> startFootsteps();
-            case PLAYER_FOOTSTEP_STOP -> stopFootsteps();
+            case MENU_SELECT -> new AudioBuilder().setPath(MENU_SELECT_SFX).setVolume(myCurrentUiVolume).playOnce();
+            case PLAYER_DOOR_OPEN -> new AudioBuilder().setPath(DOOR_SFX).setVolume(myCurrentSfxVolume).playOnce();
+            case PLAYER_FOOTSTEP_START -> new AudioBuilder().setPath(SFX_FOOTSTEP_PATH).setSfxId(SFX_FOOTSTEP_ID).setVolume(myCurrentSfxVolume).startLoop();
+            case PLAYER_FOOTSTEP_STOP -> stopLoopingSFX(SFX_FOOTSTEP_ID);
             default -> {
                 // Do nothing for unhandled events
             }
@@ -215,38 +215,6 @@ public class AudioManager implements AudioEventListener {
     }
 
     /**
-     * Plays a non-looping sound effect
-     *
-     * @param theFilepath The full path to the sfx file.
-     * @param theVolume   The desired volume of the sfx.
-     */
-    private static void playSoundEffect(final String theFilepath, final float theVolume) {
-        AudioPlayer.playSoundEffect(theFilepath, theVolume);
-    }
-
-    /**
-     * Plays a looping sound effect
-     *
-     * @param theSfxId   An identifier for a looping sound effect.
-     * @param theSfxPath The full path to the sfx file.
-     * @param theVolume  The desired volume of the sfx.
-     */
-    private static void startLoopingSFX(final String theSfxId, final String theSfxPath, final float theVolume) {
-        if (myActiveLoopingSFX.containsKey(theSfxId)) {
-            AudioPlayer player = myActiveLoopingSFX.get(theSfxId);
-            if (!player.isPlaying()) {
-                player.playLoop();
-                player.setVolume(theVolume);
-            }
-            return;
-        }
-        AudioPlayer player = new AudioPlayer(theSfxPath);
-        player.setVolume(theVolume);
-        player.playLoop();
-        myActiveLoopingSFX.put(theSfxId, player);
-    }
-
-    /**
      * Stops a specific looping sound effect.
      *
      * @param theSfxId The identifier for the looping sound effect to stop.
@@ -260,34 +228,69 @@ public class AudioManager implements AudioEventListener {
         }
     }
 
-    private static void playMenuSelect() {
-        playSoundEffect(MENU_SELECT_SFX, myCurrentUiVolume);
-    }
-
-    /**
-     * Starts the footstep looping sound effect with default volume.
-     */
-    private static void startFootsteps() {
-        startLoopingSFX(SFX_FOOTSTEP_ID, SFX_FOOTSTEP_PATH, myCurrentSfxVolume);
-    }
-
-    /**
-     * Stops the footstep looping sound effect.
-     */
-    private static void stopFootsteps() {
-        stopLoopingSFX(SFX_FOOTSTEP_ID);
-    }
-
-    private static void playDoorSFX() {
-        playSoundEffect(DOOR_SFX, myCurrentSfxVolume);
-    }
-
     /**
      * Stops all currently looping sound effects.
      */
     public static void stopAllLoopingSFX() {
         for (String sfxId : new ArrayList<>(myActiveLoopingSFX.keySet())) {
             stopLoopingSFX(sfxId);
+        }
+    }
+
+    /**
+     * A builder class for playing sound effects.
+     */
+    public static class AudioBuilder {
+        private String mySfxId;
+        private String myPath;
+        private float myVolume = DEFAULT_VOLUME;
+
+        public AudioBuilder setSfxId(final String theId) {
+            mySfxId = theId;
+            return this;
+        }
+
+        public AudioBuilder setPath(final String thePath) {
+            myPath = thePath;
+            return this;
+        }
+
+        public AudioBuilder setVolume(final float theVolume) {
+            myVolume = theVolume;
+            return this;
+        }
+
+        /**
+         * Plays a sound effect once.
+         */
+        public void playOnce() {
+            if (myPath == null) {
+                System.err.println("Failed to play sound once");
+                return;
+            }
+            AudioPlayer.playSoundEffect(myPath, myVolume);
+        }
+
+        /**
+         * Starts a looping sound effect.
+         */
+        public void startLoop() {
+            if (mySfxId == null || myPath == null) {
+                System.err.println("Failed to play looped sound");
+                return;
+            }
+            if (myActiveLoopingSFX.containsKey(mySfxId)) {
+                AudioPlayer player = myActiveLoopingSFX.get(mySfxId);
+                if (!player.isPlaying()) {
+                    player.playLoop();
+                    player.setVolume(myVolume);
+                }
+                return;
+            }
+            AudioPlayer player = new AudioPlayer(myPath);
+            player.setVolume(myVolume);
+            player.playLoop();
+            myActiveLoopingSFX.put(mySfxId, player);
         }
     }
 }
