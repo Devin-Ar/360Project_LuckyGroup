@@ -33,7 +33,6 @@ public class DungeonCrawlerLabyrinthGenerator {
 
         generateGrid(theGrid, startI, startJ, -2,0);
         theGrid = insertArray(theGrid, big_size);
-        System.out.println(theGrid.length);
         for (int p = 0; p < thePillarAmount; p++) {
             //startI = random.nextInt((theGrid.length - 2) / 2) * 2; // random point
             //startJ = random.nextInt((theGrid[1].length - 2) / 2) * 2; // random point
@@ -282,12 +281,19 @@ public class DungeonCrawlerLabyrinthGenerator {
         return sum;
     }
 
+    public int innerSumGrid(int[][] Grid) {
+        int sum = 1;
+        for (int[] ints : Grid) { // Outer loop for rows
+            for (int anInt : ints) { // Inner loop for columns
+                if(anInt == 2)
+                sum += anInt;
+            }
+        }
+        return sum;
+    }
+
     public int[][] insertArray(int[][] smallGrid, int big_size) {
         int[][] bigGrid = new int[big_size][big_size]; // 4x4 array initialized to 0
-//        int[][] smallGrid = {
-//                {1, 2},
-//                {3, 4}
-//        };
 
         // Compute where to start inserting (centered)
         int rowOffset = (bigGrid.length - smallGrid.length) / 2;
@@ -298,14 +304,6 @@ public class DungeonCrawlerLabyrinthGenerator {
             for (int j = 0; j < smallGrid[0].length; j++) {
                 bigGrid[rowOffset + i][colOffset + j] = smallGrid[i][j];
             }
-        }
-
-        // Print result
-        for (int[] row : bigGrid) {
-            for (int val : row) {
-                System.out.print(val + " ");
-            }
-            System.out.println();
         }
         return bigGrid;
     }
