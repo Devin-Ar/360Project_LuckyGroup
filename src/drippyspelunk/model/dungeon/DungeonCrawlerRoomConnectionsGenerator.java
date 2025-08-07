@@ -96,7 +96,7 @@ public class DungeonCrawlerRoomConnectionsGenerator {
                     randJ = random.nextInt(Grid.length / 2) * 2;
                 } while (Grid[randI][randJ] != 2 && Grid[randI][randJ] != 3 && Grid[randI][randJ] != 4);
 //                Grid[randI][randJ] = t + 5;
-                int roomID = randI * Grid.length + randJ;
+                int roomID = randI * Grid[1].length + randJ;
                 String roomName = String.valueOf(roomID);
                 Room temp_room = rooms.get(roomID);
 

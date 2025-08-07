@@ -156,7 +156,7 @@ public class DungeonCrawlerLogic {
         // Enhance rooms with database-driven enemies
         enhanceRoomsWithDatabaseEnemies(Grid);
 
-        setCurrentRoom(myRooms.get(starting_pos_x+10*Grid[1].length + starting_pos_y+10)); //42 is a magic number, since we are starting at point 2,2
+        setCurrentRoom(myRooms.get((starting_pos_x+10)*Grid[1].length + starting_pos_y+10)); //42 is a magic number, since we are starting at point 2,2
 
         // Create player with selected character
         createPlayerWithSelectedCharacter();
@@ -218,8 +218,12 @@ public class DungeonCrawlerLogic {
      */
     private void enhanceSingleRoomWithDatabaseEnemies(Room room, int roomId, int[][] Grid) {
         // Calculate room difficulty based on room ID and position
-        int gridI = (roomId)/ Grid[1].length;
-        int gridJ = roomId - gridI*Grid[1].length;
+        //int gridI = (roomId)/ Grid[1].length;
+        //int gridJ = roomId - gridI*Grid[1].length;
+
+        int numCols = Grid[0].length;
+        int gridI = roomId / numCols;
+        int gridJ = roomId % numCols;
 
         int difficulty = Grid[gridI][gridJ];
 
