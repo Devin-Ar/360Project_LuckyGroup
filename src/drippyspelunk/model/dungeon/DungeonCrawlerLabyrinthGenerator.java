@@ -14,12 +14,12 @@ public class DungeonCrawlerLabyrinthGenerator {
     private static final int EMPTY_CELL = 0;
     private static final int HALLWAY = 1;
     private static final int BLANK_ROOM = 2;
-    private static final int BLANK_ROOM_TO_PILLAR = 3;
-    private static final int PILLAR_ROOM = 4;
-    private static final int TRAP_ROOM = 5;
-    private static final int POTION_ROOM = 6;
-    private static final int BOMB_ROOM = 7;
-    private static final int MONSTER_ROOM = 8;
+    private static final int BLANK_ROOM_TO_PILLAR = 3; //4,5,6
+    private static final int PILLAR_ROOM = 13; // 14,15,16
+//    private static final int TRAP_ROOM = 5;
+//    private static final int POTION_ROOM = 6;
+//    private static final int BOMB_ROOM = 7;
+//    private static final int MONSTER_ROOM = 8;
     private static final int STARTING_ROOM = 9;
     private static final int ENDING_ROOM = 10;
 
@@ -28,10 +28,10 @@ public class DungeonCrawlerLabyrinthGenerator {
     public int[][] generateGridPillars(int[][] theGrid, int theStartingPosX, int theStartingPosY, int thePillarAmount, int big_size) {
         int startI = theStartingPosX;
         int startJ = theStartingPosY;
-        int[] pillar_starts_I = {2,2,big_size - 2,big_size - 2};
-        int[] pillar_starts_J = {2,big_size - 2,2,big_size - 2};
+        int[] pillar_starts_I = {4,4,big_size - 4,big_size - 4};
+        int[] pillar_starts_J = {4,big_size - 4,4,big_size - 4};
 
-        generateGrid(theGrid, startI, startJ, -2);
+        generateGrid(theGrid, startI, startJ, -2,0);
         theGrid = insertArray(theGrid, big_size);
         System.out.println(theGrid.length);
         for (int p = 0; p < thePillarAmount; p++) {
@@ -41,9 +41,9 @@ public class DungeonCrawlerLabyrinthGenerator {
             startI = pillar_starts_I[p];
             startJ = pillar_starts_J[p];
 
-            theGrid[startI][startJ] = 4;
-            generateGrid(theGrid, startI, startJ, 2);
-            theGrid[startI][startJ] = 4;
+            theGrid[startI][startJ] = 13+p;
+            generateGrid(theGrid, startI, startJ, 2,p+3);
+            theGrid[startI][startJ] = 13+p;
         }
 
 
@@ -51,7 +51,7 @@ public class DungeonCrawlerLabyrinthGenerator {
     }
     //Display the Dungeon as an array
 
-    public void generateGrid(int[][] theGrid, int theStartingPosX, int theStartingPosY, int theGoalValue) {
+    public void generateGrid(int[][] theGrid, int theStartingPosX, int theStartingPosY, int theGoalValue, int biome) {
 
         int i = theStartingPosX;
         int j = theStartingPosY;
@@ -106,23 +106,27 @@ public class DungeonCrawlerLabyrinthGenerator {
                         break;
                     }
                 }
-
                 continue; // Try another direction
             }
 
-            if (theGrid[i][j] == theGoalValue) {
-                theGrid[ii][jj] = 1;
-                break;
-            } else {
-                if (theGoalValue == -2) {
+            if (theGoalValue == -2) {
+                if (theGrid[i][j] == theGoalValue) {
                     theGrid[ii][jj] = 1;
-                    theGrid[i][j] = 2;
+                    break;
                 } else {
                     theGrid[ii][jj] = 1;
-                    theGrid[i][j] = 3;
+                    theGrid[i][j] = 2;
                 }
-
+            } else {
+                if (theGrid[i][j] >= theGoalValue && theGrid[i][j] != biome && theGrid[i][j] != biome+10) {
+                    theGrid[ii][jj] = 1;
+                    break;
+                } else {
+                    theGrid[ii][jj] = 1;
+                    theGrid[i][j] = biome;
+                }
             }
+
             ii = i;
             jj = j;
 
@@ -162,34 +166,49 @@ public class DungeonCrawlerLabyrinthGenerator {
                         }
                         if (Grid[i][j] == BLANK_ROOM_TO_PILLAR) {
                             line1.append("┌───┐");
-                            line2.append("│ + │");
+                            line2.append("│ 3 │");
                             line3.append("└───┘");
                         }
-                        if (Grid[i][j] == PILLAR_ROOM) {
+                        if (Grid[i][j] == 4) {
+                            line1.append("┌───┐");
+                            line2.append("│ 4 │");
+                            line3.append("└───┘");
+                        }
+                        if (Grid[i][j] == 5) {
+                            line1.append("┌───┐");
+                            line2.append("│ 5 │");
+                            line3.append("└───┘");
+                        }
+                        if (Grid[i][j] == 6) {
+                            line1.append("┌───┐");
+                            line2.append("│ 6 │");
+                            line3.append("└───┘");
+                        }
+                        if (Grid[i][j] >= PILLAR_ROOM && Grid[i][j] < PILLAR_ROOM + 4) {
                             line1.append("┌───┐");
                             line2.append("│ P │");
                             line3.append("└───┘");
                         }
-                        if (Grid[i][j] == TRAP_ROOM) {
-                            line1.append("┌───┐");
-                            line2.append("│ T │");
-                            line3.append("└───┘");
-                        }
-                        if (Grid[i][j] == POTION_ROOM) {
-                            line1.append("┌───┐");
-                            line2.append("│ Q │");
-                            line3.append("└───┘");
-                        }
-                        if (Grid[i][j] == BOMB_ROOM) {
-                            line1.append("┌───┐");
-                            line2.append("│ B │");
-                            line3.append("└───┘");
-                        }
-                        if (Grid[i][j] == MONSTER_ROOM) {
-                            line1.append("┌───┐");
-                            line2.append("│ M │");
-                            line3.append("└───┘");
-                        }
+//                        if (Grid[i][j] == TRAP_ROOM) {
+//                            line1.append("┌───┐");
+//                            line2.append("│ T │");
+//                            line3.append("└───┘");
+//                        }
+//                        if (Grid[i][j] == POTION_ROOM) {
+//                            line1.append("┌───┐");
+//                            line2.append("│ Q │");
+//                            line3.append("└───┘");
+//                        }
+//                        if (Grid[i][j] == BOMB_ROOM) {
+//                            line1.append("┌───┐");
+//                            line2.append("│ B │");
+//                            line3.append("└───┘");
+//                        }
+//                        if (Grid[i][j] == MONSTER_ROOM) {
+//                            line1.append("┌───┐");
+//                            line2.append("│ M │");
+//                            line3.append("└───┘");
+//                        }
                         if (Grid[i][j] == STARTING_ROOM) {
                             line1.append("┌───┐");
                             line2.append("│ S │");
