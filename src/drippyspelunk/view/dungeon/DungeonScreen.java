@@ -10,7 +10,7 @@ import java.awt.*;
  * It coordinates different visual layers, delegating game content drawing to DungeonCrawlerContentPanel.
  *
  * @author Devin Arroyo
- * @version 1.7
+ * @version 1.8
  */
 public class DungeonScreen extends JLayeredPane { // Renamed class
 
@@ -36,6 +36,5 @@ public class DungeonScreen extends JLayeredPane { // Renamed class
 
     public void toggleOverlayVisibility() {
         myOverlayPanel.setVisible(!myOverlayPanel.isVisible());
-        myOverlayPanel.repaint();
     }
 }

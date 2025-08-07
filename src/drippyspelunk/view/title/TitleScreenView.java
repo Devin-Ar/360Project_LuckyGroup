@@ -1,35 +1,35 @@
 package drippyspelunk.view.title;
 
 import drippyspelunk.model.menu.TitleScreenLogic;
+import drippyspelunk.view.GUIConstants;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionListener;
-import java.beans.PropertyChangeEvent;
-import java.beans.PropertyChangeListener;
 
 /**
- * A decent title screen.
+ * The main view for the title screen.
  *
  * @author Devin Arroyo
- * @author David Norman
- * @version 1.2
+ * @version 1.3
  */
-public class TitleScreenView extends JPanel implements PropertyChangeListener {
+public class TitleScreenView extends JPanel {
 
+    private final TitleButtonPanel myButtonPanel;
     private final TitleExpandedMenu myExpandedMenu;
 
     private static final double BUTTON_PANEL_WIDTH_RATIO = 2.0 / 7.0;
     private static final double EXPANDED_MENU_WIDTH_RATIO = 5.0 / 7.0;
 
-    public TitleScreenView(final TitleScreenLogic theModel,
-                           final ActionListener theController,
+    public TitleScreenView(final TitleScreenLogic theLogic,
                            final int theLogicalWidth,
-                           final int theLogicalHeight) {
-        theModel.addPropertyChangeListener(this);
+                           final int theLogicalHeight,
+                           final int theGuiScale) {
+
         setLayout(new BorderLayout());
+        setBackground(GUIConstants.BACKGROUND_COLOR);
         setPreferredSize(new Dimension(theLogicalWidth, theLogicalHeight));
-        setBackground(Color.DARK_GRAY);
+        setMaximumSize(new Dimension(theLogicalWidth, theLogicalHeight));
 
         final JPanel mainContentPanel = new JPanel(new BorderLayout());
         mainContentPanel.setOpaque(false);
@@ -37,18 +37,14 @@ public class TitleScreenView extends JPanel implements PropertyChangeListener {
         final int buttonPanelWidth = (int) (theLogicalWidth * BUTTON_PANEL_WIDTH_RATIO);
         final int expandedMenuWidth = (int) (theLogicalWidth * EXPANDED_MENU_WIDTH_RATIO);
 
-        TitleButtonPanel buttonPanel = new TitleButtonPanel(
-                theController,
-                buttonPanelWidth,
-                theLogicalHeight);
+        myButtonPanel = new TitleButtonPanel(buttonPanelWidth, theLogicalHeight, theGuiScale);
+        myExpandedMenu = new TitleExpandedMenu(expandedMenuWidth,
+                theLogicalHeight,
+                theGuiScale,
+                theLogic.getCurrentSettings());
 
-        myExpandedMenu = new TitleExpandedMenu(
-                theController,
-                expandedMenuWidth,
-                theLogicalHeight);
-
-        mainContentPanel.add(buttonPanel, BorderLayout.CENTER);
-        mainContentPanel.add(myExpandedMenu, BorderLayout.EAST);
+        mainContentPanel.add(myButtonPanel, BorderLayout.WEST);
+        mainContentPanel.add(myExpandedMenu, BorderLayout.CENTER);
 
         add(mainContentPanel, BorderLayout.CENTER);
     }
@@ -63,17 +59,21 @@ public class TitleScreenView extends JPanel implements PropertyChangeListener {
     }
 
     public void showPanel(final TitleExpandedMenu.PanelType thePanelType) {
-        myExpandedMenu.showPanel(thePanelType);
+        myExpandedMenu.getExpandedMenuPanel(thePanelType);
     }
 
     public TitleExpandedMenu getExpandedMenu() {
         return myExpandedMenu;
     }
 
-    @Override
-    public void propertyChange(final PropertyChangeEvent theEvent) {
-        if (theEvent.getPropertyName().equals(TitleScreenLogic.GAME_TICK_PROPERTY)) {
-            repaint();
-        }
+
+    public void setActionListener(final ActionListener theController) {
+        myButtonPanel.setActionListener(theController);
+        myExpandedMenu.setActionListener(theController);
+    }
+
+    public void removeActionListener(final ActionListener theController) {
+        myButtonPanel.removeActionListener(theController);
+        myExpandedMenu.removeActionListener(theController);
     }
 }

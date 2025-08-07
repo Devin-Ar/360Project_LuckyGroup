@@ -1,0 +1,60 @@
+package drippyspelunk.view.title;
+
+import drippyspelunk.view.GUIConstants;
+
+import javax.swing.*;
+import java.awt.*;
+
+/**
+ * A panel for the credits.
+ *
+ * @author Devin Arroyo
+ * @version 1.0
+ */
+class CreditsPanel extends JPanel {
+
+    private static final int TITLE_FONT_SIZE = 16;
+    private static final int INSET_SIZE = 5;
+
+    CreditsPanel(final int theGuiScale) {
+        setBackground(Color.MAGENTA.darker());
+        setLayout(new GridBagLayout());
+        final GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(INSET_SIZE * theGuiScale, 0, INSET_SIZE * theGuiScale, 0);
+        gbc.anchor = GridBagConstraints.CENTER;
+        gbc.gridx = 0;
+
+        final JLabel titleLabel = new JLabel("Credits");
+        titleLabel.setForeground(Color.WHITE);
+        titleLabel.setFont(new Font(GUIConstants.FONT_NAME, Font.BOLD, TITLE_FONT_SIZE * theGuiScale));
+        gbc.gridy = 0;
+        add(titleLabel, gbc);
+
+        gbc.gridy++;
+        add(createCreditsContent(theGuiScale), gbc);
+    }
+
+    private JComponent createCreditsContent(final int theGuiScale) {
+        final JPanel panel = new JPanel(new GridLayout(0, 1, 0, 5 * theGuiScale));
+        panel.setBackground(Color.MAGENTA.darker());
+
+        final String[] credits = {
+                "Programmers:",
+                "David Norman",
+                "Devin Arroyo",
+                "Mark Malyshev",
+                "",
+                "Art by:",
+                "temp"
+        };
+
+        for (final String credit : credits) {
+            final JLabel label = new JLabel(credit, SwingConstants.CENTER);
+            label.setFont(new Font(GUIConstants.FONT_NAME, Font.PLAIN, 12 * theGuiScale));
+            label.setForeground(Color.WHITE);
+            panel.add(label);
+        }
+
+        return panel;
+    }
+}

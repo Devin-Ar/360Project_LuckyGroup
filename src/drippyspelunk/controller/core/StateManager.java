@@ -1,6 +1,7 @@
 package drippyspelunk.controller.core;
 
 import drippyspelunk.controller.audio.*;
+import drippyspelunk.controller.sprite.SpriteManager;
 import drippyspelunk.controller.states.*;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
 import drippyspelunk.controller.config.ConfigManager;
@@ -14,7 +15,7 @@ import javax.swing.*;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.12
+ * @version 1.13
  */
 public class StateManager {
 
@@ -28,6 +29,9 @@ public class StateManager {
 
         AudioManager.initialize();
         System.out.println("(In StateManager.java) AudioManager Initialized");
+
+        SpriteManager.initialize();
+        System.out.println("(In StateManager.java) SpriteManager Initialized");
     }
 
     public static synchronized StateManager getInstance() {
@@ -100,31 +104,12 @@ public class StateManager {
 
     // This is not made with the ability to load existing states.
     public void goToDungeonCrawler() {
-        // Show character selection dialog before creating the dungeon crawler
-        Character selectedCharacter = null;
-
-        try {
-            // Get the main window for the dialog parent
-            java.awt.Window mainWindow = getMainWindow();
-
-            // Show character selection dialog
-            selectedCharacter = CharacterSelectionDialog.showCharacterSelection(mainWindow);
-
-            if (selectedCharacter == null) {
-                // User cancelled selection, return to title screen
-                System.out.println("Character selection cancelled. Staying on title screen.");
-                return;
-            }
-
-            System.out.println("Selected character: " + selectedCharacter.getName() +
-                    " (" + selectedCharacter.getCharacterClass() + ")");
-
-        } catch (Exception e) {
-            System.err.println("Error showing character selection: " + e.getMessage());
-            System.out.println("Proceeding with default character.");
+        if (myCurrentScene instanceof DungeonCrawlerState) {
+            return;
         }
 
-        // Create DungeonCrawlerLogic with selected character (or null for default)
+        final java.awt.Window parent = getMainWindow();
+        final Character selectedCharacter = CharacterSelectionDialog.showCharacterSelection(parent);
         DungeonCrawlerLogic gameLogic = new DungeonCrawlerLogic(selectedCharacter);
 
         transitionToState(new DungeonCrawlerState(gameLogic, myDriver.getGuiScale()));

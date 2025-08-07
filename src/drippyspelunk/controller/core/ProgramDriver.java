@@ -13,7 +13,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * It implements the {@link Runnable} interface to run the game logic in a separate thread.
  *
  * @author Devin Arroyo
- * @version 1.7
+ * @version 1.8
  */
 public class ProgramDriver implements Runnable {
 
@@ -81,13 +81,14 @@ public class ProgramDriver implements Runnable {
     public void updateWindowContent(final IState theNewState, final IController theNewController, final boolean theIsUndecorated) {
         stop();
 
+        if (myCurrentController != null) {
+            myCurrentController.cleanup();
+            myApplicationWindow.removeCurrentKeyListener(myCurrentController);
+        }
+
         if (myCurrentState != null) {
             myCurrentState.dispose();
             myCurrentState = null;
-        }
-
-        if (myCurrentController != null) {
-            myApplicationWindow.removeCurrentKeyListener(myCurrentController);
         }
 
         myCurrentController = theNewController;

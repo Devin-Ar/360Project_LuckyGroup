@@ -32,4 +32,10 @@ public class GameOverController implements IController {
     public void keyReleased(final KeyEvent theEvent) {
         // Not used
     }
+
+    @Override
+    public void cleanup() {
+
+    }
+
 }

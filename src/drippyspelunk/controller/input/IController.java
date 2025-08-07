@@ -9,5 +9,5 @@ import java.awt.event.KeyListener;
  * @version 1.0
  */
 public interface IController extends KeyListener {
-    // I just needed the controllers to be the same type
+    void cleanup();
 }

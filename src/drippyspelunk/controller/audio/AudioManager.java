@@ -13,7 +13,7 @@ import java.util.Map;
  *
  * @author David Norman
  * @author Devin Arroyo
- * @version 2.2
+ * @version 2.3
  */
 public class AudioManager implements AudioEventListener {
 
@@ -45,7 +45,7 @@ public class AudioManager implements AudioEventListener {
      * Initializes the AudioManager, preloading all necessary audio files and
      * registering itself as an audio event listener.
      */
-    public static void initialize() {
+    public static synchronized void initialize() {
         myCurrentMusicVolume = ConfigManager.getInstance().getFloat("Audio", "music", DEFAULT_VOLUME);
         myCurrentSfxVolume = ConfigManager.getInstance().getFloat("Audio", "sfx", DEFAULT_VOLUME);
         myCurrentUiVolume = ConfigManager.getInstance().getFloat("Audio", "ui", DEFAULT_VOLUME);

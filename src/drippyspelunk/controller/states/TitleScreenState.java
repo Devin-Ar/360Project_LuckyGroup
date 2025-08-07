@@ -1,12 +1,10 @@
 package drippyspelunk.controller.states;
 
-import drippyspelunk.controller.audio.AudioManager;
 import drippyspelunk.controller.core.StateManager;
 import drippyspelunk.controller.input.IController;
 import drippyspelunk.controller.input.TitleScreenController;
 import drippyspelunk.model.menu.TitleScreenLogic;
 import drippyspelunk.view.title.TitleScreenView;
-import drippyspelunk.view.title.TitleExpandedMenu;
 
 import javax.swing.*;
 import java.awt.*;
@@ -16,7 +14,7 @@ import java.awt.*;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.3
+ * @version 1.4
  */
 public class TitleScreenState implements IState {
 
@@ -29,16 +27,15 @@ public class TitleScreenState implements IState {
     public TitleScreenState(final StateManager theStateManager, final int theGuiScale) {
         myLogic = new TitleScreenLogic();
         myStateManager = theStateManager;
-        myController = new TitleScreenController(theStateManager, this);
-        myView = new TitleScreenView(myLogic, myController, 640 * theGuiScale, 360 * theGuiScale);
-        myLogic.addPropertyChangeListener(myView);
+        myView = new TitleScreenView(myLogic, 640 * theGuiScale, 360 * theGuiScale, theGuiScale);
+        myController = new TitleScreenController(theStateManager, myLogic, myView);
+        myView.setActionListener(myController);
+
+        myLogic.addPropertyChangeListener(myController);
+
 
         myFullPanel = new JPanel(new BorderLayout());
         myFullPanel.add(myView, BorderLayout.CENTER);
-    }
-
-    public void showPanel(final TitleExpandedMenu.PanelType thePanelType) {
-        myView.showPanel(thePanelType);
     }
 
     @Override
@@ -54,7 +51,7 @@ public class TitleScreenState implements IState {
     @Override
     public void dispose() {
         System.out.println("Disposing Title Screen");
-        myLogic.removePropertyChangeListener(myView);
+        myLogic.removePropertyChangeListener(myController);
         myLogic = null;
         myView = null;
         myController = null;
@@ -63,27 +60,13 @@ public class TitleScreenState implements IState {
         System.out.println("Title Screen Disposed");
     }
 
-    public void applySettings() {
-        final int guiScale = myView.getExpandedMenu().getGuiScaleValue();
-        final boolean undecorated = myView.getExpandedMenu().getUndecoratedValue();
-        final float musicVolume = myView.getExpandedMenu().getMusicSliderValue();
-        final float sfxVolume = myView.getExpandedMenu().getSfxSliderValue();
-        final float uiVolume = myView.getExpandedMenu().getUiSliderValue();
-
-        myLogic.applyAndSaveSettings(guiScale, undecorated, musicVolume, sfxVolume, uiVolume);
-
-        AudioManager.initialize();
-        myStateManager.reinitializeTitleScreen();
-    }
-
     @Override
     public void update(final long theCurrentTime) {
     }
 
     @Override
     public void render(final long theCurrentTime) {
-        myView.render(theCurrentTime);
-    }
+        myView.render(theCurrentTime);    }
 
     @Override
     public IController getController() {

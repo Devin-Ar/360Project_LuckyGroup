@@ -14,7 +14,7 @@ import java.beans.PropertyChangeListener;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.2
+ * @version 1.3
  */
 public class DungeonScreenPanel extends JPanel implements PropertyChangeListener {
 
@@ -60,15 +60,11 @@ public class DungeonScreenPanel extends JPanel implements PropertyChangeListener
     @Override
     public void propertyChange(final PropertyChangeEvent theEvent) {
         final String propertyName = theEvent.getPropertyName();
-        if (propertyName.equals(DungeonCrawlerLogic.GAME_TICK_PROPERTY)) {
-            repaint();
-        }
 
         if (DungeonCrawlerLogic.COMBAT_STATE_CHANGED_PROPERTY.equals(propertyName)) {
             final boolean inCombat = (Boolean) theEvent.getNewValue();
             if (myCombatOverlay != null) {
                 myCombatOverlay.setVisible(inCombat);
-                myDungeonScreen.repaint();
             }
         }
     }

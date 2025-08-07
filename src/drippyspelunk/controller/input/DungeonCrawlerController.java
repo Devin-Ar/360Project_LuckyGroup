@@ -137,6 +137,12 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
         }
     }
 
+
+    @Override
+    public void cleanup() {
+
+    }
+
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
         String propertyName = evt.getPropertyName();
