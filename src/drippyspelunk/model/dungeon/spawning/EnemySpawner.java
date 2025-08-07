@@ -60,22 +60,45 @@ public class EnemySpawner {
      * Spawns an enemy appropriate for the given difficulty level
      */
     public Enemy spawnEnemyByDifficulty(int theX, int theY, int theWidth, int theHeight, int theDifficultyLevel) {
-        // Map difficulty to enemy levels (1-3 easy, 4-6 medium, 7+ hard)
+        // NOTE! FROM NOW ON DIFFICULTY LEVEL IS JUST THE VALUE IN THAT GRID CELL. 2 IS EASY ROOMS
+        // 13 - THE FIRST PILLAR, 3 - ROOMS ON PATH TO THAT PILLAR, 14-4, 15-5, 16-6 ARE OTHER BIOMES
         List<Character> suitableEnemies = new ArrayList<>();
-
-        if (theDifficultyLevel <= 3) {
-            // Easy: Level 1-2 enemies
+        if (theDifficultyLevel == 2) {
+            // Baseline and random monster generation, should be easy, maybe only 25% of rooms get a monster or two
+        } else if (theDifficultyLevel == 3) {
+            // Biome 3  Skeleton wastelands
             suitableEnemies.addAll(enemiesByLevel.getOrDefault(1, new ArrayList<>()));
             suitableEnemies.addAll(enemiesByLevel.getOrDefault(2, new ArrayList<>()));
-        } else if (theDifficultyLevel <= 6) {
-            // Medium: Level 2-3 enemies
+        } else if (theDifficultyLevel == 4) {
+            // Biome 4  Orc's Bog
             suitableEnemies.addAll(enemiesByLevel.getOrDefault(2, new ArrayList<>()));
             suitableEnemies.addAll(enemiesByLevel.getOrDefault(3, new ArrayList<>()));
-        } else {
-            // Hard: Level 3+ enemies
-            for (int level = 3; level <= 10; level++) {
-                suitableEnemies.addAll(enemiesByLevel.getOrDefault(level, new ArrayList<>()));
-            }
+        } else if (theDifficultyLevel == 5) {
+            // Biome 5  Goblin hordes
+            suitableEnemies.addAll(enemiesByLevel.getOrDefault(2, new ArrayList<>()));
+            suitableEnemies.addAll(enemiesByLevel.getOrDefault(3, new ArrayList<>()));
+        } else if (theDifficultyLevel == 6) {
+            // Biome 6  Dragons keep
+            suitableEnemies.addAll(enemiesByLevel.getOrDefault(2, new ArrayList<>()));
+            suitableEnemies.addAll(enemiesByLevel.getOrDefault(3, new ArrayList<>()));
+        } else if (theDifficultyLevel == 13) {
+            // Pillar 3  Skeletons Stronghold
+            suitableEnemies.addAll(enemiesByLevel.getOrDefault(1, new ArrayList<>()));
+            suitableEnemies.addAll(enemiesByLevel.getOrDefault(2, new ArrayList<>()));
+        } else if (theDifficultyLevel == 14) {
+            // Biome 4  Orc Bastion
+            suitableEnemies.addAll(enemiesByLevel.getOrDefault(2, new ArrayList<>()));
+            suitableEnemies.addAll(enemiesByLevel.getOrDefault(3, new ArrayList<>()));
+        } else if (theDifficultyLevel == 15) {
+            // Biome 5  Goblin Hoard    HA GET IT!
+            suitableEnemies.addAll(enemiesByLevel.getOrDefault(2, new ArrayList<>()));
+            suitableEnemies.addAll(enemiesByLevel.getOrDefault(3, new ArrayList<>()));
+        } else if (theDifficultyLevel == 16) {
+            // Biome 6  Heart of the Dragon's Lair  // Should be hardest room
+            suitableEnemies.addAll(enemiesByLevel.getOrDefault(2, new ArrayList<>()));
+            suitableEnemies.addAll(enemiesByLevel.getOrDefault(3, new ArrayList<>()));
+        } else{
+            // if there is ever another room? idk why there would be
         }
 
         if (suitableEnemies.isEmpty()) {
