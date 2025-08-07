@@ -18,9 +18,7 @@ public class DungeonGeneratorTest{
         double room_percent_inner = .3;  // between 1 and 0.01
         double room_percent = .4;  // between 1 and 0.3
 
-        int traps = 30;
-        int potions = 30;
-        int bombs = 30;
+
         int pillar_amount = 4;
         for (int iter = 0; iter < 10; iter++) {
             int[][] Grid = new int[small_grid_size_i][small_grid_size_j];

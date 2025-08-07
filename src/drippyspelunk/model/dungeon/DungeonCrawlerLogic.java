@@ -127,7 +127,9 @@ public class DungeonCrawlerLogic {
         int starting_pos_y = 4;  //must be both even
         int ending_pos_x = 16;  //will be random
         int ending_pos_y = 16;   //must be both even
-        double room_percent = .4;  // between 1 and 0.01
+        double room_percent_inner = .3;  // between 1 and 0.01
+        double room_percent = .4;  // between 1 and 0.3
+
         int traps = 30;
         int potions = 30;
         int bombs = 30;
@@ -141,13 +143,13 @@ public class DungeonCrawlerLogic {
             Grid = new int[small_grid_size_i][small_grid_size_j];
             Grid[ending_pos_x][ending_pos_y] = -2;
             Grid = DT.generateGridPillars(Grid, starting_pos_x, starting_pos_y, pillar_amount,big_grid_size);
-        } while (!(DT.innerSumGrid(Grid) <= small_grid_size_i*small_grid_size_j * room_percent));
+        } while (!(DT.innerSumGrid(Grid) <= small_grid_size_i * small_grid_size_j * room_percent_inner &&
+                DT.sumGrid(Grid) <= big_grid_size * big_grid_size * room_percent));
 
         // starting position relabeled
-        Grid[ending_pos_x+10][ending_pos_y+10] = 10; //change this +10 to be the difference between small and big, divided by 2
+        Grid[ending_pos_x+(big_grid_size-small_grid_size_i)/2][ending_pos_y+(big_grid_size-small_grid_size_j)/2] = 10;
         // Ending Position
-        Grid[starting_pos_x+10][starting_pos_y+10] = 9;
-        //Grid = DT.insertArray(Grid, 40);
+        Grid[starting_pos_x+(big_grid_size-small_grid_size_i)/2][starting_pos_y+(big_grid_size-small_grid_size_j)/2] = 9;
         DT.asciiGrid(Grid);
 
         // Enhanced room generation with database enemies

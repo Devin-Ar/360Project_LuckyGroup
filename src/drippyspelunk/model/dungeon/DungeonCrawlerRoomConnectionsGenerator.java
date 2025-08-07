@@ -32,21 +32,21 @@ public class DungeonCrawlerRoomConnectionsGenerator {
                     String roomName = String.valueOf(roomID);
                     Room temp_room = new Room(roomID, roomName);
 
-                    if (Grid[i][j] == 11) {  //NOT INTEGRATED YET, WILL DO THIS LATER
+                    if (Grid[i][j] == 11) {  //NOT INTEGRATED YET, WILL DO THIS If there is time
                         temp_room.addObject(GameObjectFactory.createGameObject(
                                 GameObjectFactory.TYPE_BREAKABLE_WALL,
                                 Room.TILE_SIZE * 5,
                                 Room.TILE_SIZE * 6,
                                 32,
                                 32));
-                    } else if (Grid[i][j] == 12) { //NOT INTEGRATED YET, WILL DO THIS LATER
+                    } else if (Grid[i][j] == 8) { //NOT INTEGRATED YET, WILL DO THIS if there is time
                         temp_room.addObject(GameObjectFactory.createGameObject(
                                 GameObjectFactory.TYPE_CHEST,
                                 Room.TILE_SIZE * 6,
                                 Room.TILE_SIZE * 6,
                                 32,
                                 32));
-                    } else if (Grid[i][j] == 4) {
+                    } else if (Grid[i][j] <= 16 && Grid[i][j] >= 13) {  // Should we have each pillar spawn in its own biome or random?
                         temp_room.addObject(GameObjectFactory.createGameObject(
                                 GameObjectFactory.TYPE_PILLAR,
                                 Room.TILE_SIZE * 8,
