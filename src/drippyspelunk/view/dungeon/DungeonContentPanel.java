@@ -11,12 +11,12 @@ import java.awt.*;
 import java.util.List;
 
 /**
- * A panel responsible for drawing the game content (dungeon, characters, items)
+ * A panel responsible for drawing the game content (dungeon, characters, items, background)
  * within the DungeonCrawlerView's layered pane.
  *
  * @author Devin Arroyo
  * @author Mark Malyshev
- * @version 1.1
+ * @version 1.2
  */
 public class DungeonContentPanel extends JPanel { // Class name changed
 
@@ -38,6 +38,18 @@ public class DungeonContentPanel extends JPanel { // Class name changed
 
         int globalYOffset = myWallOffscreenAmount * myGuiScale;
 
+        // 1. Render all floor tiles first
+        List<GameObject> floorObjectsToDraw = myModel.getCurrentFloorObjects();
+        g2d.setColor(Color.BLACK);
+        for (GameObject obj : floorObjectsToDraw) {
+            int renderX = obj.getX() * myGuiScale;
+            int renderY = obj.getY() * myGuiScale - globalYOffset;
+            int renderWidth = obj.getWidth() * myGuiScale;
+            int renderHeight = obj.getHeight() * myGuiScale;
+            g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
+        }
+
+        // 2. Render all other game objects on top of the floor
         List<GameObject> gameObjectsToDraw = myModel.getCurrentGameObjects();
         for (GameObject obj : gameObjectsToDraw) {
             int renderX = obj.getX() * myGuiScale;
@@ -47,13 +59,7 @@ public class DungeonContentPanel extends JPanel { // Class name changed
 
             switch (obj) {
                 case Wall wall -> {
-                    g2d.setColor(Color.GRAY);
-                    // No special off-screen logic here; the globalYOffset handles it.
-                    g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
-                }
-                case Door door -> {
-                    g2d.setColor(Color.ORANGE);
-                    // No special off-screen logic here; the globalYOffset handles it.
+                    g2d.setColor(Color.GRAY.darker());
                     g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
                 }
                 case Player player -> {
@@ -82,13 +88,24 @@ public class DungeonContentPanel extends JPanel { // Class name changed
                 }
                 case Trap trap -> {
                     g2d.setColor(new Color(80, 80, 80, 30));
-                    g2d.fillRect(renderX, renderY, renderWidth, renderHeight); //traps are bigger than the rest, and look like the floor
+                    g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
                 }
                 default -> {
                     g2d.setColor(Color.GREEN.darker());
                     g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
                 }
             }
+        }
+
+        List<Door> doorsToDraw = myModel.getCurrentDoors();
+        for (Door door : doorsToDraw) {
+            int renderX = door.getX() * myGuiScale;
+            int renderY = door.getY() * myGuiScale - globalYOffset;
+            int renderWidth = door.getWidth() * myGuiScale;
+            int renderHeight = door.getHeight() * myGuiScale;
+
+            g2d.setColor(Color.ORANGE);
+            g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
         }
     }
 }

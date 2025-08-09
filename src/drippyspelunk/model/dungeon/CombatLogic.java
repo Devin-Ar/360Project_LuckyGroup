@@ -6,7 +6,6 @@ import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
 import drippyspelunk.model.dungeon.combat.CombatManager;
 import drippyspelunk.view.combat.CombatAttackDialog;
 import drippyspelunk.view.combat.CombatAttackDialog.AttackType;
-import drippyspelunk.view.combat.CombatInventoryDialog;
 import drippyspelunk.model.dungeon.entity.Inventory;
 
 import javax.swing.*;
@@ -293,7 +292,7 @@ public class CombatLogic {
                     myPCS.firePropertyChange("combatMessage", null, result.message);
 
                     // Check if player is defeated
-                    if (!myPlayer.isAlive()) {
+                    if (myPlayer.isAlive()) {
                         System.out.println("Defeat! You have been slain by " + myCurrentCombatEnemy.getName());
                         myPCS.firePropertyChange("combatMessage", null, "Defeat! You have been slain by " + myCurrentCombatEnemy.getName());
                         // Handle game over

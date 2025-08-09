@@ -1,0 +1,51 @@
+package drippyspelunk.model.dungeon;
+
+import drippyspelunk.model.dungeon.factory.GameObjectFactory;
+
+import java.awt.Rectangle;
+import java.util.List;
+
+/**
+ * Class that generates rooms based on tile presets.
+ *
+ * @author Devin Arroyo
+ * @version 1.0
+ */
+public class RoomGenerator {
+
+    public static void generateRoomLayout(final Room theRoom, final List<Rectangle> theDoorBounds, final int[][] theLayout) {
+        for (int i = 0; i < theLayout.length; i++) {
+            for (int j = 0; j < theLayout[i].length; j++) {
+                if (theLayout[i][j] == 1) {
+                    int x = j * Room.TILE_SIZE;
+                    int y = i * Room.TILE_SIZE;
+                    boolean isDoorLocation = false;
+                    Rectangle wallRect = new Rectangle(x, y, Room.TILE_SIZE, Room.TILE_SIZE);
+
+                    for (Rectangle doorRect : theDoorBounds) {
+                        if (wallRect.intersects(doorRect)) {
+                            isDoorLocation = true;
+                            break;
+                        }
+                    }
+
+                    if (!isDoorLocation) {
+                        theRoom.addObject(GameObjectFactory.createGameObject(GameObjectFactory.TYPE_WALL, x, y, Room.TILE_SIZE, Room.TILE_SIZE));
+                    }
+                }
+            }
+        }
+    }
+
+    public static void generateBackgroundTiles(final Room theRoom, final int[][] theTileset) {
+        for (int i = 0; i < theTileset.length; i++) {
+            for (int j = 0; j < theTileset[i].length; j++) {
+                if (theTileset[i][j] == 1) {
+                    int x = j * Room.TILE_SIZE;
+                    int y = i * Room.TILE_SIZE;
+                    theRoom.addFloorObject(GameObjectFactory.createGameObject(GameObjectFactory.TYPE_FLOOR, x, y, Room.TILE_SIZE, Room.TILE_SIZE));
+                }
+            }
+        }
+    }
+}

@@ -85,7 +85,7 @@ public class CombatManager {
             String message = String.format("%s (%s) attacks for %d damage!",
                     attacker.getName(), attacker.getCharacterClass(), damage);
 
-            if (!target.isAlive()) {
+            if (target.isAlive()) {
                 message += " You have been defeated!";
             }
 

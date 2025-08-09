@@ -10,7 +10,7 @@ import java.awt.*;
  * It coordinates different visual layers, delegating game content drawing to DungeonCrawlerContentPanel.
  *
  * @author Devin Arroyo
- * @version 1.8
+ * @version 1.9
  */
 public class DungeonScreen extends JLayeredPane { // Renamed class
 
@@ -22,7 +22,7 @@ public class DungeonScreen extends JLayeredPane { // Renamed class
 
         setPreferredSize(new Dimension(theLogicalWidth, theLogicalHeight));
         setOpaque(true);
-        setBackground(Color.DARK_GRAY.darker().darker());
+        setBackground(Color.PINK.darker());
 
         DungeonContentPanel gameContentPanel = new DungeonContentPanel(theLogic, theGuiScale, WALL_OFFSCREEN_AMOUNT);
         gameContentPanel.setBounds(0, 0, theLogicalWidth, theLogicalHeight);

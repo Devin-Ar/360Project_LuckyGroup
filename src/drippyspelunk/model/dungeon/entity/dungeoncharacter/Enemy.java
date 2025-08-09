@@ -103,14 +103,6 @@ public class Enemy extends GameObject {
         return myCharacterData != null ? myCharacterData.getVisionStat() : 5;
     }
 
-    public void update2(int thePlayerX, int thePlayerY) {
-        double radianAngle = Math.atan2(thePlayerY - this.myY, thePlayerX - this.myX);
-        int newX = (int) Math.floor(Math.cos(radianAngle) * this.mySpeed + this.myX);
-        int newY = (int) Math.floor(Math.sin(radianAngle) * this.mySpeed + this.myY);
-        this.setX(newX);
-        this.setY(newY);
-    }
-
     // Combat-related methods
     public int getHealth() {
         return myHealth;
@@ -158,9 +150,13 @@ public class Enemy extends GameObject {
         return myCharacterData != null ? myCharacterData.getBaseAttackSpeed() : 3;
     }
 
+    public int getSpeed() {
+        return mySpeed;
+    }
+
     @Override
     public void update() {
-        // Basic update implementation
+        // This method is now empty as movement logic is handled externally.
     }
 
     @Override

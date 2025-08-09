@@ -9,14 +9,9 @@ import drippyspelunk.model.database.DatabaseManager;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.4
+ * @version 1.5
  */
 public class Player extends GameObject {
-
-    /**
-     * Represents Cosine at 45 degrees.
-     */
-    private static final double DIAGONAL_SPEED_FACTOR = 0.707;
 
     private boolean myMovingLeft;
     private boolean myMovingRight;
@@ -103,36 +98,10 @@ public class Player extends GameObject {
         return PLAYER_HEIGHT;
     }
 
+    // Removed the update() method as movement is now handled in DungeonCrawlerLogic
     @Override
     public void update() {
-        if ((myMovingLeft || myMovingRight) && (myMovingUp || myMovingDown)) {
-            int diagonalComponentSpeed = (int) (speed * DIAGONAL_SPEED_FACTOR);
-
-            if (myMovingLeft) {
-                myX -= diagonalComponentSpeed;
-            } else {
-                myX += diagonalComponentSpeed;
-            }
-
-            if (myMovingUp) {
-                myY -= diagonalComponentSpeed;
-            } else {
-                myY += diagonalComponentSpeed;
-            }
-        } else {
-            if (myMovingLeft) {
-                myX -= speed;
-            }
-            if (myMovingRight) {
-                myX += speed;
-            }
-            if (myMovingUp) {
-                myY -= speed;
-            }
-            if (myMovingDown) {
-                myY += speed;
-            }
-        }
+        // This method is now empty as movement logic is handled externally.
     }
 
     // Movement setters
@@ -151,6 +120,12 @@ public class Player extends GameObject {
     public void setMovingDown(boolean theMovingDown) {
         myMovingDown = theMovingDown;
     }
+
+    // Movement getters for DungeonCrawlerLogic to use
+    public boolean isMovingLeft() { return myMovingLeft; }
+    public boolean isMovingRight() { return myMovingRight; }
+    public boolean isMovingUp() { return myMovingUp; }
+    public boolean isMovingDown() { return myMovingDown; }
 
     // Combat-related methods
     public int getHealth() {
@@ -174,7 +149,7 @@ public class Player extends GameObject {
     }
 
     public boolean isAlive() {
-        return myHealth > 0;
+        return myHealth <= 0;
     }
 
     // New database-driven methods

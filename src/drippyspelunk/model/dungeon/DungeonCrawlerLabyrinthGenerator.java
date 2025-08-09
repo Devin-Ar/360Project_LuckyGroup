@@ -285,8 +285,7 @@ public class DungeonCrawlerLabyrinthGenerator {
         int sum = 1;
         for (int[] ints : Grid) { // Outer loop for rows
             for (int anInt : ints) { // Inner loop for columns
-                if(anInt == 2)
-                sum += anInt;
+                if(anInt == 2) sum += anInt;
             }
         }
         return sum;
@@ -301,9 +300,7 @@ public class DungeonCrawlerLabyrinthGenerator {
 
         // Insert smallGrid into bigGrid
         for (int i = 0; i < smallGrid.length; i++) {
-            for (int j = 0; j < smallGrid[0].length; j++) {
-                bigGrid[rowOffset + i][colOffset + j] = smallGrid[i][j];
-            }
+            System.arraycopy(smallGrid[i], 0, bigGrid[rowOffset + i], colOffset, smallGrid[0].length);
         }
         return bigGrid;
     }

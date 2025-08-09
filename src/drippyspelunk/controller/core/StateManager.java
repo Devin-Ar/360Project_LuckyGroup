@@ -1,6 +1,7 @@
 package drippyspelunk.controller.core;
 
 import drippyspelunk.controller.audio.*;
+import drippyspelunk.controller.config.RoomConfigManager;
 import drippyspelunk.controller.sprite.SpriteManager;
 import drippyspelunk.controller.states.*;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
@@ -32,6 +33,9 @@ public class StateManager {
 
         SpriteManager.initialize();
         System.out.println("(In StateManager.java) SpriteManager Initialized");
+
+        RoomConfigManager.initialize();
+        System.out.println("(In StateManager.java) RoomConfigManager Initialized");
     }
 
     public static synchronized StateManager getInstance() {
