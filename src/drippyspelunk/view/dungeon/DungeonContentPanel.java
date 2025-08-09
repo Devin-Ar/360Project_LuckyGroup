@@ -1,5 +1,6 @@
 package drippyspelunk.view.dungeon;
 
+import drippyspelunk.controller.sprite.SpriteManager;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
 import drippyspelunk.model.dungeon.entity.GameObject;
 import drippyspelunk.model.dungeon.entity.asset.*;
@@ -16,9 +17,9 @@ import java.util.List;
  *
  * @author Devin Arroyo
  * @author Mark Malyshev
- * @version 1.2
+ * @version 1.3
  */
-public class DungeonContentPanel extends JPanel { // Class name changed
+public class DungeonContentPanel extends JPanel {
 
     private final DungeonCrawlerLogic myModel;
     private final int myGuiScale;
@@ -38,20 +39,9 @@ public class DungeonContentPanel extends JPanel { // Class name changed
 
         int globalYOffset = myWallOffscreenAmount * myGuiScale;
 
-        // 1. Render all floor tiles first
-        List<GameObject> floorObjectsToDraw = myModel.getCurrentFloorObjects();
-        g2d.setColor(Color.BLACK);
-        for (GameObject obj : floorObjectsToDraw) {
-            int renderX = obj.getX() * myGuiScale;
-            int renderY = obj.getY() * myGuiScale - globalYOffset;
-            int renderWidth = obj.getWidth() * myGuiScale;
-            int renderHeight = obj.getHeight() * myGuiScale;
-            g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
-        }
+        List<GameObject> allObjectsToDraw = myModel.getAllObjects();
 
-        // 2. Render all other game objects on top of the floor
-        List<GameObject> gameObjectsToDraw = myModel.getCurrentGameObjects();
-        for (GameObject obj : gameObjectsToDraw) {
+        for (GameObject obj : allObjectsToDraw) {
             int renderX = obj.getX() * myGuiScale;
             int renderY = obj.getY() * myGuiScale - globalYOffset;
             int renderWidth = obj.getWidth() * myGuiScale;
@@ -59,8 +49,10 @@ public class DungeonContentPanel extends JPanel { // Class name changed
 
             switch (obj) {
                 case Wall wall -> {
-                    g2d.setColor(Color.GRAY.darker());
-                    g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
+                    renderMatchingSprite(g2d, renderX, renderY, renderWidth, renderHeight, wall.getSpriteIdentifier());
+                }
+                case Floor floorTile -> {
+                    renderMatchingSprite(g2d, renderX, renderY, renderWidth, renderHeight, floorTile.getSpriteIdentifier());
                 }
                 case Player player -> {
                     g2d.setColor(Color.BLUE);
@@ -104,8 +96,23 @@ public class DungeonContentPanel extends JPanel { // Class name changed
             int renderWidth = door.getWidth() * myGuiScale;
             int renderHeight = door.getHeight() * myGuiScale;
 
-            g2d.setColor(Color.ORANGE);
+            g2d.setColor(Color.BLACK);
             g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
+        }
+    }
+
+    private void renderMatchingSprite(final Graphics2D theGraphics, final int theRenderX, final int theRenderY, final int theRenderWidth, final int theRenderHeight, final String theSpriteIdentifier) {
+        if (theSpriteIdentifier != null) {
+            ImageIcon wallSprite = SpriteManager.getSprite(theSpriteIdentifier);
+            if (wallSprite != null) {
+                wallSprite.paintIcon(this, theGraphics, theRenderX, theRenderY);
+            } else {
+                theGraphics.setColor(Color.PINK.darker());
+                theGraphics.fillRect(theRenderX, theRenderY, theRenderWidth, theRenderHeight);
+            }
+        } else {
+            theGraphics.setColor(Color.MAGENTA.darker());
+            theGraphics.fillRect(theRenderX, theRenderY, theRenderWidth, theRenderHeight);
         }
     }
 }

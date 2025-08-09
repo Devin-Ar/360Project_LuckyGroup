@@ -28,7 +28,7 @@ import java.util.Map;
  * @author Devin Arroyo
  * @author Mark Malyshev
  * @author David Norman
- * @version 1.13
+ * @version 1.14
  */
 public class DungeonCrawlerLogic {
 
@@ -237,6 +237,14 @@ public class DungeonCrawlerLogic {
         } else if (!playerActuallyMoved && myPlayerIsCurrentlyMoving) {
             myPlayerIsCurrentlyMoving = false;
             myPCS.firePropertyChange(PLAYER_STOPPED_PROPERTY, null, null);
+        }
+
+        List<Enemy> enemies = getCurrentRoom().getEnemies();
+        for (Enemy enemy : enemies) {
+            if (myPlayer.getBounds().intersects(enemy.getBounds())) {
+                myCombatLogic.startCombat(enemy);
+                break;
+            }
         }
 
         myPCS.firePropertyChange(PLAYER_POSITION_PROPERTY, null, myPlayer.getBounds());
@@ -478,6 +486,20 @@ public class DungeonCrawlerLogic {
         }
         return null;
     }
+
+    public List<GameObject> getAllObjects() {
+        if (myCurrentRoom == null) {
+            return Collections.emptyList();
+        }
+
+        List<GameObject> allObjectsToDraw = new ArrayList<>();
+        allObjectsToDraw.addAll(myCurrentRoom.getFloorObjects());
+        allObjectsToDraw.addAll(myCurrentRoom.getObjectsInRoom());
+        allObjectsToDraw.add(myPlayer);
+
+        return Collections.unmodifiableList(allObjectsToDraw);
+    }
+
     // Property change support methods
     public void addPropertyChangeListener(PropertyChangeListener listener) {
         myPCS.addPropertyChangeListener(listener);

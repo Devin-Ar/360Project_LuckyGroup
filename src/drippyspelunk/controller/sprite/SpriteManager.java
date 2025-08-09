@@ -1,12 +1,16 @@
 package drippyspelunk.controller.sprite;
 
 import javax.swing.ImageIcon;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
+import javax.imageio.ImageIO;
 
 /**
  * Manages all sprite loadings for the application.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @version 1.1
  */
 public final class SpriteManager {
 
@@ -18,6 +22,18 @@ public final class SpriteManager {
 
     public static synchronized void initialize() {
         new SpriteBuilder().setIdentifier("exampleSheet").setPath(SPRITES_PATH + "example.png").load();
+
+        new SpriteBuilder().setIdentifier("floor_sprite_biome1").setPath(SPRITES_PATH + "floor_sprite_biome1.png").loadFromSheetWithCharacters(32, 32, 10, 'a');
+        new SpriteBuilder().setIdentifier("floor_sprite_biome2").setPath(SPRITES_PATH + "floor_sprite_biome2.png").loadFromSheetWithCharacters(32, 32, 10, 'a');
+        new SpriteBuilder().setIdentifier("floor_sprite_biome3").setPath(SPRITES_PATH + "floor_sprite_biome3.png").loadFromSheetWithCharacters(32, 32, 10, 'a');
+        new SpriteBuilder().setIdentifier("floor_sprite_biome4").setPath(SPRITES_PATH + "floor_sprite_biome4.png").loadFromSheetWithCharacters(32, 32, 10, 'a');
+        new SpriteBuilder().setIdentifier("floor_sprite_biome5").setPath(SPRITES_PATH + "floor_sprite_biome5.png").loadFromSheetWithCharacters(32, 32, 10, 'a');
+
+        new SpriteBuilder().setIdentifier("wall_sprite_biome1").setPath(SPRITES_PATH + "wall_sprite_biome1.png").loadFromSheetWithCharacters(32, 32, 10, 'A');
+        new SpriteBuilder().setIdentifier("wall_sprite_biome2").setPath(SPRITES_PATH + "wall_sprite_biome2.png").loadFromSheetWithCharacters(32, 32, 10, 'A');
+        new SpriteBuilder().setIdentifier("wall_sprite_biome3").setPath(SPRITES_PATH + "wall_sprite_biome3.png").loadFromSheetWithCharacters(32, 32, 10, 'A');
+        new SpriteBuilder().setIdentifier("wall_sprite_biome4").setPath(SPRITES_PATH + "wall_sprite_biome4.png").loadFromSheetWithCharacters(32, 32, 10, 'A');
+        new SpriteBuilder().setIdentifier("wall_sprite_biome5").setPath(SPRITES_PATH + "wall_sprite_biome5.png").loadFromSheetWithCharacters(32, 32, 10, 'A');
 
         System.out.println("SpriteManager initialized with all sprites.");
     }
@@ -54,6 +70,24 @@ public final class SpriteManager {
                 return;
             }
             Sprite.preloadSprite(myIdentifier, myPath);
+        }
+
+        public void loadFromSheetWithCharacters(final int theSpriteWidth, final int theSpriteHeight, final int theSpriteCount, final char theStartChar) {
+            try (InputStream inputStream = getClass().getResourceAsStream(myPath)) {
+                if (inputStream == null) {
+                    throw new IOException("Resource not found " + myPath);
+                }
+                BufferedImage sheet = ImageIO.read(inputStream);
+
+                for (int i = 0; i < theSpriteCount; i++) {
+                    BufferedImage subImage = sheet.getSubimage(0, i * theSpriteHeight, theSpriteWidth, theSpriteHeight);
+                    String spriteIdentifier = myIdentifier + "_" + (char) (theStartChar + i);
+                    Sprite.preloadSpriteFromImage(spriteIdentifier, subImage);
+                }
+            } catch (IOException exception) {
+                System.err.println("Error loading spritesheet " + myPath);
+                throw new RuntimeException("Failed to initialize spritesheet " + myPath, exception);
+            }
         }
     }
 }

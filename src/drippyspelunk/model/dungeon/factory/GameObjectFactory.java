@@ -11,7 +11,7 @@ import drippyspelunk.model.database.DatabaseManager;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.3
+ * @version 1.4
  */
 public class GameObjectFactory {
 
@@ -19,7 +19,7 @@ public class GameObjectFactory {
     public static final String TYPE_ENEMY = "enemy";
     public static final String TYPE_PLAYER = "player";
     public static final String TYPE_WALL = "wall";
-    public static final String TYPE_FLOOR = "floor"; // New constant for Floor
+    public static final String TYPE_FLOOR = "floor";
     public static final String TYPE_BOMB = "bomb";
     public static final String TYPE_TRAP = "trap";
     public static final String TYPE_PILLAR = "pillar";
@@ -46,9 +46,25 @@ public class GameObjectFactory {
                 }
             }
 
-            case TYPE_WALL -> new Wall(theX, theY, theWidth, theHeight);
+            case TYPE_WALL -> {
+                if (theAdditionalParams.length == 2 && theAdditionalParams[0] instanceof Integer && theAdditionalParams[1] instanceof Integer) {
+                    int wallType = (int) theAdditionalParams[0];
+                    int biome = (int) theAdditionalParams[1];
+                    yield new Wall(theX, theY, theWidth, theHeight, wallType, biome);
+                } else {
+                    throw new IllegalArgumentException("Wall Spawn Failed");
+                }
+            }
 
-            case TYPE_FLOOR -> new Floor(theX, theY, theWidth, theHeight); // New case for Floor
+            case TYPE_FLOOR -> {
+                if (theAdditionalParams.length == 2 && theAdditionalParams[0] instanceof Integer && theAdditionalParams[1] instanceof Integer) {
+                    int floorType = (int) theAdditionalParams[0];
+                    int biome = (int) theAdditionalParams[1];
+                    yield new Floor(theX, theY, theWidth, theHeight, floorType, biome);
+                } else {
+                    throw new IllegalArgumentException("Floor Spawn Failed");
+                }
+            }
 
             case TYPE_DOOR -> {
                 if (theAdditionalParams.length == 2 && theAdditionalParams[0] instanceof Integer && theAdditionalParams[1] instanceof Integer) {
