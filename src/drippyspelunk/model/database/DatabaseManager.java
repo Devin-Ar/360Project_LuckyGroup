@@ -87,7 +87,7 @@ public class DatabaseManager {
             insertCharacter(pstmt, "Skeleton Warrior", "ENEMY", "Skeleton", 60, 3, 0.65, 8, 15, 2, 5, 1);
             insertCharacter(pstmt, "Goblin Scout", "ENEMY", "Goblin", 40, 5, 0.75, 5, 12, 3, 7, 1);
             insertCharacter(pstmt, "Orc Brute", "ENEMY", "Orc", 120, 2, 0.60, 15, 25, 1, 4, 1);
-            insertCharacter(pstmt, "Ancient Dragon", "ENEMY", "Dragon", 200, 1, 0.80, 30, 50, 1, 10, 5);
+            insertCharacter(pstmt, "Ancient Dragon", "ENEMY", "Dragon", 200, 1, 0.80, 25, 40, 1, 10, 5);
 
             // Insert Player class templates
             insertCharacter(pstmt, "Shadow Thief", "PLAYER", "Thief", 80, 8, 0.85, 8, 16, 4, 6, 1);

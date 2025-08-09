@@ -14,7 +14,7 @@ import java.beans.PropertyChangeListener;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.3
+ * @version 1.4
  */
 public class DungeonScreenPanel extends JPanel implements PropertyChangeListener {
 
@@ -47,7 +47,8 @@ public class DungeonScreenPanel extends JPanel implements PropertyChangeListener
 
         final JPanel leftPanel = new JPanel(new BorderLayout());
         leftPanel.add(new MiniMapPanel(theMiniMapPanelWidth, theMiniMapPanelHeight), BorderLayout.NORTH);
-        leftPanel.add(new PlayerInformationPanel(thePlayerInformationPanelWidth, thePlayerInformationPanelHeight), BorderLayout.CENTER);
+        // Pass the logic to PlayerInformationPanel so it can display inventory
+        leftPanel.add(new PlayerInformationPanel(thePlayerInformationPanelWidth, thePlayerInformationPanelHeight, theLogic), BorderLayout.CENTER);
         add(leftPanel, BorderLayout.WEST);
 
         add(new PlayerControlsPanel(theControlsPanelWidth, theControlsPanelHeight), BorderLayout.EAST);

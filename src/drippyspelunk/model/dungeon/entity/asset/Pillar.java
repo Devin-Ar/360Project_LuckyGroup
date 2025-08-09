@@ -3,7 +3,7 @@ package drippyspelunk.model.dungeon.entity.asset;
 import drippyspelunk.model.dungeon.entity.GameObject;
 
 /**
- * A Trap object within the dungeon.
+ * A Pillar object within the dungeon.
  * Currently just exists as a placeholder.
  *
  * @author Devin Arroyo

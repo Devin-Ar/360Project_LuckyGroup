@@ -8,9 +8,10 @@ import java.util.*;
 
 /**
  * Manages dynamic enemy spawning using database character templates
+ * Spawns enemies based on their biomes with slight randomization.
  *
  * @author David Norman
- * @version 1.0
+ * @version 1.1
  */
 public class EnemySpawner {
 
@@ -27,12 +28,12 @@ public class EnemySpawner {
         enemiesByLevel = new HashMap<>();
         random = new Random();
 
-        organizEnemies();
+        organizeEnemies();
 
         System.out.println("EnemySpawner initialized with " + availableEnemies.size() + " enemy types");
     }
 
-    private void organizEnemies() {
+    private void organizeEnemies() {
         // Organize enemies by class
         for (Character enemy : availableEnemies) {
             enemiesByClass.computeIfAbsent(enemy.getCharacterClass(), k -> new ArrayList<>()).add(enemy);
@@ -41,6 +42,44 @@ public class EnemySpawner {
 
         System.out.println("Enemy classes available: " + enemiesByClass.keySet());
         System.out.println("Enemy levels available: " + enemiesByLevel.keySet());
+    }
+
+    /**
+     * Helper method to add enemies multiple times to increase spawn weight
+     */
+    private void addEnemiesWithWeight(List<Character> targetList, List<Character> enemiesToAdd, int weight) {
+        for (int i = 0; i < weight; i++) {
+            targetList.addAll(enemiesToAdd);
+        }
+    }
+
+    /**
+     * Helper method to add enemies by class with specified weight
+     */
+    private void addEnemiesByClassWithWeight(List<Character> targetList, String className, int weight) {
+        List<Character> classEnemies = getEnemiesByClassExact(className);
+        if (!classEnemies.isEmpty()) {
+            addEnemiesWithWeight(targetList, classEnemies, weight);
+        }
+    }
+
+    /**
+     * Helper method to add enemies by level with specified weight
+     */
+    private void addEnemiesByLevelWithWeight(List<Character> targetList, int level, int weight) {
+        List<Character> levelEnemies = enemiesByLevel.getOrDefault(level, new ArrayList<>());
+        if (!levelEnemies.isEmpty()) {
+            addEnemiesWithWeight(targetList, levelEnemies, weight);
+        }
+    }
+
+    /**
+     * Helper method to conditionally add variety enemies
+     */
+    private void addVarietyEnemies(List<Character> targetList, double chance, int level) {
+        if (random.nextDouble() < chance) {
+            targetList.addAll(enemiesByLevel.getOrDefault(level, new ArrayList<>()));
+        }
     }
 
     /**
@@ -57,48 +96,72 @@ public class EnemySpawner {
     }
 
     /**
-     * Spawns an enemy appropriate for the given difficulty level
+     * Spawns an enemy appropriate for the given difficulty level (biome-based)
      */
     public Enemy spawnEnemyByDifficulty(int theX, int theY, int theWidth, int theHeight, int theDifficultyLevel) {
         // NOTE! FROM NOW ON DIFFICULTY LEVEL IS JUST THE VALUE IN THAT GRID CELL. 2 IS EASY ROOMS
         // 13 - THE FIRST PILLAR, 3 - ROOMS ON PATH TO THAT PILLAR, 14-4, 15-5, 16-6 ARE OTHER BIOMES
+
         List<Character> suitableEnemies = new ArrayList<>();
-        if (theDifficultyLevel == 2) {
-            // Baseline and random monster generation, should be easy, maybe only 25% of rooms get a monster or two
-        } else if (theDifficultyLevel == 3) {
-            // Biome 3  Skeleton wastelands
-            suitableEnemies.addAll(enemiesByLevel.getOrDefault(1, new ArrayList<>()));
-            suitableEnemies.addAll(enemiesByLevel.getOrDefault(2, new ArrayList<>()));
-        } else if (theDifficultyLevel == 4) {
-            // Biome 4  Orc's Bog
-            suitableEnemies.addAll(enemiesByLevel.getOrDefault(2, new ArrayList<>()));
-            suitableEnemies.addAll(enemiesByLevel.getOrDefault(3, new ArrayList<>()));
-        } else if (theDifficultyLevel == 5) {
-            // Biome 5  Goblin hordes
-            suitableEnemies.addAll(enemiesByLevel.getOrDefault(2, new ArrayList<>()));
-            suitableEnemies.addAll(enemiesByLevel.getOrDefault(3, new ArrayList<>()));
-        } else if (theDifficultyLevel == 6) {
-            // Biome 6  Dragons keep
-            suitableEnemies.addAll(enemiesByLevel.getOrDefault(2, new ArrayList<>()));
-            suitableEnemies.addAll(enemiesByLevel.getOrDefault(3, new ArrayList<>()));
-        } else if (theDifficultyLevel == 13) {
-            // Pillar 3  Skeletons Stronghold
-            suitableEnemies.addAll(enemiesByLevel.getOrDefault(1, new ArrayList<>()));
-            suitableEnemies.addAll(enemiesByLevel.getOrDefault(2, new ArrayList<>()));
-        } else if (theDifficultyLevel == 14) {
-            // Biome 4  Orc Bastion
-            suitableEnemies.addAll(enemiesByLevel.getOrDefault(2, new ArrayList<>()));
-            suitableEnemies.addAll(enemiesByLevel.getOrDefault(3, new ArrayList<>()));
-        } else if (theDifficultyLevel == 15) {
-            // Biome 5  Goblin Hoard    HA GET IT!
-            suitableEnemies.addAll(enemiesByLevel.getOrDefault(2, new ArrayList<>()));
-            suitableEnemies.addAll(enemiesByLevel.getOrDefault(3, new ArrayList<>()));
-        } else if (theDifficultyLevel == 16) {
-            // Biome 6  Heart of the Dragon's Lair  // Should be hardest room
-            suitableEnemies.addAll(enemiesByLevel.getOrDefault(2, new ArrayList<>()));
-            suitableEnemies.addAll(enemiesByLevel.getOrDefault(3, new ArrayList<>()));
-        } else{
-            // if there is ever another room? idk why there would be
+        double spawnChance = getSpawnChanceForDifficulty(theDifficultyLevel);
+
+        // Check if we should spawn an enemy based on spawn chance
+        if (random.nextDouble() > spawnChance) {
+            return null; // No enemy spawned
+        }
+
+        // Configure enemies based on difficulty level
+        switch (theDifficultyLevel) {
+            case 2: // Easy rooms
+                addEnemiesByLevelWithWeight(suitableEnemies, 1, 1);
+                break;
+
+            case 3: // Skeleton Wastelands
+                addEnemiesByClassWithWeight(suitableEnemies, "Skeleton", 3);
+                addVarietyEnemies(suitableEnemies, 0.2, 1);
+                break;
+
+            case 4: // Orc's Bog
+                addEnemiesByClassWithWeight(suitableEnemies, "Orc", 3);
+                addVarietyEnemies(suitableEnemies, 0.3, 1);
+                break;
+
+            case 5: // Goblin Hordes
+                addEnemiesByClassWithWeight(suitableEnemies, "Goblin", 4);
+                addVarietyEnemies(suitableEnemies, 0.2, 1);
+                break;
+
+            case 6: // Dragon's Keep
+                addEnemiesByClassWithWeight(suitableEnemies, "Dragon", 2);
+                addEnemiesByLevelWithWeight(suitableEnemies, 1, 1);
+                addEnemiesByLevelWithWeight(suitableEnemies, 5, 1);
+                break;
+
+            case 13: // Skeletons Stronghold (Pillar)
+                addEnemiesByClassWithWeight(suitableEnemies, "Skeleton", 4);
+                addVarietyEnemies(suitableEnemies, 0.1, 1);
+                break;
+
+            case 14: // Orc Bastion (Pillar)
+                addEnemiesByClassWithWeight(suitableEnemies, "Orc", 4);
+                addVarietyEnemies(suitableEnemies, 0.15, 1);
+                break;
+
+            case 15: // Goblin Hoard (Pillar)
+                addEnemiesByClassWithWeight(suitableEnemies, "Goblin", 5);
+                addVarietyEnemies(suitableEnemies, 0.05, 1);
+                break;
+
+            case 16: // Heart of the Dragon's Lair (Final Boss Area)
+                addEnemiesByClassWithWeight(suitableEnemies, "Dragon", 3);
+                addEnemiesByClassWithWeight(suitableEnemies, "Orc", 1); // Guards
+                addEnemiesByLevelWithWeight(suitableEnemies, 1, 1); // Minions
+                addEnemiesByLevelWithWeight(suitableEnemies, 5, 1); // High-level enemies
+                break;
+
+            default: // Default case for any other room types
+                addEnemiesByLevelWithWeight(suitableEnemies, 1, 1);
+                break;
         }
 
         if (suitableEnemies.isEmpty()) {
@@ -108,6 +171,29 @@ public class EnemySpawner {
 
         Character enemyTemplate = suitableEnemies.get(random.nextInt(suitableEnemies.size()));
         return new Enemy(theX, theY, theWidth, theHeight, enemyTemplate);
+    }
+
+    /**
+     * Gets the spawn chance for a given difficulty level
+     */
+    private double getSpawnChanceForDifficulty(int difficultyLevel) {
+        switch (difficultyLevel) {
+            case 2: return 0.25;  // Easy rooms
+            case 3: return 0.7;   // Skeleton wastelands
+            case 4: return 0.8;   // Orc's Bog
+            case 5: return 0.85;  // Goblin hordes
+            case 6: return 0.9;   // Dragon's keep
+            case 13: case 14: case 15: return 0.95; // Pillar rooms
+            case 16: return 1.0;  // Final boss area
+            default: return 0.4;  // Default
+        }
+    }
+
+    /**
+     * Helper method to get enemies by exact class name match
+     */
+    private List<Character> getEnemiesByClassExact(String className) {
+        return enemiesByClass.getOrDefault(className, new ArrayList<>());
     }
 
     /**
