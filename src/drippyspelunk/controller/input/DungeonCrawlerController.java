@@ -4,24 +4,36 @@ import drippyspelunk.controller.audio.AudioEvent;
 import drippyspelunk.controller.audio.AudioManager;
 import drippyspelunk.controller.core.StateManager;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player.PlayerState;
 import drippyspelunk.view.dungeon.DungeonScreenPanel;
 
 import java.awt.event.KeyEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.Random;
 
 /**
  * Controls for the dungeon crawler, including combat controls.
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.8
+ * @version 1.9
  */
 public class DungeonCrawlerController implements IController, PropertyChangeListener {
 
     private final DungeonCrawlerLogic myLogic;
     private final StateManager myStateManager;
     private final DungeonScreenPanel myView;
+
+    private int myAnimationTickCounter = 0;
+    private int myAnimationFrameIndex = 0;
+    private static final int ANIMATION_UPDATE_RATE = 6;
+    private static final int ANIMATION_FRAME_COUNT = 5;
+
+    private int myIdleTickCounter = 0;
+    private static final int IDLE_THRESHOLD = 1800;
+    private final Random myRandom = new Random();
 
     public DungeonCrawlerController(final DungeonCrawlerLogic theLogic,
                                     final DungeonScreenPanel theView,
@@ -30,6 +42,7 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
         myLogic = theLogic;
         myView = theView;
         myStateManager = theStateManager;
+        myLogic.addPropertyChangeListener(DungeonCrawlerLogic.GAME_TICK_PROPERTY, this);
     }
 
     @Override
@@ -138,9 +151,85 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
     }
 
 
+    private void updatePlayerAnimation() {
+        Player player = myLogic.getPlayer();
+        PlayerState oldState = player.getCurrentState();
+        PlayerState newState = oldState;
+
+        if (player.isMoving()) {
+            myIdleTickCounter = 0;
+
+            if (player.isMovingUp()) {
+                newState = PlayerState.WALKING_NORTH;
+                player.setLastDirection(Player.NORTH);
+            } else if (player.isMovingDown()) {
+                newState = PlayerState.WALKING_SOUTH;
+                player.setLastDirection(Player.SOUTH);
+            } else if (player.isMovingLeft()) {
+                newState = PlayerState.WALKING_WEST;
+                player.setLastDirection(Player.WEST);
+            } else if (player.isMovingRight()) {
+                newState = PlayerState.WALKING_EAST;
+                player.setLastDirection(Player.EAST);
+            }
+
+        } else {
+            myIdleTickCounter++;
+
+            if (oldState == PlayerState.WALKING_NORTH) {
+                newState = PlayerState.STANDING_NORTH;
+                myAnimationFrameIndex = 0;
+            } else if (oldState == PlayerState.WALKING_SOUTH) {
+                newState = PlayerState.STANDING_SOUTH;
+                myAnimationFrameIndex = 0;
+            } else if (oldState == PlayerState.WALKING_EAST) {
+                newState = PlayerState.STANDING_EAST;
+                myAnimationFrameIndex = 0;
+            } else if (oldState == PlayerState.WALKING_WEST) {
+                newState = PlayerState.STANDING_WEST;
+                myAnimationFrameIndex = 0;
+            }
+
+            if (myIdleTickCounter >= IDLE_THRESHOLD && (
+                    oldState == PlayerState.STANDING_NORTH ||
+                            oldState == PlayerState.STANDING_SOUTH ||
+                            oldState == PlayerState.STANDING_EAST ||
+                            oldState == PlayerState.STANDING_WEST)) {
+
+                if (myRandom.nextBoolean()) {
+                    newState = PlayerState.IDLE_1;
+                } else {
+                    newState = PlayerState.IDLE_2;
+                }
+                myAnimationFrameIndex = 0;
+            }
+        }
+
+        if (newState != oldState || player.isMoving() ||
+                newState == PlayerState.IDLE_1 ||
+                newState == PlayerState.IDLE_2 ||
+                newState == PlayerState.STANDING_NORTH ||
+                newState == PlayerState.STANDING_SOUTH ||
+                newState == PlayerState.STANDING_EAST ||
+                newState == PlayerState.STANDING_WEST) {
+
+            myAnimationTickCounter++;
+            if (myAnimationTickCounter >= ANIMATION_UPDATE_RATE) {
+                myAnimationTickCounter = 0;
+                myAnimationFrameIndex = (myAnimationFrameIndex + 1) % ANIMATION_FRAME_COUNT;
+                myLogic.firePlayerAnimationFrameChange(-1, myAnimationFrameIndex);
+            }
+        }
+
+        if (newState != oldState) {
+            player.setCurrentState(newState);
+            myLogic.firePlayerStateChange(oldState, newState);
+        }
+    }
+
     @Override
     public void cleanup() {
-
+        myLogic.removePropertyChangeListener(DungeonCrawlerLogic.GAME_TICK_PROPERTY, this);
     }
 
     @Override
@@ -155,6 +244,8 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
             AudioManager.dispatch(AudioEvent.PLAYER_DOOR_OPEN);
         } else if (DungeonCrawlerLogic.GAME_OVER_PROPERTY.equals(propertyName)) {
             myStateManager.goToGameOver();
+        } else if (DungeonCrawlerLogic.GAME_TICK_PROPERTY.equals(propertyName)) {
+            updatePlayerAnimation();
         }
     }
 }

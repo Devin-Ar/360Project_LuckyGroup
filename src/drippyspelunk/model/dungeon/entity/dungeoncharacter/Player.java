@@ -9,17 +9,30 @@ import drippyspelunk.model.database.DatabaseManager;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.5
+ * @version 1.6
  */
 public class Player extends GameObject {
 
-    private boolean myMovingLeft;
-    private boolean myMovingRight;
-    private boolean myMovingUp;
-    private boolean myMovingDown;
+    private boolean myMovingLeft, myMovingRight, myMovingUp, myMovingDown;
     private int speed;
-    private final int PLAYER_WIDTH = 32;
-    private final int PLAYER_HEIGHT = 32;
+    private final int PLAYER_WIDTH = 32, PLAYER_HEIGHT = 32;
+
+    public enum PlayerState {
+        STANDING_NORTH,
+        STANDING_EAST,
+        STANDING_SOUTH,
+        STANDING_WEST,
+        WALKING_NORTH,
+        WALKING_EAST,
+        WALKING_SOUTH,
+        WALKING_WEST,
+        IDLE_1,
+        IDLE_2
+    }
+
+    private PlayerState myCurrentState;
+    private int myLastDirection;
+    public static final int NORTH = 0, SOUTH = 1, EAST = 2, WEST = 3;
 
     // Combat-related fields (now can be based on database stats)
     private int myHealth;
@@ -36,6 +49,7 @@ public class Player extends GameObject {
         super(theX, theY, 32, 32);
         initializeMovement();
         initializeDefaultStats();
+        myCurrentState = PlayerState.STANDING_SOUTH; // Default state
     }
 
     /**
@@ -44,6 +58,7 @@ public class Player extends GameObject {
     public Player(int theX, int theY, String theCharacterClassName) {
         super(theX, theY, 32, 32);
         initializeMovement();
+        myCurrentState = PlayerState.STANDING_SOUTH;
 
         // Load character data from database if specified
         if (theCharacterClassName != null) {
@@ -67,6 +82,7 @@ public class Player extends GameObject {
         myMovingRight = false;
         myMovingUp = false;
         myMovingDown = false;
+        myLastDirection = SOUTH;
     }
 
     private void initializeFromDatabase() {
@@ -126,6 +142,23 @@ public class Player extends GameObject {
     public boolean isMovingRight() { return myMovingRight; }
     public boolean isMovingUp() { return myMovingUp; }
     public boolean isMovingDown() { return myMovingDown; }
+    public boolean isMoving() { return myMovingLeft || myMovingRight || myMovingUp || myMovingDown; }
+
+    public void setCurrentState(PlayerState theState) {
+        myCurrentState = theState;
+    }
+
+    public PlayerState getCurrentState() {
+        return myCurrentState;
+    }
+
+    public void setLastDirection(int theDirection) {
+        myLastDirection = theDirection;
+    }
+
+    public int getLastDirection() {
+        return myLastDirection;
+    }
 
     // Combat-related methods
     public int getHealth() {

@@ -1,4 +1,3 @@
-// DungeonCrawlerLogic.java
 package drippyspelunk.model.dungeon;
 
 import drippyspelunk.model.dungeon.entity.*;
@@ -28,7 +27,7 @@ import java.util.Map;
  * @author Devin Arroyo
  * @author Mark Malyshev
  * @author David Norman
- * @version 1.14
+ * @version 1.15
  */
 public class DungeonCrawlerLogic {
 
@@ -42,6 +41,8 @@ public class DungeonCrawlerLogic {
     public static final String COMBAT_ENEMY_PROPERTY = "combatEnemy";
     public static final String GAME_OVER_PROPERTY = "gameOver";
     public static final String PLAYER_LEVEL_UP_PROPERTY = "playerLevelUp";
+    public static final String PLAYER_STATE_PROPERTY = "playerState";
+    public static final String PLAYER_ANIMATION_FRAME_PROPERTY = "playerAnimationFrame"; // Added to communicate animation frame changes
     public static final int LOGICAL_GAME_WIDTH = 480;
     public static final int LOGICAL_GAME_HEIGHT = 360;
     private static final double DIAGONAL_SPEED_FACTOR = 0.707;
@@ -371,22 +372,6 @@ public class DungeonCrawlerLogic {
         return new Point(newX, newY);
     }
 
-    public List<GameObject> getCurrentGameObjects() {
-        if (myCurrentRoom != null) {
-            List<GameObject> allObjects = new ArrayList<>(myCurrentRoom.getObjectsInRoom());
-            allObjects.add(myPlayer);
-            return Collections.unmodifiableList(allObjects);
-        }
-        return Collections.emptyList();
-    }
-
-    public List<GameObject> getCurrentFloorObjects() {
-        if (myCurrentRoom != null) {
-            return myCurrentRoom.getFloorObjects();
-        }
-        return Collections.emptyList();
-    }
-
     public List<Door> getCurrentDoors() {
         if (myCurrentRoom != null) {
             return myCurrentRoom.getDoors();
@@ -495,9 +480,18 @@ public class DungeonCrawlerLogic {
         List<GameObject> allObjectsToDraw = new ArrayList<>();
         allObjectsToDraw.addAll(myCurrentRoom.getFloorObjects());
         allObjectsToDraw.addAll(myCurrentRoom.getObjectsInRoom());
+        allObjectsToDraw.addAll(myCurrentRoom.getEnemies());
         allObjectsToDraw.add(myPlayer);
 
         return Collections.unmodifiableList(allObjectsToDraw);
+    }
+
+    public void firePlayerStateChange(Player.PlayerState oldState, Player.PlayerState newState) {
+        myPCS.firePropertyChange(PLAYER_STATE_PROPERTY, oldState, newState);
+    }
+
+    public void firePlayerAnimationFrameChange(int oldFrame, int newFrame) {
+        myPCS.firePropertyChange(PLAYER_ANIMATION_FRAME_PROPERTY, oldFrame, newFrame);
     }
 
     // Property change support methods
