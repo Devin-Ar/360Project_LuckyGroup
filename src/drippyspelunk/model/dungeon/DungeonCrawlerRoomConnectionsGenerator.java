@@ -21,7 +21,7 @@ import java.util.Random;
  *
  * @author Devin Arroyo
  * @author Mark Malyshev
- * @version 1.6
+ * @version 1.7
  */
 public class DungeonCrawlerRoomConnectionsGenerator {
 
@@ -73,30 +73,30 @@ public class DungeonCrawlerRoomConnectionsGenerator {
         this.roomConfigManager = RoomConfigManager.getInstance();
     }
 
-    public Map<Integer, Room> createDungeonFromGrid(int[][] Grid) {
+    public Map<Integer, Room> createDungeonFromGrid(int[][] theGrid) {
         Map<Integer, Room> rooms = new HashMap<>();
 
-        for (int i = 0; i < Grid.length; i = i + 2) {
-            for (int j = 0; j < Grid[i].length; j = j + 2) {
+        for (int rowIndex = 0; rowIndex < theGrid.length; rowIndex = rowIndex + 2) {
+            for (int columnIndex = 0; columnIndex < theGrid[rowIndex].length; columnIndex = columnIndex + 2) {
 
-                if (Grid[i][j] >= 2) {
-                    int roomID = i * Grid.length + j;
-                    String roomName = String.valueOf(roomID);
+                if (theGrid[rowIndex][columnIndex] >= 2) {
+                    int roomID = rowIndex * theGrid.length + columnIndex;
+                    String roomTemplate = String.valueOf(roomID);
 
-                    int roomType = Grid[i][j];
+                    int roomType = theGrid[rowIndex][columnIndex];
                     int biome = getBiomeForRoomType(roomType);
 
-                    RoomTemplate template = selectRoomTemplate(roomType, getDoorBounds(Grid, i, j).size());
+                    List<Rectangle> doorBounds = getDoorBounds(theGrid, rowIndex, columnIndex);
 
-                    Room temp_room = new Room(roomID, roomName);
+                    RoomTemplate template = selectRoomTemplate(roomType, doorBounds.size(), theGrid, rowIndex, columnIndex);
+
+                    Room temp_room = new Room(roomID, roomTemplate);
 
                     RoomGenerator.generateBackgroundTiles(temp_room, template.getTileset(), biome);
 
-                    List<Rectangle> doorBounds = getDoorBounds(Grid, i, j);
-
                     RoomGenerator.generateRoomLayout(temp_room, doorBounds, template.getLayout(), biome);
 
-                    createAndAddDoors(temp_room, Grid, i, j);
+                    createAndAddDoors(temp_room, theGrid, rowIndex, columnIndex);
 
                     spawnObjectsFromGrid(temp_room, template);
 
@@ -108,7 +108,6 @@ public class DungeonCrawlerRoomConnectionsGenerator {
                 }
             }
         }
-
         return rooms;
     }
 
@@ -123,35 +122,35 @@ public class DungeonCrawlerRoomConnectionsGenerator {
         };
     }
 
-    private List<Rectangle> getDoorBounds(int[][] grid, int i, int j) {
+    private List<Rectangle> getDoorBounds(int[][] theGrid, int theRowIndex, int theColumnIndex) {
         List<Rectangle> doorBounds = new ArrayList<>();
-        if (i - 2 >= 0 && grid[i - 1][j] == HALLWAY) {
+        if (theRowIndex - 2 >= 0 && theGrid[theRowIndex - 1][theColumnIndex] == HALLWAY) {
             doorBounds.add(new Rectangle((Room.GRID_WIDTH / 2 - 1) * Room.TILE_SIZE, 0, DOOR_WIDTH_HORIZONTAL, DOOR_HEIGHT_HORIZONTAL));
         }
-        if (j + 2 < grid[i].length && grid[i][j + 1] == HALLWAY) {
+        if (theColumnIndex + 2 < theGrid[theRowIndex].length && theGrid[theRowIndex][theColumnIndex + 1] == HALLWAY) {
             doorBounds.add(new Rectangle((Room.GRID_WIDTH - 1) * Room.TILE_SIZE, (Room.GRID_HEIGHT / 2 - 1) * Room.TILE_SIZE, DOOR_WIDTH_VERTICAL, DOOR_HEIGHT_VERTICAL));
         }
-        if (i + 2 < grid.length && grid[i + 1][j] == HALLWAY) {
+        if (theRowIndex + 2 < theGrid.length && theGrid[theRowIndex + 1][theColumnIndex] == HALLWAY) {
             doorBounds.add(new Rectangle((Room.GRID_WIDTH / 2 - 1) * Room.TILE_SIZE, (Room.GRID_HEIGHT - 1) * Room.TILE_SIZE, DOOR_WIDTH_HORIZONTAL, DOOR_HEIGHT_HORIZONTAL));
         }
-        if (j - 2 >= 0 && grid[i][j - 1] == HALLWAY) {
+        if (theColumnIndex - 2 >= 0 && theGrid[theRowIndex][theColumnIndex - 1] == HALLWAY) {
             doorBounds.add(new Rectangle(0, (Room.GRID_HEIGHT / 2 - 1) * Room.TILE_SIZE, DOOR_WIDTH_VERTICAL, DOOR_HEIGHT_VERTICAL));
         }
         return doorBounds;
     }
 
-    private void createAndAddDoors(Room room, int[][] grid, int i, int j) {
-        if (i - 2 >= 0 && grid[i - 1][j] == HALLWAY) {
-            room.addDoor((Door) GameObjectFactory.createGameObject(GameObjectFactory.TYPE_DOOR, (Room.GRID_WIDTH / 2 - 1) * Room.TILE_SIZE, 0, DOOR_WIDTH_HORIZONTAL, DOOR_HEIGHT_HORIZONTAL, (i - 2) * grid.length + j, Door.NORTH));
+    private void createAndAddDoors(Room room, int[][] theGrid, int theRowIndex, int theColumnIndex) {
+        if (theRowIndex - 2 >= 0 && theGrid[theRowIndex - 1][theColumnIndex] == HALLWAY) {
+            room.addDoor((Door) GameObjectFactory.createGameObject(GameObjectFactory.TYPE_DOOR, (Room.GRID_WIDTH / 2 - 1) * Room.TILE_SIZE, 0, DOOR_WIDTH_HORIZONTAL, DOOR_HEIGHT_HORIZONTAL, (theRowIndex - 2) * theGrid.length + theColumnIndex, Door.NORTH));
         }
-        if (j + 2 < grid[i].length && grid[i][j + 1] == HALLWAY) {
-            room.addDoor((Door) GameObjectFactory.createGameObject(GameObjectFactory.TYPE_DOOR, (Room.GRID_WIDTH - 1) * Room.TILE_SIZE, (Room.GRID_HEIGHT / 2 - 1) * Room.TILE_SIZE, DOOR_WIDTH_VERTICAL, DOOR_HEIGHT_VERTICAL, (i) * grid.length + j + 2, Door.EAST));
+        if (theColumnIndex + 2 < theGrid[theRowIndex].length && theGrid[theRowIndex][theColumnIndex + 1] == HALLWAY) {
+            room.addDoor((Door) GameObjectFactory.createGameObject(GameObjectFactory.TYPE_DOOR, (Room.GRID_WIDTH - 1) * Room.TILE_SIZE, (Room.GRID_HEIGHT / 2 - 1) * Room.TILE_SIZE, DOOR_WIDTH_VERTICAL, DOOR_HEIGHT_VERTICAL, (theRowIndex) * theGrid.length + theColumnIndex + 2, Door.EAST));
         }
-        if (i + 2 < grid.length && grid[i + 1][j] == HALLWAY) {
-            room.addDoor((Door) GameObjectFactory.createGameObject(GameObjectFactory.TYPE_DOOR, (Room.GRID_WIDTH / 2 - 1) * Room.TILE_SIZE, (Room.GRID_HEIGHT - 1) * Room.TILE_SIZE, DOOR_WIDTH_HORIZONTAL, DOOR_HEIGHT_HORIZONTAL, (i + 2) * grid.length + j, Door.SOUTH));
+        if (theRowIndex + 2 < theGrid.length && theGrid[theRowIndex + 1][theColumnIndex] == HALLWAY) {
+            room.addDoor((Door) GameObjectFactory.createGameObject(GameObjectFactory.TYPE_DOOR, (Room.GRID_WIDTH / 2 - 1) * Room.TILE_SIZE, (Room.GRID_HEIGHT - 1) * Room.TILE_SIZE, DOOR_WIDTH_HORIZONTAL, DOOR_HEIGHT_HORIZONTAL, (theRowIndex + 2) * theGrid.length + theColumnIndex, Door.SOUTH));
         }
-        if (j - 2 >= 0 && grid[i][j - 1] == HALLWAY) {
-            room.addDoor((Door) GameObjectFactory.createGameObject(GameObjectFactory.TYPE_DOOR, 0, (Room.GRID_HEIGHT / 2 - 1) * Room.TILE_SIZE, DOOR_WIDTH_VERTICAL, DOOR_HEIGHT_VERTICAL, (i) * grid.length + j - 2, Door.WEST));
+        if (theColumnIndex - 2 >= 0 && theGrid[theRowIndex][theColumnIndex - 1] == HALLWAY) {
+            room.addDoor((Door) GameObjectFactory.createGameObject(GameObjectFactory.TYPE_DOOR, 0, (Room.GRID_HEIGHT / 2 - 1) * Room.TILE_SIZE, DOOR_WIDTH_VERTICAL, DOOR_HEIGHT_VERTICAL, (theRowIndex) * theGrid.length + theColumnIndex - 2, Door.WEST));
         }
     }
 
@@ -161,11 +160,11 @@ public class DungeonCrawlerRoomConnectionsGenerator {
             return;
         }
 
-        for (int i = 0; i < spawns.length; i++) {
-            for (int j = 0; j < spawns[i].length; j++) {
-                int spawnType = spawns[i][j];
-                int x = j * Room.TILE_SIZE;
-                int y = i * Room.TILE_SIZE;
+        for (int theRowIndex = 0; theRowIndex < spawns.length; theRowIndex++) {
+            for (int theColumnIndex = 0; theColumnIndex < spawns[theRowIndex].length; theColumnIndex++) {
+                int spawnType = spawns[theRowIndex][theColumnIndex];
+                int x = theColumnIndex * Room.TILE_SIZE;
+                int y = theRowIndex * Room.TILE_SIZE;
 
                 GameObject objectToAdd = switch (spawnType) {
                     case GUARANTEED_POTION -> PotionFactory.createRandomPotion(x, y, Room.TILE_SIZE, Room.TILE_SIZE);
@@ -226,16 +225,51 @@ public class DungeonCrawlerRoomConnectionsGenerator {
         }
     }
 
-    private RoomTemplate selectRoomTemplate(int roomType, int connections) {
-        if (roomType == MONSTER_ROOM && connections > 2) {
-            return roomConfigManager.getRoomTemplate("FOUR_PILLAR_ROOM");
-        } else if (roomType == BLANK_ROOM || roomType == BLANK_ROOM_TO_PILLAR ||
-                roomType == 4 || roomType == 5 || roomType == 6) {
-            String[] roomNames = new String[]{"BASIC_ROOM", "FOUR_PILLAR_ROOM", "RECTANGULAR_CENTER_ROOM"};
-            String randomRoom = roomNames[random.nextInt(roomNames.length)];
-            return roomConfigManager.getRoomTemplate(randomRoom);
-        } else {
-            return roomConfigManager.getRoomTemplate("BASIC_ROOM");
+    private RoomTemplate selectRoomTemplate(int theRoomType, int theConnections, int[][] theGrid, int theRowIndex, int theColumnIndex) {
+        Random random = new Random();
+        String roomTemplate;
+
+        if (theRoomType >= 9 && theRoomType <= 16) {
+            roomTemplate = "RECTANGULAR_CENTER_ROOM";
         }
+        else if (theRoomType >= 2 && theRoomType <= 6) {
+            boolean hasNorth = theRowIndex - 2 >= 0 && theGrid[theRowIndex - 1][theColumnIndex] == HALLWAY;
+            boolean hasSouth = theRowIndex + 2 < theGrid.length && theGrid[theRowIndex + 1][theColumnIndex] == HALLWAY;
+            boolean hasEast = theColumnIndex + 2 < theGrid[theRowIndex].length && theGrid[theRowIndex][theColumnIndex + 1] == HALLWAY;
+            boolean hasWest = theColumnIndex - 2 >= 0 && theGrid[theRowIndex][theColumnIndex - 1] == HALLWAY;
+
+            roomTemplate = switch (theConnections) {
+                case 4 -> "CROSS_HALLWAY";
+                case 3 -> {
+                    if (hasNorth && hasEast && hasWest) yield "T_JUNCTION_NORTH_EAST_WEST";
+                    if (hasSouth && hasEast && hasWest) yield "T_JUNCTION_SOUTH_EAST_WEST";
+                    if (hasNorth && hasSouth && hasEast) yield "T_JUNCTION_NORTH_SOUTH_EAST";
+                    else yield "T_JUNCTION_NORTH_SOUTH_WEST";
+                }
+                case 2 -> {
+                    if (hasNorth && hasSouth) yield "HALLWAY_VERTICAL";
+                    if (hasEast && hasWest) yield "HALLWAY_HORIZONTAL";
+                    if (hasNorth && hasEast) yield "HALLWAY_CORNER_NE";
+                    if (hasNorth && hasWest) yield "HALLWAY_CORNER_NW";
+                    if (hasSouth && hasEast) yield "HALLWAY_CORNER_SE";
+                    else yield "HALLWAY_CORNER_SW";
+                }
+                case 1 -> {
+                    if (hasNorth) yield "DEAD_END_NORTH";
+                    if (hasSouth) yield "DEAD_END_SOUTH";
+                    if (hasEast) yield "DEAD_END_EAST";
+                    else yield "DEAD_END_WEST";
+                }
+                default -> {
+                    String[] randomRoomTemplates = new String[]{"BASIC_ROOM", "FOUR_PILLAR_ROOM"};
+                    yield randomRoomTemplates[random.nextInt(randomRoomTemplates.length)];
+                }
+            };
+        }
+        else {
+            roomTemplate = "BASIC_ROOM";
+        }
+
+        return roomConfigManager.getRoomTemplate(roomTemplate);
     }
 }

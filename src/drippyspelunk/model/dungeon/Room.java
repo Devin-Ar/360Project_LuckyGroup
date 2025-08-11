@@ -32,12 +32,12 @@ public class Room {
     private final Random myRandom = new Random();
 
     public Room(int theRoomID, String theRoomName) {
-        this.myRoomID = theRoomID;
-        this.myRoomName = theRoomName;
-        this.myGameObjects = new ArrayList<>();
-        this.myFloorObjects = new ArrayList<>();
-        this.myDoors = new ArrayList<>();
-        this.myActiveBombs = new ArrayList<>(); // NEW: Initialize the bomb list
+        myRoomID = theRoomID;
+        myRoomName = theRoomName;
+        myGameObjects = new ArrayList<>();
+        myFloorObjects = new ArrayList<>();
+        myDoors = new ArrayList<>();
+        myActiveBombs = new ArrayList<>(); // NEW: Initialize the bomb list
     }
 
     public int getRoomID() {

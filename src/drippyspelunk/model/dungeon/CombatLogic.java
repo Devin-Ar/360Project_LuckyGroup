@@ -18,7 +18,7 @@ import java.util.List;
  *
  * @author David Norman
  * @author Devin Arroyo
- * @version 1.1
+ * @version 1.2
  */
 public class CombatLogic {
 
@@ -293,7 +293,7 @@ public class CombatLogic {
                     myPCS.firePropertyChange("combatMessage", null, result.message);
 
                     // Check if player is defeated
-                    if (myPlayer.isAlive()) {
+                    if (!myPlayer.isAlive()) {
                         System.out.println("Defeat! You have been slain by " + myCurrentCombatEnemy.getName());
                         myPCS.firePropertyChange("combatMessage", null, "Defeat! You have been slain by " + myCurrentCombatEnemy.getName());
                         // Handle game over
