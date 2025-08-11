@@ -6,7 +6,8 @@ import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
  * An example potion that uses the potion factory. Not fully implemented.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @author David Norman
+ * @version 1.1
  */
 public class HealthPotion extends Potion {
     private final int myHealAmount;
@@ -17,7 +18,7 @@ public class HealthPotion extends Potion {
     }
 
     @Override
-    public void applyEffect(Player target) {
-        target.heal(myHealAmount);
+    public void applyEffect(Player theTarget) {
+        theTarget.heal(myHealAmount);
     }
 }

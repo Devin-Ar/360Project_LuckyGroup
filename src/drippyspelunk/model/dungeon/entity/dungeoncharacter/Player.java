@@ -9,7 +9,7 @@ import drippyspelunk.model.database.DatabaseManager;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.8
+ * @version 1.9
  */
 public class Player extends GameObject {
 
@@ -68,12 +68,12 @@ public class Player extends GameObject {
 
         // Load character data from database if specified
         if (theCharacterClassName != null) {
-            DatabaseManager dbManager = DatabaseManager.getInstance();
+            DatabaseManager dbManager = DatabaseManager.getMyInstance();
             myCharacterData = dbManager.getCharacterByName(theCharacterClassName);
 
             if (myCharacterData != null) {
                 initializeFromDatabase();
-                System.out.println("Created " + myCharacterData.getName() + " with " + myMaxHealth + " HP");
+                System.out.println("Created " + myCharacterData.getMyName() + " with " + myMaxHealth + " HP");
             } else {
                 System.err.println("Warning: Character class '" + theCharacterClassName + "' not found. Using defaults.");
                 initializeDefaultStats();

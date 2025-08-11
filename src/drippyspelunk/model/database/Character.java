@@ -4,21 +4,21 @@ package drippyspelunk.model.database;
  * Base character data model representing database character stats
  *
  * @author David Norman
- * @version 1.0
+ * @version 1.1
  */
 public class Character {
-    private int id;
-    private String name;
-    private CharacterType characterType;
-    private String characterClass;
-    private int baseHP;
-    private int baseAttackSpeed;
-    private double baseChanceToHit;
-    private int baseMinDamage;
-    private int baseMaxDamage;
-    private int moveSpeed;
-    private int visionStat;
-    private int level;
+    private int myID;
+    private String myName;
+    private CharacterType myCharacterType;
+    private String myCharacterClass;
+    private int myBaseHP;
+    private int myBaseAttackSpeed;
+    private double myBaseChanceToHit;
+    private int myBaseMinDamage;
+    private int myBaseMaxDamage;
+    private int myMoveSpeed;
+    private int myVisionStat;
+    private int myLevel;
 
     // Constructors
     public Character() {}
@@ -27,55 +27,58 @@ public class Character {
                      int baseHP, int baseAttackSpeed, double baseChanceToHit,
                      int baseMinDamage, int baseMaxDamage, int moveSpeed,
                      int visionStat, int level) {
-        this.name = name;
-        this.characterType = characterType;
-        this.characterClass = characterClass;
-        this.baseHP = baseHP;
-        this.baseAttackSpeed = baseAttackSpeed;
-        this.baseChanceToHit = baseChanceToHit;
-        this.baseMinDamage = baseMinDamage;
-        this.baseMaxDamage = baseMaxDamage;
-        this.moveSpeed = moveSpeed;
-        this.visionStat = visionStat;
-        this.level = level;
+        myName = name;
+        myCharacterType = characterType;
+        myCharacterClass = characterClass;
+        myBaseHP = baseHP;
+        myBaseAttackSpeed = baseAttackSpeed;
+        myBaseChanceToHit = baseChanceToHit;
+        myBaseMinDamage = baseMinDamage;
+        myBaseMaxDamage = baseMaxDamage;
+        myMoveSpeed = moveSpeed;
+        myVisionStat = visionStat;
+        myLevel = level;
     }
 
     // Getters and Setters
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public int getId() { return myID; }
+    public void setId(int theID) { myID = theID; }
 
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    public String getMyName() { return myName; }
+    public void setMyName(String theName) { myName = theName; }
 
-    public CharacterType getCharacterType() { return characterType; }
-    public void setCharacterType(CharacterType characterType) { this.characterType = characterType; }
+    public CharacterType getCharacterType() { return myCharacterType; }
+    public void setCharacterType(CharacterType theCharacterType) {
+        myCharacterType = theCharacterType; }
 
-    public String getCharacterClass() { return characterClass; }
-    public void setCharacterClass(String characterClass) { this.characterClass = characterClass; }
+    public String getCharacterClass() { return myCharacterClass; }
+    public void setCharacterClass(String theCharacterClass) { myCharacterClass = theCharacterClass; }
 
-    public int getBaseHP() { return baseHP; }
-    public void setBaseHP(int baseHP) { this.baseHP = baseHP; }
+    public int getBaseHP() { return myBaseHP; }
+    public void setBaseHP(int theBaseHP) {
+        myBaseHP = theBaseHP;
+    }
 
-    public int getBaseAttackSpeed() { return baseAttackSpeed; }
-    public void setBaseAttackSpeed(int baseAttackSpeed) { this.baseAttackSpeed = baseAttackSpeed; }
+    public int getBaseAttackSpeed() { return myBaseAttackSpeed; }
+    public void setBaseAttackSpeed(int theBaseAttackSpeed) { myBaseAttackSpeed = theBaseAttackSpeed; }
 
-    public double getBaseChanceToHit() { return baseChanceToHit; }
-    public void setBaseChanceToHit(double baseChanceToHit) { this.baseChanceToHit = baseChanceToHit; }
+    public double getBaseChanceToHit() { return myBaseChanceToHit; }
+    public void setBaseChanceToHit(double theBaseChanceToHit) { myBaseChanceToHit = theBaseChanceToHit; }
 
-    public int getBaseMinDamage() { return baseMinDamage; }
-    public void setBaseMinDamage(int baseMinDamage) { this.baseMinDamage = baseMinDamage; }
+    public int getBaseMinDamage() { return myBaseMinDamage; }
+    public void setBaseMinDamage(int theBaseMinDamage) { myBaseMinDamage = theBaseMinDamage; }
 
-    public int getBaseMaxDamage() { return baseMaxDamage; }
-    public void setBaseMaxDamage(int baseMaxDamage) { this.baseMaxDamage = baseMaxDamage; }
+    public int getBaseMaxDamage() { return myBaseMaxDamage; }
+    public void setBaseMaxDamage(int theBaseMaxDamage) { myBaseMaxDamage = theBaseMaxDamage; }
 
-    public int getMoveSpeed() { return moveSpeed; }
-    public void setMoveSpeed(int moveSpeed) { this.moveSpeed = moveSpeed; }
+    public int getMoveSpeed() { return myMoveSpeed; }
+    public void setMoveSpeed(int theMoveSpeed) { myMoveSpeed = theMoveSpeed; }
 
-    public int getVisionStat() { return visionStat; }
-    public void setVisionStat(int visionStat) { this.visionStat = visionStat; }
+    public int getVisionStat() { return myVisionStat; }
+    public void setVisionStat(int theVisionStat) { myVisionStat = theVisionStat; }
 
-    public int getLevel() { return level; }
-    public void setLevel(int level) { this.level = level; }
+    public int getLevel() { return myLevel; }
+    public void setLevel(int theLevel) { myLevel = theLevel; }
 
     public enum CharacterType {
         PLAYER, ENEMY
@@ -84,6 +87,6 @@ public class Character {
     @Override
     public String toString() {
         return String.format("Character{id=%d, name='%s', type=%s, class='%s', level=%d}",
-                id, name, characterType, characterClass, level);
+                myID, myName, myCharacterType, myCharacterClass, myLevel);
     }
 }

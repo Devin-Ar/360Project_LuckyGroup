@@ -21,13 +21,14 @@ import java.util.Random;
  *
  * @author Devin Arroyo
  * @author Mark Malyshev
- * @version 1.7
+ * @author David Norman
+ * @version 1.8
  */
 public class DungeonCrawlerRoomConnectionsGenerator {
 
-    private final Random random = new Random();
-    private final DatabaseManager dbManager;
-    private final RoomConfigManager roomConfigManager;
+    private final Random myRandom = new Random();
+    private final DatabaseManager myDBManager;
+    private final RoomConfigManager myRoomConfigManager;
 
     // Grid values
     private static final int EMPTY_CELL = 0;
@@ -69,8 +70,8 @@ public class DungeonCrawlerRoomConnectionsGenerator {
     private static final int ROOM_GRID_WIDTH = 15;
 
     public DungeonCrawlerRoomConnectionsGenerator() {
-        this.dbManager = DatabaseManager.getInstance();
-        this.roomConfigManager = RoomConfigManager.getInstance();
+        myDBManager = DatabaseManager.getMyInstance();
+        myRoomConfigManager = RoomConfigManager.getInstance();
     }
 
     public Map<Integer, Room> createDungeonFromGrid(int[][] theGrid) {
@@ -169,46 +170,46 @@ public class DungeonCrawlerRoomConnectionsGenerator {
                 GameObject objectToAdd = switch (spawnType) {
                     case GUARANTEED_POTION -> PotionFactory.createRandomPotion(x, y, Room.TILE_SIZE, Room.TILE_SIZE);
                     case GUARANTEED_ENEMY -> {
-                        Character enemyTemplate = dbManager.getRandomEnemy();
+                        Character enemyTemplate = myDBManager.getRandomEnemy();
                         yield (enemyTemplate != null) ? new Enemy(x, y, ENEMY_WIDTH, ENEMY_HEIGHT, enemyTemplate) : null;
                     }
                     case GUARANTEED_CHEST -> GameObjectFactory.createGameObject(GameObjectFactory.TYPE_CHEST, x, y, 32, 32);
                     case RANDOM_POTION -> {
-                        if (random.nextInt(100) < theRoomTemplate.getPotionChance()) {
+                        if (myRandom.nextInt(100) < theRoomTemplate.getPotionChance()) {
                             yield PotionFactory.createRandomPotion(x, y, Room.TILE_SIZE, Room.TILE_SIZE);
                         }
                         yield null;
                     }
                     case RANDOM_ENEMY -> {
-                        if (random.nextInt(100) < theRoomTemplate.getEnemyChance()) {
-                            Character randomEnemyTemplate = dbManager.getRandomEnemy();
+                        if (myRandom.nextInt(100) < theRoomTemplate.getEnemyChance()) {
+                            Character randomEnemyTemplate = myDBManager.getRandomEnemy();
                             yield (randomEnemyTemplate != null) ? new Enemy(x, y, ENEMY_WIDTH, ENEMY_HEIGHT, randomEnemyTemplate) : null;
                         }
                         yield null;
                     }
                     case RANDOM_CHEST -> {
-                        if (random.nextInt(100) < theRoomTemplate.getChestChance()) {
+                        if (myRandom.nextInt(100) < theRoomTemplate.getChestChance()) {
                             yield GameObjectFactory.createGameObject(GameObjectFactory.TYPE_CHEST, x, y, 32, 32);
                         }
                         yield null;
                     }
                     case GUARANTEED_BOMB -> GameObjectFactory.createGameObject(GameObjectFactory.TYPE_BOMB, x, y, 32, 32);
                     case RANDOM_BOMB -> {
-                        if (random.nextInt(100) < theRoomTemplate.getBombChance()) {
+                        if (myRandom.nextInt(100) < theRoomTemplate.getBombChance()) {
                             yield GameObjectFactory.createGameObject(GameObjectFactory.TYPE_BOMB, x, y, 32, 32);
                         }
                         yield null;
                     }
-                    case GUARANTEED_TRAP -> GameObjectFactory.createGameObject(GameObjectFactory.TYPE_TRAP, x, y, 32, 32, random.nextInt(7) + 1);
+                    case GUARANTEED_TRAP -> GameObjectFactory.createGameObject(GameObjectFactory.TYPE_TRAP, x, y, 32, 32, myRandom.nextInt(7) + 1);
                     case RANDOM_TRAP -> {
-                        if (random.nextInt(100) < theRoomTemplate.getTrapChance()) {
-                            yield GameObjectFactory.createGameObject(GameObjectFactory.TYPE_TRAP, x, y, 32, 32, random.nextInt(7) + 1);
+                        if (myRandom.nextInt(100) < theRoomTemplate.getTrapChance()) {
+                            yield GameObjectFactory.createGameObject(GameObjectFactory.TYPE_TRAP, x, y, 32, 32, myRandom.nextInt(7) + 1);
                         }
                         yield null;
                     }
                     case GUARANTEED_BREAKABLE_WALL -> GameObjectFactory.createGameObject(GameObjectFactory.TYPE_BREAKABLE_WALL, x, y, 32, 32);
                     case RANDOM_BREAKABLE_WALL -> {
-                        if (random.nextInt(100) < theRoomTemplate.getBreakableWallChance()) {
+                        if (myRandom.nextInt(100) < theRoomTemplate.getBreakableWallChance()) {
                             yield GameObjectFactory.createGameObject(GameObjectFactory.TYPE_BREAKABLE_WALL, x, y, 32, 32);
                         }
                         yield null;
@@ -270,6 +271,6 @@ public class DungeonCrawlerRoomConnectionsGenerator {
             roomTemplate = "BASIC_ROOM";
         }
 
-        return roomConfigManager.getRoomTemplate(roomTemplate);
+        return myRoomConfigManager.getRoomTemplate(roomTemplate);
     }
 }

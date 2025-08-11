@@ -8,7 +8,8 @@ import java.awt.*;
  * designed to be displayed on top of other layers in a JLayeredPane for the Dungeon Crawler.
  *
  * @author Devin Arroyo
- * @version 1.1
+ * @author David Norman
+ * @version 1.2
  */
 public class DungeonOverlayPanel extends JPanel { // Class name changed
 
@@ -69,10 +70,10 @@ public class DungeonOverlayPanel extends JPanel { // Class name changed
     }
 
     @Override
-    protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
+    protected void paintComponent(Graphics theGraphics) {
+        super.paintComponent(theGraphics);
 
-        Graphics2D g2d = (Graphics2D) g.create();
+        Graphics2D g2d = (Graphics2D) theGraphics.create();
 
         // Gradient Background
         Color startColor = new Color(0, 0, 0, 255);

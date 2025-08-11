@@ -17,7 +17,7 @@ import java.util.List;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 2.2
+ * @version 2.3
  */
 public class PlayerInformationPanel extends JPanel implements PropertyChangeListener {
 
@@ -259,47 +259,47 @@ public class PlayerInformationPanel extends JPanel implements PropertyChangeList
     }
 
     @Override
-    protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
+    protected void paintComponent(Graphics theGraphics) {
+        super.paintComponent(theGraphics);
 
         if (myLogic == null) {
             return;
         }
 
         // Set larger font for main player info
-        g.setFont(new Font("Arial", Font.BOLD, 12));
-        g.setColor(Color.WHITE);
+        theGraphics.setFont(new Font("Arial", Font.BOLD, 12));
+        theGraphics.setColor(Color.WHITE);
 
         int y = 20;
-        g.drawString("Player Info", 10, y);
+        theGraphics.drawString("Player Info", 10, y);
         y += 25;
 
         if (myLogic.getPlayer() != null) {
             // Show character name in larger text if available
             String characterName = myLogic.getSelectedCharacterName();
             if (characterName != null && !characterName.trim().isEmpty()) {
-                g.setFont(new Font("Arial", Font.BOLD, 14)); // Even larger for character name
-                g.setColor(Color.CYAN);
-                g.drawString(characterName, 10, y);
+                theGraphics.setFont(new Font("Arial", Font.BOLD, 14)); // Even larger for character name
+                theGraphics.setColor(Color.CYAN);
+                theGraphics.drawString(characterName, 10, y);
                 y += 20;
             }
 
             // Use larger font for main stats
-            g.setFont(new Font("Arial", Font.BOLD, 12));
+            theGraphics.setFont(new Font("Arial", Font.BOLD, 12));
 
             // Show health
-            g.setColor(Color.WHITE);
-            g.drawString("Health: " + myLogic.getPlayer().getHealth() + "/" +
+            theGraphics.setColor(Color.WHITE);
+            theGraphics.drawString("Health: " + myLogic.getPlayer().getHealth() + "/" +
                     myLogic.getPlayer().getMaxHealth(), 10, y);
             y += 18;
 
             // Draw health bar
-            drawHealthBar(g, 10, y, myLogic.getPlayer().getHealth(), myLogic.getPlayer().getMaxHealth());
+            drawHealthBar(theGraphics, 10, y, myLogic.getPlayer().getHealth(), myLogic.getPlayer().getMaxHealth());
             y += 20; // Extra space for the health bar
 
             // Show player level
             int playerLevel = myLogic.getPlayer().getLevel();
-            g.drawString("Level: " + playerLevel, 10, y);
+            theGraphics.drawString("Level: " + playerLevel, 10, y);
             y += 18;
 
             // Show experience with progress to next level
@@ -308,93 +308,93 @@ public class PlayerInformationPanel extends JPanel implements PropertyChangeList
             int expToNext = expNeededForNextLevel - currentExp;
 
             if (expToNext > 0) {
-                g.drawString("EXP: " + currentExp + "/" + expNeededForNextLevel, 10, y);
+                theGraphics.drawString("EXP: " + currentExp + "/" + expNeededForNextLevel, 10, y);
                 y += 18;
-                g.setFont(new Font("Arial", Font.PLAIN, 10)); // Smaller for the progress text
-                g.setColor(Color.LIGHT_GRAY);
-                g.drawString("(" + expToNext + " to next level)", 10, y);
+                theGraphics.setFont(new Font("Arial", Font.PLAIN, 10)); // Smaller for the progress text
+                theGraphics.setColor(Color.LIGHT_GRAY);
+                theGraphics.drawString("(" + expToNext + " to next level)", 10, y);
                 y += 15;
             } else {
-                g.drawString("EXP: " + currentExp + " (Ready to level!)", 10, y);
+                theGraphics.drawString("EXP: " + currentExp + " (Ready to level!)", 10, y);
                 y += 18;
             }
 
             y += 5; // Add some spacing before additional stats
 
             // Show additional player statistics
-            g.setFont(new Font("Arial", Font.BOLD, 12));
-            g.setColor(Color.WHITE);
+            theGraphics.setFont(new Font("Arial", Font.BOLD, 12));
+            theGraphics.setColor(Color.WHITE);
 
             // Attack Speed
-            g.drawString("Attack Speed: " + myLogic.getPlayer().getAttackSpeed(), 10, y);
+            theGraphics.drawString("Attack Speed: " + myLogic.getPlayer().getAttackSpeed(), 10, y);
             y += 18;
 
             // Move Speed
-            g.drawString("Move Speed: " + myLogic.getPlayer().getMoveSpeed(), 10, y);
+            theGraphics.drawString("Move Speed: " + myLogic.getPlayer().getMoveSpeed(), 10, y);
             y += 18;
 
             // Vision Range
-            g.drawString("Vision: " + myLogic.getPlayer().getVisionRange(), 10, y);
+            theGraphics.drawString("Vision: " + myLogic.getPlayer().getVisionRange(), 10, y);
             y += 18;
 
             y += 10; // Add some spacing
 
             // Show inventory usage instructions (smaller text)
-            g.setFont(new Font("Arial", Font.PLAIN, 10));
+            theGraphics.setFont(new Font("Arial", Font.PLAIN, 10));
             if (myLogic.isInCombat()) {
-                g.setColor(Color.YELLOW);
-                g.drawString("Click items to use in combat", 10, y);
+                theGraphics.setColor(Color.YELLOW);
+                theGraphics.drawString("Click items to use in combat", 10, y);
             } else {
-                g.setColor(Color.LIGHT_GRAY);
-                g.drawString("Click potions to heal", 10, y);
+                theGraphics.setColor(Color.LIGHT_GRAY);
+                theGraphics.drawString("Click potions to heal", 10, y);
             }
         }
 
         // Show inventory count
         if (myLogic.getInventory() != null) {
             y += 15;
-            g.setFont(new Font("Arial", Font.PLAIN, 10));
-            g.setColor(Color.WHITE);
-            g.drawString("Items: " + myLogic.getInventory().getSize() + "/" + myLogic.getInventory().getCapacity(), 10, y);
+            theGraphics.setFont(new Font("Arial", Font.PLAIN, 10));
+            theGraphics.setColor(Color.WHITE);
+            theGraphics.drawString("Items: " + myLogic.getInventory().getSize() + "/" + myLogic.getInventory().getCapacity(), 10, y);
         }
     }
 
     /**
      * Draws a visual health bar
      */
-    private void drawHealthBar(Graphics g, int x, int y, int currentHealth, int maxHealth) {
+    private void drawHealthBar(Graphics theGraphics, int theX, int theY, int theCurrentHealth, int theMaxHealth) {
         int barWidth = 120; // Width of the health bar
         int barHeight = 8;  // Height of the health bar
 
         // Draw background (empty health)
-        g.setColor(Color.DARK_GRAY);
-        g.fillRect(x, y, barWidth, barHeight);
+        theGraphics.setColor(Color.DARK_GRAY);
+        theGraphics.fillRect(theX, theY, barWidth, barHeight);
 
         // Draw current health
-        if (maxHealth > 0) {
-            int healthWidth = (int) ((double) currentHealth / maxHealth * barWidth);
+        if (theMaxHealth > 0) {
+            int healthWidth = (int) ((double) theCurrentHealth / theMaxHealth * barWidth);
 
             // Choose color based on health percentage
-            double healthPercent = (double) currentHealth / maxHealth;
+            double healthPercent = (double) theCurrentHealth / theMaxHealth;
             if (healthPercent > 0.6) {
-                g.setColor(Color.GREEN);
+                theGraphics.setColor(Color.GREEN);
             } else if (healthPercent > 0.3) {
-                g.setColor(Color.YELLOW);
+                theGraphics.setColor(Color.YELLOW);
             } else {
-                g.setColor(Color.RED);
+                theGraphics.setColor(Color.RED);
             }
 
-            g.fillRect(x, y, healthWidth, barHeight);
+            theGraphics.fillRect(theX, theY, healthWidth, barHeight);
         }
 
         // Draw border
-        g.setColor(Color.WHITE);
-        g.drawRect(x, y, barWidth, barHeight);
+        theGraphics.setColor(Color.WHITE);
+        theGraphics.drawRect(theX, theY, barWidth, barHeight);
     }
 
     @Override
-    public void propertyChange(PropertyChangeEvent evt) {
-        if ("inventoryChanged".equals(evt.getPropertyName())) {
+    public void propertyChange(PropertyChangeEvent theEvent) {
+        if ("inventoryChanged".equals(theEvent.getPropertyName())) {
             SwingUtilities.invokeLater(this::updateInventoryDisplay);
         }
     }

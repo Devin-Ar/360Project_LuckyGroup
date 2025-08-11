@@ -12,7 +12,8 @@ import java.util.Random;
  * A factory class for creating various Potion instances.
  *
  * @author Devin Arroyo
- * @version 1.1
+ * @author David Norman
+ * @version 1.2
  */
 public class PotionFactory {
 
@@ -21,7 +22,7 @@ public class PotionFactory {
     public static final String TYPE_SPEED = "speed";
     public static final String TYPE_MYSTERY = "mystery";
 
-    private static final Random RANDOM = new Random();
+    private static final Random myRandom = new Random();
 
     public static Potion createPotion(
             String theType,
@@ -62,11 +63,11 @@ public class PotionFactory {
     }
 
     public static Potion createRandomPotion(int theX, int theY, int theWidth, int theHeight) {
-        int potionType = RANDOM.nextInt(4);
+        int potionType = myRandom.nextInt(4);
 
         return switch (potionType) {
             case 0 -> createPotion(TYPE_HEALING, theX, theY, theWidth, theHeight, 50);
-            case 1 -> createPotion(TYPE_POISON, theX, theY, theWidth, theHeight, RANDOM.nextInt(20) + 1);
+            case 1 -> createPotion(TYPE_POISON, theX, theY, theWidth, theHeight, myRandom.nextInt(20) + 1);
             case 2 -> createPotion(TYPE_SPEED, theX, theY, theWidth, theHeight, 600, 1.5);
             case 3 -> createPotion(TYPE_MYSTERY, theX, theY, theWidth, theHeight);
             default -> null;

@@ -35,7 +35,7 @@ import java.util.Random;
  * @author Devin Arroyo
  * @author Mark Malyshev
  * @author David Norman
- * @version 1.17
+ * @version 1.18
  */
 public class DungeonCrawlerLogic {
 
@@ -95,7 +95,7 @@ public class DungeonCrawlerLogic {
 
         // Initialize database components
         try {
-            myDatabaseManager = DatabaseManager.getInstance();
+            myDatabaseManager = DatabaseManager.getMyInstance();
             System.out.println("Database integration initialized successfully");
         } catch (Exception e) {
             System.err.println("Warning: Database integration failed: " + e.getMessage());
@@ -183,7 +183,7 @@ public class DungeonCrawlerLogic {
 
         if (mySelectedPlayerCharacter != null) {
             myPlayer = Player.createFromCharacterData(spawnPoint.x, spawnPoint.y, mySelectedPlayerCharacter);
-            System.out.println("Created " + mySelectedPlayerCharacter.getName() + " (" +
+            System.out.println("Created " + mySelectedPlayerCharacter.getMyName() + " (" +
                     mySelectedPlayerCharacter.getCharacterClass() + ") with " +
                     myPlayer.getMaxHealth() + " HP and " + myPlayer.getMoveSpeed() + " speed");
         } else {
@@ -638,7 +638,7 @@ public class DungeonCrawlerLogic {
 
     public String getSelectedCharacterName() {
         if (mySelectedPlayerCharacter != null) {
-            return mySelectedPlayerCharacter.getName();
+            return mySelectedPlayerCharacter.getMyName();
         }
         return null;
     }

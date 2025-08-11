@@ -6,7 +6,8 @@ import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
  * A potion that gives the player a temporary speed boost.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @author David Norman
+ * @version 1.1
  */
 public class SpeedPotion extends Potion {
     private final int myDurationInTicks;
@@ -20,7 +21,7 @@ public class SpeedPotion extends Potion {
     }
 
     @Override
-    public void applyEffect(Player target) {
-        target.setSpeedBoost(true, mySpeedMultiplier, myDurationInTicks);
+    public void applyEffect(Player theTarget) {
+        theTarget.setSpeedBoost(true, mySpeedMultiplier, myDurationInTicks);
     }
 }

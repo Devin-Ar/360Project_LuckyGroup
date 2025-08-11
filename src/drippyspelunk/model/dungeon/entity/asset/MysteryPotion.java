@@ -8,38 +8,39 @@ import java.util.Random;
  * A potion that applies a random effect, which can be beneficial or harmful.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @author David Norman
+ * @version 1.1
  */
 public class MysteryPotion extends Potion {
-    private static final Random RANDOM = new Random();
+    private static final Random myRandom = new Random();
 
     public MysteryPotion(int theX, int theY, int theWidth, int theHeight) {
         super(theX, theY, theWidth, theHeight, "A potion with a random, unknown effect.");
     }
 
     @Override
-    public void applyEffect(Player target) {
-        int effectChoice = RANDOM.nextInt(5);
+    public void applyEffect(Player theTarget) {
+        int effectChoice = myRandom.nextInt(5);
         switch (effectChoice) {
             case 0 -> {
                 System.out.println("Mystery Potion: Healing");
-                new HealthPotion(0, 0, 0, 0, 50).applyEffect(target);
+                new HealthPotion(0, 0, 0, 0, 50).applyEffect(theTarget);
             }
             case 1 -> {
                 System.out.println("Mystery Potion: Poison");
-                new PoisonPotion(0, 0, 0, 0, 25).applyEffect(target);
+                new PoisonPotion(0, 0, 0, 0, 25).applyEffect(theTarget);
             }
             case 2 -> {
                 System.out.println("Mystery Potion: Speed Boost");
-                new SpeedPotion(0, 0, 0, 0, 60, 1.5).applyEffect(target);
+                new SpeedPotion(0, 0, 0, 0, 60, 1.5).applyEffect(theTarget);
             }
             case 3 -> {
                 System.out.println("Mystery Potion: Slowness");
-                target.setSlowed(true, 60);
+                theTarget.setSlowed(true, 60);
             }
             case 4 -> {
                 System.out.println("Mystery Potion: Instant Death... Don't eat stuff off the floor");
-                target.takeDamage(target.getHealth());
+                theTarget.takeDamage(theTarget.getHealth());
             }
         }
     }

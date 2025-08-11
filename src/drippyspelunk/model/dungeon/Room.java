@@ -16,7 +16,8 @@ import java.util.Random;
  * A class representing a room.
  *
  * @author Devin Arroyo
- * @version 2.0
+ * @author David Norman
+ * @version 2.1
  */
 public class Room {
     public static final int TILE_SIZE = 32;
@@ -120,8 +121,8 @@ public class Room {
         return new Point(x, y);
     }
 
-    private boolean isPositionOccupied(int x, int y, int theWidth, int theHeight) {
-        Rectangle newObjectBounds = new Rectangle(x, y, theWidth, theHeight);
+    private boolean isPositionOccupied(int theX, int theY, int theWidth, int theHeight) {
+        Rectangle newObjectBounds = new Rectangle(theX, theY, theWidth, theHeight);
         for (GameObject object : getGameObjects()) {
             if (newObjectBounds.intersects(object.getBounds())) {
                 return true;

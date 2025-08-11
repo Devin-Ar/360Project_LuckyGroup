@@ -16,7 +16,7 @@ import java.beans.PropertyChangeListener;
  * Inventory is now handled by the PlayerInformationPanel.
  *
  * @author David Norman
- * @version 1.2
+ * @version 1.3
  */
 public class CombatOverlay extends JPanel {
 
@@ -107,13 +107,13 @@ public class CombatOverlay extends JPanel {
         myCombatMessageLabel.setBorder(BorderFactory.createEmptyBorder(5 * myGuiScale, 10 * myGuiScale, 5 * myGuiScale, 10 * myGuiScale));
     }
 
-    private void styleButton(JButton button, Color color) {
-        button.setBackground(color);
-        button.setForeground(Color.WHITE);
-        button.setFont(new Font("Arial", Font.BOLD, Math.max(1, 10 * myGuiScale)));
-        button.setBorder(BorderFactory.createRaisedBevelBorder());
-        button.setFocusPainted(false);
-        button.setOpaque(true);
+    private void styleButton(JButton theButton, Color theColor) {
+        theButton.setBackground(theColor);
+        theButton.setForeground(Color.WHITE);
+        theButton.setFont(new Font("Arial", Font.BOLD, Math.max(1, 10 * myGuiScale)));
+        theButton.setBorder(BorderFactory.createRaisedBevelBorder());
+        theButton.setFocusPainted(false);
+        theButton.setOpaque(true);
     }
 
     private void setupLayout() {
@@ -145,14 +145,14 @@ public class CombatOverlay extends JPanel {
     }
 
     @Override
-    protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
+    protected void paintComponent(Graphics theGraphics) {
+        super.paintComponent(theGraphics);
 
         if (!myLogic.isInCombat()) {
             return;
         }
 
-        Graphics2D g2d = (Graphics2D) g.create();
+        Graphics2D g2d = (Graphics2D) theGraphics.create();
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
         // Draw lighter semi-transparent background to slightly darken the dungeon
@@ -164,7 +164,7 @@ public class CombatOverlay extends JPanel {
         g2d.dispose();
     }
 
-    private void drawHealthBars(Graphics2D g2d) {
+    private void drawHealthBars(Graphics2D theGraphics) {
         Player player = myLogic.getPlayer();
         Enemy enemy = myLogic.getCurrentCombatEnemy();
 
@@ -183,14 +183,14 @@ public class CombatOverlay extends JPanel {
         // Draw player health bar
         int playerRenderX = (COMBAT_PLAYER_X - CHARACTER_WIDTH / 2) * myGuiScale;
         int playerRenderY = COMBAT_PLAYER_Y * myGuiScale - globalYOffset;
-        drawHealthBar(g2d, playerRenderX, playerRenderY + HEALTH_BAR_OFFSET_Y * myGuiScale,
+        drawHealthBar(theGraphics, playerRenderX, playerRenderY + HEALTH_BAR_OFFSET_Y * myGuiScale,
                 player.getHealth(), player.getMaxHealth(), PLAYER_HEALTH_COLOR, playerName);
 
         // Draw enemy health bar
         int enemyRenderX = (COMBAT_ENEMY_X - CHARACTER_WIDTH / 2) * myGuiScale + (CHARACTER_WIDTH * myGuiScale) / 2;
         int enemyRenderY = COMBAT_ENEMY_Y * myGuiScale - globalYOffset;
 
-        drawHealthBar(g2d, enemyRenderX, enemyRenderY + HEALTH_BAR_OFFSET_Y * myGuiScale,
+        drawHealthBar(theGraphics, enemyRenderX, enemyRenderY + HEALTH_BAR_OFFSET_Y * myGuiScale,
                 enemy.getHealth(), enemy.getMaxHealth(), ENEMY_HEALTH_COLOR, enemy.getName());
     }
 
@@ -198,15 +198,15 @@ public class CombatOverlay extends JPanel {
      * Gets the display name for the player character.
      * Uses the character's actual name from the database if available.
      */
-    private String getPlayerDisplayName(Player player) {
-        if (player == null) {
+    private String getPlayerDisplayName(Player thePlayer) {
+        if (thePlayer == null) {
             return "Player";
         }
 
         // Try to get the character name from the player's character data
         // Since Player has myCharacterData field, we need to access it through a getter method
         // or use the character class name which is available
-        String characterClass = player.getCharacterClass();
+        String characterClass = thePlayer.getCharacterClass();
 
         // If we have character class info, and it's not the default, use it
         if (characterClass != null && !characterClass.trim().isEmpty() && !characterClass.equals("Adventurer")) {
@@ -226,54 +226,54 @@ public class CombatOverlay extends JPanel {
         return "Player";
     }
 
-    private void drawHealthBar(Graphics2D g2d, int x, int y, int currentHealth, int maxHealth,
-                               Color healthColor, String name) {
+    private void drawHealthBar(Graphics2D theGraphics, int theX, int theY, int theCurrentHealth, int theMaxHealth,
+                               Color theHealthColor, String theName) {
         int barWidth = HEALTH_BAR_WIDTH * myGuiScale;
         int barHeight = HEALTH_BAR_HEIGHT * myGuiScale;
 
         // Center the health bar above the character
-        int barX = x - barWidth / 2;
-        int barY = y;
+        int barX = theX - barWidth / 2;
+        int barY = theY;
 
         // Draw background
-        g2d.setColor(HEALTH_BAR_BACKGROUND);
-        g2d.fillRect(barX, barY, barWidth, barHeight);
+        theGraphics.setColor(HEALTH_BAR_BACKGROUND);
+        theGraphics.fillRect(barX, barY, barWidth, barHeight);
 
         // Draw health
-        if (maxHealth > 0) {
-            int healthWidth = (int) ((double) currentHealth / maxHealth * barWidth);
-            g2d.setColor(healthColor);
-            g2d.fillRect(barX, barY, healthWidth, barHeight);
+        if (theMaxHealth > 0) {
+            int healthWidth = (int) ((double) theCurrentHealth / theMaxHealth * barWidth);
+            theGraphics.setColor(theHealthColor);
+            theGraphics.fillRect(barX, barY, healthWidth, barHeight);
         }
 
         // Draw border
-        g2d.setColor(Color.WHITE);
-        g2d.drawRect(barX, barY, barWidth, barHeight);
+        theGraphics.setColor(Color.WHITE);
+        theGraphics.drawRect(barX, barY, barWidth, barHeight);
 
         // Draw name
         int fontSize = Math.max(8, 10 * myGuiScale);
-        g2d.setFont(new Font("Arial", Font.BOLD, fontSize));
-        FontMetrics fm = g2d.getFontMetrics();
-        int nameWidth = fm.stringWidth(name);
+        theGraphics.setFont(new Font("Arial", Font.BOLD, fontSize));
+        FontMetrics fm = theGraphics.getFontMetrics();
+        int nameWidth = fm.stringWidth(theName);
         int nameX = barX + (barWidth - nameWidth) / 2;
         int nameY = barY - Math.max(2, 3 * myGuiScale);
 
         // Draw name with outline for visibility
-        g2d.setColor(Color.BLACK);
-        g2d.drawString(name, nameX + 1, nameY + 1);
-        g2d.setColor(Color.WHITE);
-        g2d.drawString(name, nameX, nameY);
+        theGraphics.setColor(Color.BLACK);
+        theGraphics.drawString(theName, nameX + 1, nameY + 1);
+        theGraphics.setColor(Color.WHITE);
+        theGraphics.drawString(theName, nameX, nameY);
 
         // Draw health text
-        String healthText = currentHealth + "/" + maxHealth;
+        String healthText = theCurrentHealth + "/" + theMaxHealth;
         int healthTextWidth = fm.stringWidth(healthText);
         int healthTextX = barX + (barWidth - healthTextWidth) / 2;
         int healthTextY = barY + barHeight + Math.max(10, 12 * myGuiScale);
 
-        g2d.setColor(Color.BLACK);
-        g2d.drawString(healthText, healthTextX + 1, healthTextY + 1);
-        g2d.setColor(Color.WHITE);
-        g2d.drawString(healthText, healthTextX, healthTextY);
+        theGraphics.setColor(Color.BLACK);
+        theGraphics.drawString(healthText, healthTextX + 1, healthTextY + 1);
+        theGraphics.setColor(Color.WHITE);
+        theGraphics.drawString(healthText, healthTextX, healthTextY);
     }
 
     @Override
