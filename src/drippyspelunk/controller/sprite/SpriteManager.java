@@ -10,7 +10,7 @@ import javax.imageio.ImageIO;
  * Manages all sprite loadings for the application.
  *
  * @author Devin Arroyo
- * @version 1.3
+ * @version 1.4
  */
 public final class SpriteManager {
 
@@ -72,6 +72,7 @@ public final class SpriteManager {
         new SpriteBuilder().setIdentifier("poison_potion").setPath(SPRITES_PATH + "poison_potion.png").load();
         new SpriteBuilder().setIdentifier("speed_potion").setPath(SPRITES_PATH + "speed_potion.png").load();
         new SpriteBuilder().setIdentifier("mystery_potion").setPath(SPRITES_PATH + "mystery_potion.png").load();
+        new SpriteBuilder().setIdentifier("vision_potion").setPath(SPRITES_PATH + "vision_potion.png").load();
 
         new SpriteBuilder().setIdentifier("chest_closed").setPath(SPRITES_PATH + "chest_closed.png").load();
         new SpriteBuilder().setIdentifier("chest_open").setPath(SPRITES_PATH + "chest_open.png").load();

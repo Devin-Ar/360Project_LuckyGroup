@@ -20,7 +20,7 @@ public class MysteryPotion extends Potion {
 
     @Override
     public void applyEffect(Player theTarget) {
-        int effectChoice = myRandom.nextInt(5);
+        int effectChoice = myRandom.nextInt(7);
         switch (effectChoice) {
             case 0 -> {
                 System.out.println("Mystery Potion: Healing");
@@ -41,6 +41,14 @@ public class MysteryPotion extends Potion {
             case 4 -> {
                 System.out.println("Mystery Potion: Instant Death... Don't eat stuff off the floor");
                 theTarget.takeDamage(theTarget.getHealth());
+            }
+            case 5 -> {
+                System.out.println("Mystery Potion: Vision Boost");
+                new VisionPotion(0, 0, 0, 0, 60, 1.5).applyEffect(theTarget);
+            }
+            case 6 -> {
+                System.out.println("Mystery Potion: Blindness");
+                theTarget.setBlinded(true, 60);
             }
         }
     }

@@ -35,7 +35,7 @@ import java.util.Random;
  * @author Devin Arroyo
  * @author Mark Malyshev
  * @author David Norman
- * @version 1.18
+ * @version 1.19
  */
 public class DungeonCrawlerLogic {
 
@@ -211,6 +211,12 @@ public class DungeonCrawlerLogic {
         }
         if (myPlayer.isSlowed()) {
             myPlayer.tickSlow();
+        }
+        if (myPlayer.isVisionBoostActive()) {
+            myPlayer.tickVisionBoost();
+        }
+        if (myPlayer.isBlinded()) {
+            myPlayer.tickBlind();
         }
 
         List<GameObject> objectsToRemove = new ArrayList<>();
@@ -608,6 +614,11 @@ public class DungeonCrawlerLogic {
             item.applyEffect(myPlayer);
             myInventory.remove(item);
             System.out.println("Used Mystery Potion. Something happened... but what?");
+            myPCS.firePropertyChange(INVENTORY_CHANGED_PROPERTY, null, myInventory);
+        } else if (itemType.equals("VisionPotion")) {
+            item.applyEffect(myPlayer);
+            myInventory.remove(item);
+            System.out.println("Used Mystery Potion. Player can see farther for some time.");
             myPCS.firePropertyChange(INVENTORY_CHANGED_PROPERTY, null, myInventory);
         } else if (itemType.equals("Bomb")) {
             placeBomb();
