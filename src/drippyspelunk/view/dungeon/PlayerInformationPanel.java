@@ -17,7 +17,7 @@ import java.util.List;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 2.1
+ * @version 2.2
  */
 public class PlayerInformationPanel extends JPanel implements PropertyChangeListener {
 
@@ -199,6 +199,12 @@ public class PlayerInformationPanel extends JPanel implements PropertyChangeList
             case "HealthPotion":
             case "Potion":
                 return Color.RED;
+            case "SpeedPotion":
+                return Color.CYAN;
+            case "MysteryPotion":
+                return Color.GRAY;
+            case "PoisonPotion":
+                return Color.GREEN;
             case "Bomb":
                 return Color.BLACK;
             default:
@@ -211,6 +217,12 @@ public class PlayerInformationPanel extends JPanel implements PropertyChangeList
             case "HealthPotion":
             case "Potion":
                 return "HP";
+            case "SpeedPotion":
+                return "SPD";
+            case "MysteryPotion":
+                return "MYS";
+            case "PoisonPotion":
+                return "P";
             case "Bomb":
                 return "B";
             default:
@@ -281,6 +293,10 @@ public class PlayerInformationPanel extends JPanel implements PropertyChangeList
                     myLogic.getPlayer().getMaxHealth(), 10, y);
             y += 18;
 
+            // Draw health bar
+            drawHealthBar(g, 10, y, myLogic.getPlayer().getHealth(), myLogic.getPlayer().getMaxHealth());
+            y += 20; // Extra space for the health bar
+
             // Show player level
             int playerLevel = myLogic.getPlayer().getLevel();
             g.drawString("Level: " + playerLevel, 10, y);
@@ -341,6 +357,39 @@ public class PlayerInformationPanel extends JPanel implements PropertyChangeList
             g.setColor(Color.WHITE);
             g.drawString("Items: " + myLogic.getInventory().getSize() + "/" + myLogic.getInventory().getCapacity(), 10, y);
         }
+    }
+
+    /**
+     * Draws a visual health bar
+     */
+    private void drawHealthBar(Graphics g, int x, int y, int currentHealth, int maxHealth) {
+        int barWidth = 120; // Width of the health bar
+        int barHeight = 8;  // Height of the health bar
+
+        // Draw background (empty health)
+        g.setColor(Color.DARK_GRAY);
+        g.fillRect(x, y, barWidth, barHeight);
+
+        // Draw current health
+        if (maxHealth > 0) {
+            int healthWidth = (int) ((double) currentHealth / maxHealth * barWidth);
+
+            // Choose color based on health percentage
+            double healthPercent = (double) currentHealth / maxHealth;
+            if (healthPercent > 0.6) {
+                g.setColor(Color.GREEN);
+            } else if (healthPercent > 0.3) {
+                g.setColor(Color.YELLOW);
+            } else {
+                g.setColor(Color.RED);
+            }
+
+            g.fillRect(x, y, healthWidth, barHeight);
+        }
+
+        // Draw border
+        g.setColor(Color.WHITE);
+        g.drawRect(x, y, barWidth, barHeight);
     }
 
     @Override
