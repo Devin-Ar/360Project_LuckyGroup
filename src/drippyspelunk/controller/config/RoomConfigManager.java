@@ -13,7 +13,7 @@ import java.util.Map;
  * A singleton ConfigManager for loading room templates from an INI file.
  *
  * @author Devin Arroyo
- * @version 1.3
+ * @version 1.4
  */
 public final class RoomConfigManager {
 
@@ -80,7 +80,7 @@ public final class RoomConfigManager {
     private int[][] parseLayoutGrid(final Section theSection) {
         int[][] grid = new int[ROOM_GRID_HEIGHT][ROOM_GRID_WIDTH];
         for (int i = 0; i < ROOM_GRID_HEIGHT; i++) {
-            String key = "layout" + "-" + i;
+            String key = "layout" + "-" + (char)('A' + i);
             String line = theSection.get(key);
             if (line != null && line.length() == ROOM_GRID_WIDTH) {
                 for (int j = 0; j < line.length(); j++) {
@@ -105,7 +105,7 @@ public final class RoomConfigManager {
     private int[][] parseTilesetGrid(final Section theSection) {
         int[][] grid = new int[ROOM_GRID_HEIGHT][ROOM_GRID_WIDTH];
         for (int i = 0; i < ROOM_GRID_HEIGHT; i++) {
-            String key = "tileset" + "-" + i;
+            String key = "tileset" + "-" + (char)('A' + i);
             String line = theSection.get(key);
             if (line != null && line.length() == ROOM_GRID_WIDTH) {
                 for (int j = 0; j < line.length(); j++) {
@@ -133,7 +133,7 @@ public final class RoomConfigManager {
     private int[][] parseSpawnsGrid(final Section theSection) {
         int[][] grid = new int[ROOM_GRID_HEIGHT][ROOM_GRID_WIDTH];
         for (int i = 0; i < ROOM_GRID_HEIGHT; i++) {
-            String key = "spawns" + "-" + i;
+            String key = "spawns" + "-" + (char)('A' + i);
             String line = theSection.get(key);
             if (line != null && line.length() == ROOM_GRID_WIDTH) {
                 for (int j = 0; j < line.length(); j++) {
