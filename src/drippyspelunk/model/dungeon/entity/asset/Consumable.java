@@ -1,12 +1,14 @@
 package drippyspelunk.model.dungeon.entity.asset;
 
 import drippyspelunk.model.dungeon.entity.GameObject;
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
 
 /**
  * Base class for all Consumables.
  *
+ * @author Devin Arroyo
  * @author Mark Malyshev
- * @version 1.0
+ * @version 1.1
  */
 public abstract class Consumable extends GameObject {
 
@@ -19,4 +21,6 @@ public abstract class Consumable extends GameObject {
     public void update() {
 
     }
+
+    public abstract void applyEffect(final Player thePlayer);
 }

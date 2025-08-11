@@ -1,42 +1,115 @@
 package drippyspelunk.model.dungeon.entity.dungeoncharacter;
 
 import drippyspelunk.model.dungeon.entity.GameObject;
+import drippyspelunk.model.database.Character;
+import drippyspelunk.model.database.DatabaseManager;
 
 /**
- * Dungeon Player Object.
+ * Dungeon Player Object with database integration for character classes.
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.3
+ * @version 1.8
  */
 public class Player extends GameObject {
 
+    private boolean myMovingLeft, myMovingRight, myMovingUp, myMovingDown;
+    private int mySpeed;
+    private final int PLAYER_WIDTH = 32, PLAYER_HEIGHT = 32;
+
+    public enum PlayerState {
+        STANDING_NORTH,
+        STANDING_EAST,
+        STANDING_SOUTH,
+        STANDING_WEST,
+        WALKING_NORTH,
+        WALKING_EAST,
+        WALKING_SOUTH,
+        WALKING_WEST,
+        IDLE_1,
+        IDLE_2
+    }
+
+    private PlayerState myCurrentState;
+    private int myLastDirection;
+    public static final int NORTH = 0, SOUTH = 1, EAST = 2, WEST = 3;
+
+    // Combat-related fields (now can be based on database stats)
+    private int myHealth;
+    private int myMaxHealth;
+    private Character myCharacterData; // Database character template (not final)
+    private int myLevel;
+    private int myExperience;
+    private String myCharacterClass;
+
+    private int myBaseMoveSpeed;
+    private boolean mySpeedBoostActive;
+    private int mySpeedBoostTickCounter;
+    private boolean mySlowed;
+    private int mySlowTickCounter;
+
     /**
-     * Represents Cosine at 45 degrees.
+     * Default constructor - creates basic player
      */
-    private static final double DIAGONAL_SPEED_FACTOR = 0.707;
-
-    private boolean myMovingLeft;
-    private boolean myMovingRight;
-    private boolean myMovingUp;
-    private boolean myMovingDown;
-    private int speed = 3;
-    private final int PLAYER_WIDTH = 32;
-    private final int PLAYER_HEIGHT = 32;
-
-    // Combat-related fields
-    private int myHealth = 100;
-    private final int myMaxHealth = 100;
-
-
-
     public Player(int theX, int theY) {
         super(theX, theY, 32, 32);
+        initializeMovement();
+        initializeDefaultStats();
+        myCurrentState = PlayerState.STANDING_SOUTH; // Default state
+    }
 
+    /**
+     * Constructor with character class selection from database
+     */
+    public Player(int theX, int theY, String theCharacterClassName) {
+        super(theX, theY, 32, 32);
+        initializeMovement();
+        myCurrentState = PlayerState.STANDING_SOUTH;
+
+        // Load character data from database if specified
+        if (theCharacterClassName != null) {
+            DatabaseManager dbManager = DatabaseManager.getInstance();
+            myCharacterData = dbManager.getCharacterByName(theCharacterClassName);
+
+            if (myCharacterData != null) {
+                initializeFromDatabase();
+                System.out.println("Created " + myCharacterData.getName() + " with " + myMaxHealth + " HP");
+            } else {
+                System.err.println("Warning: Character class '" + theCharacterClassName + "' not found. Using defaults.");
+                initializeDefaultStats();
+            }
+        } else {
+            initializeDefaultStats();
+        }
+    }
+
+    private void initializeMovement() {
         myMovingLeft = false;
         myMovingRight = false;
         myMovingUp = false;
         myMovingDown = false;
+        myLastDirection = SOUTH;
+    }
+
+    private void initializeFromDatabase() {
+        myMaxHealth = myCharacterData.getBaseHP();
+        myHealth = myMaxHealth;
+        mySpeed = myCharacterData.getMoveSpeed();
+        myBaseMoveSpeed = mySpeed;
+        myLevel = myCharacterData.getLevel();
+        myCharacterClass = myCharacterData.getCharacterClass();
+        myExperience = 0;
+    }
+
+    private void initializeDefaultStats() {
+        myCharacterData = null;
+        myMaxHealth = 100;
+        myHealth = myMaxHealth;
+        mySpeed = 3;
+        myBaseMoveSpeed = mySpeed;
+        myLevel = 1;
+        myCharacterClass = "Adventurer";
+        myExperience = 0;
     }
 
     @Override
@@ -49,38 +122,13 @@ public class Player extends GameObject {
         return PLAYER_HEIGHT;
     }
 
+    // Removed the update() method as movement is now handled in DungeonCrawlerLogic
     @Override
     public void update() {
-        if ((myMovingLeft || myMovingRight) && (myMovingUp || myMovingDown)) {
-            int diagonalComponentSpeed = (int) (speed * 0.707);
-
-            if (myMovingLeft) {
-                myX -= diagonalComponentSpeed;
-            } else {
-                myX += diagonalComponentSpeed;
-            }
-
-            if (myMovingUp) {
-                myY -= diagonalComponentSpeed;
-            } else {
-                myY += diagonalComponentSpeed;
-            }
-        } else {
-            if (myMovingLeft) {
-                myX -= speed;
-            }
-            if (myMovingRight) {
-                myX += speed;
-            }
-            if (myMovingUp) {
-                myY -= speed;
-            }
-            if (myMovingDown) {
-                myY += speed;
-            }
-        }
+        // This method is now empty as movement logic is handled externally.
     }
 
+    // Movement setters
     public void setMovingLeft(boolean theMovingLeft) {
         myMovingLeft = theMovingLeft;
     }
@@ -97,6 +145,29 @@ public class Player extends GameObject {
         myMovingDown = theMovingDown;
     }
 
+    // Movement getters for DungeonCrawlerLogic to use
+    public boolean isMovingLeft() { return myMovingLeft; }
+    public boolean isMovingRight() { return myMovingRight; }
+    public boolean isMovingUp() { return myMovingUp; }
+    public boolean isMovingDown() { return myMovingDown; }
+    public boolean isMoving() { return myMovingLeft || myMovingRight || myMovingUp || myMovingDown; }
+
+    public void setCurrentState(PlayerState theState) {
+        myCurrentState = theState;
+    }
+
+    public PlayerState getCurrentState() {
+        return myCurrentState;
+    }
+
+    public void setLastDirection(int theDirection) {
+        myLastDirection = theDirection;
+    }
+
+    public int getLastDirection() {
+        return myLastDirection;
+    }
+
     // Combat-related methods
     public int getHealth() {
         return myHealth;
@@ -106,19 +177,153 @@ public class Player extends GameObject {
         return myMaxHealth;
     }
 
-    public void setHealth(int health) {
-        myHealth = Math.max(0, Math.min(health, myMaxHealth));
+    public void setHealth(int theHealth) {
+        myHealth = Math.max(0, Math.min(theHealth, myMaxHealth));
     }
 
-    public void takeDamage(int damage) {
-        setHealth(myHealth - damage);
+    public void takeDamage(int theDamage) {
+        setHealth(myHealth - theDamage);
     }
 
-    public void heal(int healAmount) {
-        setHealth(myHealth + healAmount);
+    public void heal(int theHealAmount) {
+        setHealth(myHealth + theHealAmount);
     }
 
     public boolean isAlive() {
         return myHealth > 0;
+    }
+
+    // New database-driven methods
+    public String getCharacterClass() {
+        return myCharacterClass;
+    }
+
+    public int getLevel() {
+        return myLevel;
+    }
+
+    public int getExperience() {
+        return myExperience;
+    }
+
+    public void addExperience(int theExperience) {
+        myExperience += theExperience;
+        checkLevelUp();
+    }
+
+    private void checkLevelUp() {
+        int experienceNeeded = myLevel * 100; // Simple formula: level * 100 XP needed
+        if (myExperience >= experienceNeeded) {
+            myLevel++;
+            myExperience -= experienceNeeded;
+
+            // Level up bonuses (simple progression)
+            int healthIncrease = 10 + (myLevel * 2);
+            myMaxHealth += healthIncrease;
+            myHealth = myMaxHealth; // Full heal on level up
+
+            System.out.println("Level up! Now level " + myLevel + " with " + myMaxHealth + " max HP");
+        }
+    }
+
+    public int getBaseMinDamage() {
+        return myCharacterData != null ? myCharacterData.getBaseMinDamage() : 5;
+    }
+
+    public int getBaseMaxDamage() {
+        return myCharacterData != null ? myCharacterData.getBaseMaxDamage() : 10;
+    }
+
+    public double getBaseHitChance() {
+        return myCharacterData != null ? myCharacterData.getBaseChanceToHit() : 0.75;
+    }
+
+    public int getAttackSpeed() {
+        return myCharacterData != null ? myCharacterData.getBaseAttackSpeed() : 4;
+    }
+
+    public int getVisionRange() {
+        return myCharacterData != null ? myCharacterData.getVisionStat() : 6;
+    }
+
+    public int getMoveSpeed() {
+        return mySpeed;
+    }
+
+    public void setSpeedBoost(boolean theActive, double theMultiplier, int theDuration) {
+        if (theActive && !mySpeedBoostActive) {
+            myBaseMoveSpeed = getMoveSpeed();
+            setMoveSpeed((int) (myBaseMoveSpeed * theMultiplier));
+        } else if (!theActive) {
+            setMoveSpeed(myBaseMoveSpeed);
+        }
+        mySpeedBoostActive = theActive;
+        mySpeedBoostTickCounter = theDuration;
+    }
+
+    public void tickSpeedBoost() {
+        if (mySpeedBoostActive && mySpeedBoostTickCounter > 0) {
+            mySpeedBoostTickCounter--;
+            if (mySpeedBoostTickCounter == 0) {
+                setSpeedBoost(false, 0, 0); // Deactivate boost and reset speed
+            }
+        }
+    }
+
+    public boolean isSpeedBoostActive() {
+        return mySpeedBoostActive;
+    }
+
+    public void setSlowed(boolean theSlowed, int theDuration) {
+        if (theSlowed && !mySlowed) {
+            myBaseMoveSpeed = getMoveSpeed();
+            setMoveSpeed((int) (myBaseMoveSpeed * 0.5));
+        } else if (!theSlowed) {
+            setMoveSpeed(myBaseMoveSpeed);
+        }
+        mySlowed = theSlowed;
+        mySlowTickCounter = theDuration;
+    }
+
+    public void tickSlow() {
+        if (mySlowed && mySlowTickCounter > 0) {
+            mySlowTickCounter--;
+            if (mySlowTickCounter == 0) {
+                setSlowed(false, 0);
+            }
+        }
+    }
+
+    public boolean isSlowed() {
+        return mySlowed;
+    }
+
+    public void setMoveSpeed(int theSpeed) {
+        mySpeed = theSpeed;
+    }
+
+    /**
+     * Factory method to create player with class selection
+     */
+    public static Player createWithClass(int theX, int theY, String theClassName) {
+        return new Player(theX, theY, theClassName);
+    }
+
+    /**
+     * Factory method to create player from Character data object
+     */
+    public static Player createFromCharacterData(int theX, int theY, Character theCharacterData) {
+        Player player = new Player(theX, theY);
+        if (theCharacterData != null) {
+            player.myCharacterData = theCharacterData;
+            player.initializeFromDatabase();
+        }
+        return player;
+    }
+
+    @Override
+    public String toString() {
+        return String.format("Player{class='%s', level=%d, hp=%d/%d, xp=%d}",
+                myCharacterClass, myLevel, myHealth, myMaxHealth, myExperience);
     }
 }

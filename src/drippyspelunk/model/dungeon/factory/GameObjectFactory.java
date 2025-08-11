@@ -2,14 +2,17 @@ package drippyspelunk.model.dungeon.factory;
 
 import drippyspelunk.model.dungeon.entity.GameObject;
 import drippyspelunk.model.dungeon.entity.asset.*;
-import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
+import drippyspelunk.model.database.Character;
+
+import java.util.Collections;
 
 /**
- * A factory class for creating GameObject instances
+ * A factory class for creating GameObject instances with enhanced database integration
  *
  * @author Devin Arroyo
- * @version 1.1
+ * @author David Norman
+ * @version 1.5
  */
 public class GameObjectFactory {
 
@@ -17,32 +20,53 @@ public class GameObjectFactory {
     public static final String TYPE_ENEMY = "enemy";
     public static final String TYPE_PLAYER = "player";
     public static final String TYPE_WALL = "wall";
+    public static final String TYPE_FLOOR = "floor";
     public static final String TYPE_BOMB = "bomb";
     public static final String TYPE_TRAP = "trap";
     public static final String TYPE_PILLAR = "pillar";
     public static final String TYPE_CHEST = "chest";
     public static final String TYPE_BREAKABLE_WALL = "breakable_wall";
+    public static final String TYPE_EXIT = "exit";
 
-    public static GameObject createGameObject(String theType,
-                                              int theX,
-                                              int theY,
-                                              int theWidth,
-                                              int theHeight,
-                                              Object... theAdditionalParams) {
+    public static GameObject createGameObject(
+            String theType,
+            int theX,
+            int theY,
+            int theWidth,
+            int theHeight,
+            Object... theAdditionalParams) {
 
         return switch (theType.toLowerCase()) {
 
-            case TYPE_PLAYER -> new Player(theX, theY);
-
-            case TYPE_ENEMY -> {
-                if (theAdditionalParams.length > 0 && theAdditionalParams[0] instanceof String) {
-                    yield new Enemy(theX, theY, theWidth, theHeight, (String) theAdditionalParams[0]);
+            case TYPE_PLAYER -> {
+                if (theAdditionalParams.length == 1 && theAdditionalParams[0] instanceof Character) {
+                    yield Player.createFromCharacterData(theX, theY, (Character) theAdditionalParams[0]);
+                } else if (theAdditionalParams.length == 1 && theAdditionalParams[0] instanceof String) {
+                    yield Player.createWithClass(theX, theY, (String) theAdditionalParams[0]);
                 } else {
-                    throw new IllegalArgumentException("Enemy Spawn Failed, invalid parameters.");
+                    yield new Player(theX, theY);
                 }
             }
 
-            case TYPE_WALL -> new Wall(theX, theY, theWidth, theHeight);
+            case TYPE_WALL -> {
+                if (theAdditionalParams.length == 2 && theAdditionalParams[0] instanceof Integer && theAdditionalParams[1] instanceof Integer) {
+                    int wallType = (int) theAdditionalParams[0];
+                    int biome = (int) theAdditionalParams[1];
+                    yield new Wall(theX, theY, theWidth, theHeight, wallType, biome);
+                } else {
+                    throw new IllegalArgumentException("Wall Spawn Failed");
+                }
+            }
+
+            case TYPE_FLOOR -> {
+                if (theAdditionalParams.length == 2 && theAdditionalParams[0] instanceof Integer && theAdditionalParams[1] instanceof Integer) {
+                    int floorType = (int) theAdditionalParams[0];
+                    int biome = (int) theAdditionalParams[1];
+                    yield new Floor(theX, theY, theWidth, theHeight, floorType, biome);
+                } else {
+                    throw new IllegalArgumentException("Floor Spawn Failed");
+                }
+            }
 
             case TYPE_DOOR -> {
                 if (theAdditionalParams.length == 2 && theAdditionalParams[0] instanceof Integer && theAdditionalParams[1] instanceof Integer) {
@@ -63,6 +87,8 @@ public class GameObjectFactory {
             case TYPE_CHEST -> new Chest(theX, theY, theWidth, theHeight);
 
             case TYPE_BREAKABLE_WALL -> new BreakableWall(theX, theY, theWidth, theHeight);
+
+            case TYPE_EXIT -> new Exit(theX, theY, theWidth, theHeight);
 
             default -> throw new IllegalArgumentException("Unknown GameObject type: " + theType);
         };

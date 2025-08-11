@@ -1,43 +1,121 @@
 package drippyspelunk.model.dungeon.entity.dungeoncharacter;
 
+import drippyspelunk.model.database.Character;
 import drippyspelunk.model.dungeon.entity.GameObject;
-
-import java.math.*;
+import drippyspelunk.model.database.DatabaseManager;
 
 /**
- * Dungeon Enemies object.
+ * Dungeon Enemies object with database integration.
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.1
+ * @version 1.3
  */
 public class Enemy extends GameObject {
 
     private final String myName;
-    private final int mySpeed; //This could be pulled from the monster's speed in the database
+    private final int mySpeed;
+    private final Character myCharacterData; // Database character template
 
-    // Combat-related fields
-    private int myHealth = 100;
-    private int myMaxHealth = 100;
+    // Combat-related fields (now based on database stats)
+    private int myHealth;
+    private int myMaxHealth;
+    private int myMinDamage;
+    private int myMaxDamage;
+    private double myHitChance;
 
+    public enum EnemyState {
+        STANDING_NORTH,
+        STANDING_EAST,
+        STANDING_SOUTH,
+        STANDING_WEST,
+        WALKING_NORTH,
+        WALKING_EAST,
+        WALKING_SOUTH,
+        WALKING_WEST
+    }
+    private EnemyState myCurrentState;
+
+    /**
+     * Constructor using character name from database
+     */
     public Enemy(int theX, int theY, int theWidth, int theHeight, String theName) {
         super(theX, theY, theWidth, theHeight);
 
         myName = theName;
-        mySpeed = 2; // Later this will be variable for the difficulty of the monster
+
+        // Load character data from database
+        DatabaseManager dbManager = DatabaseManager.getInstance();
+        myCharacterData = dbManager.getCharacterByName(theName);
+
+        if (myCharacterData != null) {
+            // Initialize stats from database
+            myMaxHealth = myCharacterData.getBaseHP();
+            myHealth = myMaxHealth;
+            mySpeed = myCharacterData.getMoveSpeed();
+            myMinDamage = myCharacterData.getBaseMinDamage();
+            myMaxDamage = myCharacterData.getBaseMaxDamage();
+            myHitChance = myCharacterData.getBaseChanceToHit();
+        } else {
+            // Fallback to default values if character not found in database
+            System.err.println("Warning: Character '" + theName + "' not found in database. Using defaults.");
+            myMaxHealth = 100;
+            myHealth = myMaxHealth;
+            mySpeed = 2;
+            myMinDamage = 10;
+            myMaxDamage = 20;
+            myHitChance = 0.7;
+        }
+        myCurrentState = EnemyState.STANDING_SOUTH;
+    }
+
+    /**
+     * Constructor for creating enemy from database Character object
+     */
+    public Enemy(int theX, int theY, int theWidth, int theHeight, Character theCharacterData) {
+        super(theX, theY, theWidth, theHeight);
+
+        myCharacterData = theCharacterData;
+        myName = theCharacterData.getName();
+        myMaxHealth = theCharacterData.getBaseHP();
+        myHealth = myMaxHealth;
+        mySpeed = theCharacterData.getMoveSpeed();
+        myMinDamage = theCharacterData.getBaseMinDamage();
+        myMaxDamage = theCharacterData.getBaseMaxDamage();
+        myHitChance = theCharacterData.getBaseChanceToHit();
+
+        myCurrentState = EnemyState.STANDING_SOUTH;
+    }
+
+    /**
+     * Factory method to create a random enemy from database
+     */
+    public static Enemy createRandomEnemy(int theX, int theY, int theWidth, int theHeight) {
+        DatabaseManager dbManager = DatabaseManager.getInstance();
+        Character randomEnemyData = dbManager.getRandomEnemy();
+
+        if (randomEnemyData != null) {
+            return new Enemy(theX, theY, theWidth, theHeight, randomEnemyData);
+        } else {
+            // Fallback to default enemy if database fails
+            return new Enemy(theX, theY, theWidth, theHeight, "Skeleton Warrior");
+        }
     }
 
     public String getName() {
         return myName;
     }
 
+    public String getCharacterClass() {
+        return myCharacterData != null ? myCharacterData.getCharacterClass().toLowerCase() : "unknown";
+    }
 
-    public void update2(int playerX, int playerY) {
-        double radianAngle = Math.atan2(playerY - this.myY, playerX - this.myX);
-        int newX = (int) Math.floor(Math.cos(radianAngle) * this.mySpeed + this.myX);
-        int newY = (int) Math.floor(Math.sin(radianAngle) * this.mySpeed + this.myY);
-        this.setX(newX);
-        this.setY(newY);
+    public int getLevel() {
+        return myCharacterData != null ? myCharacterData.getLevel() : 1;
+    }
+
+    public int getVisionRange() {
+        return myCharacterData != null ? myCharacterData.getVisionStat() : 5;
     }
 
     // Combat-related methods
@@ -49,29 +127,64 @@ public class Enemy extends GameObject {
         return myMaxHealth;
     }
 
-    public void setHealth(int health) {
-        myHealth = Math.max(0, Math.min(health, myMaxHealth));
+    public void setHealth(int theHealth) {
+        myHealth = Math.max(0, Math.min(theHealth, myMaxHealth));
     }
 
-    public void takeDamage(int damage) {
-        setHealth(myHealth - damage);
+    public void takeDamage(int theDamage) {
+        setHealth(myHealth - theDamage);
     }
 
-    public void heal(int healAmount) {
-        setHealth(myHealth + healAmount);
+    public void heal(int theHealAmount) {
+        setHealth(myHealth + theHealAmount);
     }
 
     public boolean isAlive() {
         return myHealth > 0;
     }
 
-    public void setMaxHealth(int maxHealth) {
-        myMaxHealth = maxHealth;
+    public void setMaxHealth(int theMaxHealth) {
+        myMaxHealth = theMaxHealth;
         if (myHealth > myMaxHealth) myHealth = myMaxHealth;
+    }
+
+    // New methods for database-driven combat
+    public int getMinDamage() {
+        return myMinDamage;
+    }
+
+    public int getMaxDamage() {
+        return myMaxDamage;
+    }
+
+    public double getHitChance() {
+        return myHitChance;
+    }
+
+    public int getAttackSpeed() {
+        return myCharacterData != null ? myCharacterData.getBaseAttackSpeed() : 3;
+    }
+
+    public int getSpeed() {
+        return mySpeed;
     }
 
     @Override
     public void update() {
+        // This method is now empty as movement logic is handled externally.
+    }
 
+    public EnemyState getCurrentState() {
+        return myCurrentState;
+    }
+
+    public void setCurrentState(EnemyState theState) {
+        myCurrentState = theState;
+    }
+
+    @Override
+    public String toString() {
+        return String.format("Enemy{name='%s', class='%s', level=%d, hp=%d/%d}",
+                myName, getCharacterClass(), getLevel(), myHealth, myMaxHealth);
     }
 }

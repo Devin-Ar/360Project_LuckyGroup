@@ -14,7 +14,7 @@ import java.beans.PropertyChangeListener;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.2
+ * @version 1.4
  */
 public class DungeonScreenPanel extends JPanel implements PropertyChangeListener {
 
@@ -47,7 +47,8 @@ public class DungeonScreenPanel extends JPanel implements PropertyChangeListener
 
         final JPanel leftPanel = new JPanel(new BorderLayout());
         leftPanel.add(new MiniMapPanel(theMiniMapPanelWidth, theMiniMapPanelHeight), BorderLayout.NORTH);
-        leftPanel.add(new PlayerInformationPanel(thePlayerInformationPanelWidth, thePlayerInformationPanelHeight), BorderLayout.CENTER);
+        // Pass the logic to PlayerInformationPanel so it can display inventory
+        leftPanel.add(new PlayerInformationPanel(thePlayerInformationPanelWidth, thePlayerInformationPanelHeight, theLogic), BorderLayout.CENTER);
         add(leftPanel, BorderLayout.WEST);
 
         add(new PlayerControlsPanel(theControlsPanelWidth, theControlsPanelHeight), BorderLayout.EAST);
@@ -60,15 +61,11 @@ public class DungeonScreenPanel extends JPanel implements PropertyChangeListener
     @Override
     public void propertyChange(final PropertyChangeEvent theEvent) {
         final String propertyName = theEvent.getPropertyName();
-        if (propertyName.equals(DungeonCrawlerLogic.GAME_TICK_PROPERTY)) {
-            repaint();
-        }
 
         if (DungeonCrawlerLogic.COMBAT_STATE_CHANGED_PROPERTY.equals(propertyName)) {
             final boolean inCombat = (Boolean) theEvent.getNewValue();
             if (myCombatOverlay != null) {
                 myCombatOverlay.setVisible(inCombat);
-                myDungeonScreen.repaint();
             }
         }
     }

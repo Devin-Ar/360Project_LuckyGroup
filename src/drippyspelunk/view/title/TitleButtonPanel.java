@@ -1,7 +1,5 @@
 package drippyspelunk.view.title;
 
-import drippyspelunk.controller.config.ConfigManager;
-
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionListener;
@@ -10,7 +8,7 @@ import java.awt.event.ActionListener;
  * A panel containing the buttons for the title screen.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @version 1.1
  */
 public class TitleButtonPanel extends JPanel {
 
@@ -34,26 +32,27 @@ public class TitleButtonPanel extends JPanel {
 
     private static final String FONT_NAME = "SansSerif";
 
-    private static final String SCENE_SECTION = "Scene";
-    private static final String GUI_SCALE_KEY = "gui_scale";
-    private static final int DEFAULT_GUI_SCALE = 1;
+    private final JButton newGameButton;
+    private final JButton loadGameButton;
+    private final JButton settingsButton;
+    private final JButton creditsButton;
+    private final JButton closeApplicationButton;
 
+    public TitleButtonPanel(final int theLogicalWidth,
+                            final int theLogicalHeight,
+                            final int theGuiScale) {
 
-    public TitleButtonPanel(final ActionListener theController,
-                            final int theLogicalWidth,
-                            final int theLogicalHeight) {
-        final ConfigManager config = ConfigManager.getInstance();
-        myGuiScale = config.getInt(SCENE_SECTION, GUI_SCALE_KEY, DEFAULT_GUI_SCALE);
+        myGuiScale = theGuiScale;
 
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setPreferredSize(new Dimension(theLogicalWidth, theLogicalHeight));
         setBackground(Color.PINK.darker());
 
-        final JButton newGameButton = createStyledButton(NEW_GAME_TEXT, theController);
-        final JButton loadGameButton = createStyledButton(LOAD_GAME_TEXT, theController);
-        final JButton settingsButton = createStyledButton(SETTINGS_TEXT, theController);
-        final JButton creditsButton = createStyledButton(CREDITS_TEXT, theController);
-        final JButton closeApplicationButton = createStyledButton(CLOSE_APPLICATION_TEXT, theController);
+        newGameButton = createStyledButton(NEW_GAME_TEXT);
+        loadGameButton = createStyledButton(LOAD_GAME_TEXT);
+        settingsButton = createStyledButton(SETTINGS_TEXT);
+        creditsButton = createStyledButton(CREDITS_TEXT);
+        closeApplicationButton = createStyledButton(CLOSE_APPLICATION_TEXT);
 
         myLastPressedButton = null;
 
@@ -73,14 +72,12 @@ public class TitleButtonPanel extends JPanel {
         add(Box.createVerticalStrut(verticalPadding));
     }
 
-    private JButton createStyledButton(final String theText, final ActionListener theController) {
+    private JButton createStyledButton(final String theText) {
         final JButton button = new JButton(theText);
         button.setAlignmentX(Component.CENTER_ALIGNMENT);
         button.setForeground(Color.BLACK);
         button.setBackground(DEFAULT_BUTTON_COLOR);
         button.setFocusPainted(false);
-
-        button.addActionListener(theController);
 
         button.addActionListener(theEvent -> {
             if (myLastPressedButton != null) {
@@ -91,14 +88,26 @@ public class TitleButtonPanel extends JPanel {
         });
 
         button.setFont(new Font(FONT_NAME, Font.BOLD, BASE_FONT_SIZE * myGuiScale));
-        button.setPreferredSize(new Dimension(BASE_BUTTON_WIDTH * myGuiScale, BASE_BUTTON_HEIGHT * myGuiScale));
-        button.setMaximumSize(new Dimension(BASE_BUTTON_WIDTH * myGuiScale, BASE_BUTTON_HEIGHT * myGuiScale));
+        final Dimension buttonSize = new Dimension(BASE_BUTTON_WIDTH * myGuiScale, BASE_BUTTON_HEIGHT * myGuiScale);
+        button.setPreferredSize(buttonSize);
+        button.setMaximumSize(buttonSize);
 
         return button;
     }
 
-    @Override
-    protected void paintComponent(final Graphics theGraphics) {
-        super.paintComponent(theGraphics);
+    public void setActionListener(final ActionListener theController) {
+        newGameButton.addActionListener(theController);
+        loadGameButton.addActionListener(theController);
+        settingsButton.addActionListener(theController);
+        creditsButton.addActionListener(theController);
+        closeApplicationButton.addActionListener(theController);
+    }
+
+    public void removeActionListener(final ActionListener theListener) {
+        newGameButton.removeActionListener(theListener);
+        loadGameButton.removeActionListener(theListener);
+        settingsButton.removeActionListener(theListener);
+        creditsButton.removeActionListener(theListener);
+        closeApplicationButton.removeActionListener(theListener);
     }
 }

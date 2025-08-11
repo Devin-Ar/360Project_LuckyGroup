@@ -1,16 +1,15 @@
 package drippyspelunk.model.menu;
 
 import drippyspelunk.controller.config.ConfigManager;
-
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.IOException;
 
 /**
- * The Logic for title screen. Not required now, but later for a more complex title. (Loads)
+ * The logic for the title screen.
  *
  * @author Devin Arroyo
- * @version 1.2
+ * @version 1.3
  */
 public class TitleScreenLogic {
 
@@ -18,35 +17,49 @@ public class TitleScreenLogic {
     public static final String SETTINGS_APPLIED_PROPERTY = "settingsApplied";
 
     private final PropertyChangeSupport myPCS = new PropertyChangeSupport(this);
+    private SettingsData myCurrentSettings;
 
     public TitleScreenLogic() {
-
+        loadCurrentSettings();
     }
 
-    public void applyAndSaveSettings(final int theGuiScale, final boolean theUndecorated,
-                                     final float theMusicVolume, final float theSfxVolume, final float theUiVolume) {
-        ConfigManager config = ConfigManager.getInstance();
+    public void applyAndSaveSettings(final SettingsData theNewSettings) {
         try {
-            config.setValue("Scene", "gui_scale", String.valueOf(theGuiScale));
-            config.setValue("Scene", "undecorated", String.valueOf(theUndecorated));
-            config.setValue("Audio", "music", String.valueOf(theMusicVolume));
-            config.setValue("Audio", "sfx", String.valueOf(theSfxVolume));
-            config.setValue("Audio", "ui", String.valueOf(theUiVolume));
-            myPCS.firePropertyChange(SETTINGS_APPLIED_PROPERTY, false, true);
-        } catch (IOException exception) {
-            exception.printStackTrace();
+            ConfigManager.getInstance().setValue("Scene", "gui_scale", String.valueOf(theNewSettings.getGuiScale()));
+            ConfigManager.getInstance().setValue("Scene", "undecorated", String.valueOf(theNewSettings.isUndecorated()));
+            ConfigManager.getInstance().setValue("Audio", "music", String.valueOf(theNewSettings.getMusicVolume()));
+            ConfigManager.getInstance().setValue("Audio", "sfx", String.valueOf(theNewSettings.getSfxVolume()));
+            ConfigManager.getInstance().setValue("Audio", "ui", String.valueOf(theNewSettings.getUiVolume()));
+
+            final SettingsData oldSettings = myCurrentSettings;
+            myCurrentSettings = theNewSettings;
+            myPCS.firePropertyChange(SETTINGS_APPLIED_PROPERTY, oldSettings, myCurrentSettings);
+
+        } catch (final IOException exception) {
+            System.err.println("Failed to save settings " + exception.getMessage());
         }
     }
 
-    public void update(long theElapsedTime) {
-        myPCS.firePropertyChange(GAME_TICK_PROPERTY, null, null);
+    public SettingsData getCurrentSettings() {
+        return myCurrentSettings;
     }
 
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        myPCS.addPropertyChangeListener(listener);
+    public void loadCurrentSettings() {
+        final ConfigManager config = ConfigManager.getInstance();
+        myCurrentSettings = new SettingsData(
+                config.getInt("Scene", "gui_scale", 1),
+                config.getBoolean("Scene", "undecorated", false),
+                config.getFloat("Audio", "music", 0.8f),
+                config.getFloat("Audio", "sfx", 0.8f),
+                config.getFloat("Audio", "ui", 0.8f)
+        );
     }
 
-    public void removePropertyChangeListener(PropertyChangeListener listener) {
-        myPCS.removePropertyChangeListener(listener);
+    public void addPropertyChangeListener(final PropertyChangeListener theListener) {
+        myPCS.addPropertyChangeListener(theListener);
+    }
+
+    public void removePropertyChangeListener(final PropertyChangeListener theListener) {
+        myPCS.removePropertyChangeListener(theListener);
     }
 }

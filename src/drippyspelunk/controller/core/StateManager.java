@@ -1,16 +1,22 @@
 package drippyspelunk.controller.core;
 
 import drippyspelunk.controller.audio.*;
+import drippyspelunk.controller.config.RoomConfigManager;
+import drippyspelunk.controller.sprite.SpriteManager;
 import drippyspelunk.controller.states.*;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
 import drippyspelunk.controller.config.ConfigManager;
+import drippyspelunk.view.character.CharacterSelectionDialog;
+import drippyspelunk.model.database.Character;
+
+import javax.swing.*;
 
 /**
  * Manages the state of the application and allows for scene changes.
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.9
+ * @version 1.13
  */
 public class StateManager {
 
@@ -24,6 +30,12 @@ public class StateManager {
 
         AudioManager.initialize();
         System.out.println("(In StateManager.java) AudioManager Initialized");
+
+        SpriteManager.initialize();
+        System.out.println("(In StateManager.java) SpriteManager Initialized");
+
+        RoomConfigManager.initialize();
+        System.out.println("(In StateManager.java) RoomConfigManager Initialized");
     }
 
     public static synchronized StateManager getInstance() {
@@ -47,6 +59,8 @@ public class StateManager {
             targetMusicState = GameState.TITLE_SCREEN;
         } else if (theNewState instanceof DungeonCrawlerState) {
             targetMusicState = GameState.GAMEPLAY;
+        } else if (theNewState instanceof GameOverState) {
+            targetMusicState = GameState.GAME_OVER;
         }
 
         if (targetMusicState != null) {
@@ -61,9 +75,11 @@ public class StateManager {
 
         // Let the Driver handle the stuff
         if (myDriver != null) {
-            myDriver.updateWindowContent(theNewState,
-                    theNewState.getController(),
-                    ConfigManager.getInstance().getBoolean("Scene", "undecorated", false));
+            SwingUtilities.invokeLater(() -> {
+                myDriver.updateWindowContent(theNewState,
+                        theNewState.getController(),
+                        ConfigManager.getInstance().getBoolean("Scene", "undecorated", false));
+            });
         }
 
         // Update StateManager's internal reference *after* driver has accepted the new scene
@@ -92,10 +108,21 @@ public class StateManager {
 
     // This is not made with the ability to load existing states.
     public void goToDungeonCrawler() {
-        DungeonCrawlerLogic gameLogic = new DungeonCrawlerLogic();
+        if (myCurrentScene instanceof DungeonCrawlerState) {
+            return;
+        }
+
+        final java.awt.Window parent = getMainWindow();
+        final Character selectedCharacter = CharacterSelectionDialog.showCharacterSelection(parent);
+        DungeonCrawlerLogic gameLogic = new DungeonCrawlerLogic(selectedCharacter);
 
         transitionToState(new DungeonCrawlerState(gameLogic, myDriver.getGuiScale()));
         System.out.println("Transitioned to Dungeon Crawler.");
+    }
+
+    public void goToGameOver() {
+        transitionToState(new GameOverState(this, myDriver.getGuiScale()));
+        System.out.println("Transitioned to Game Over.");
     }
 
     public void pauseGame() {
@@ -128,5 +155,27 @@ public class StateManager {
 
     public boolean isGamePaused() {
         return myDriver != null && myDriver.isPaused();
+    }
+
+    /**
+     * Helper method to get the main application window for dialog parents
+     */
+    private java.awt.Window getMainWindow() {
+        if (myDriver != null) {
+            // Try to get the window from the driver's current state
+            if (myCurrentScene != null && myCurrentScene.getSceneUI() != null) {
+                return javax.swing.SwingUtilities.getWindowAncestor(myCurrentScene.getSceneUI());
+            }
+        }
+
+        // Fallback: find any active window
+        java.awt.Window[] windows = java.awt.Window.getWindows();
+        for (java.awt.Window window : windows) {
+            if (window.isDisplayable() && window.isVisible()) {
+                return window;
+            }
+        }
+
+        return null; // Will show dialog without parent
     }
 }
