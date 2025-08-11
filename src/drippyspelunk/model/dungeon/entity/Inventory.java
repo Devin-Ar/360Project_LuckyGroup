@@ -1,4 +1,6 @@
 package drippyspelunk.model.dungeon.entity;
+
+import drippyspelunk.model.dungeon.entity.asset.Bomb;
 import drippyspelunk.model.dungeon.entity.asset.Consumable;
 
 import java.util.ArrayList;
@@ -10,8 +12,9 @@ import java.util.List;
  * Players can click items in the grid to use them.
  *
  * @author David Norman
+ * @author Devin Arroyo
  * @author Mark Malyshev
- * @version 1.2
+ * @version 1.3
  */
 public class Inventory<T extends Consumable> {  // T must be Consumable or subclass
     private final List<T> myItems;
@@ -89,6 +92,15 @@ public class Inventory<T extends Consumable> {  // T must be Consumable or subcl
     public T getItem(int index) {
         if (index >= 0 && index < myItems.size()) {
             return myItems.get(index);
+        }
+        return null;
+    }
+
+    public Bomb getBomb() {
+        for (T item : myItems) {
+            if (item instanceof Bomb) {
+                return (Bomb) item;
+            }
         }
         return null;
     }

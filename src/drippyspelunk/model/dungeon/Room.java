@@ -1,6 +1,7 @@
 package drippyspelunk.model.dungeon;
 
 import drippyspelunk.model.dungeon.entity.GameObject;
+import drippyspelunk.model.dungeon.entity.asset.ActiveBomb;
 import drippyspelunk.model.dungeon.entity.asset.Consumable;
 import drippyspelunk.model.dungeon.entity.asset.Door;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
@@ -11,6 +12,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * A class representing a room.
+ *
+ * @author Devin Arroyo
+ * @version 2.0
+ */
 public class Room {
     public static final int TILE_SIZE = 32;
     public static final int GRID_WIDTH = 15;
@@ -21,6 +28,7 @@ public class Room {
     private final List<GameObject> myGameObjects;
     private final List<GameObject> myFloorObjects;
     private final List<Door> myDoors;
+    private final List<ActiveBomb> myActiveBombs; // NEW: List for active bombs
     private final Random myRandom = new Random();
 
     public Room(int theRoomID, String theRoomName) {
@@ -29,6 +37,7 @@ public class Room {
         this.myGameObjects = new ArrayList<>();
         this.myFloorObjects = new ArrayList<>();
         this.myDoors = new ArrayList<>();
+        this.myActiveBombs = new ArrayList<>(); // NEW: Initialize the bomb list
     }
 
     public int getRoomID() {
@@ -41,6 +50,9 @@ public class Room {
     
     public void addObject(GameObject theObject) {
         myGameObjects.add(theObject);
+        if (theObject instanceof ActiveBomb) {
+            myActiveBombs.add((ActiveBomb) theObject);
+        }
     }
     
     public void addFloorObject(GameObject theFloorObject) {
@@ -86,6 +98,9 @@ public class Room {
     
     public void removeObject(GameObject theObject) {
         myGameObjects.remove(theObject);
+        if (theObject instanceof ActiveBomb) {
+            myActiveBombs.remove(theObject);
+        }
     }
     
     public void removeObject(Consumable theConsumable) {
@@ -113,5 +128,17 @@ public class Room {
             }
         }
         return false;
+    }
+
+    public void removeObjects(final List<GameObject> theObjects) {
+        if (theObjects != null) {
+            myGameObjects.removeAll(theObjects);
+            myActiveBombs.removeAll(theObjects);
+        }
+    }
+
+    // NEW: Getter for the active bombs list
+    public List<ActiveBomb> getActiveBombs() {
+        return Collections.unmodifiableList(myActiveBombs);
     }
 }

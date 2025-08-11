@@ -9,12 +9,12 @@ import drippyspelunk.model.database.DatabaseManager;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.6
+ * @version 1.8
  */
 public class Player extends GameObject {
 
     private boolean myMovingLeft, myMovingRight, myMovingUp, myMovingDown;
-    private int speed;
+    private int mySpeed;
     private final int PLAYER_WIDTH = 32, PLAYER_HEIGHT = 32;
 
     public enum PlayerState {
@@ -41,6 +41,12 @@ public class Player extends GameObject {
     private int myLevel;
     private int myExperience;
     private String myCharacterClass;
+
+    private int myBaseMoveSpeed;
+    private boolean mySpeedBoostActive;
+    private int mySpeedBoostTickCounter;
+    private boolean mySlowed;
+    private int mySlowTickCounter;
 
     /**
      * Default constructor - creates basic player
@@ -88,7 +94,8 @@ public class Player extends GameObject {
     private void initializeFromDatabase() {
         myMaxHealth = myCharacterData.getBaseHP();
         myHealth = myMaxHealth;
-        speed = myCharacterData.getMoveSpeed();
+        mySpeed = myCharacterData.getMoveSpeed();
+        myBaseMoveSpeed = mySpeed;
         myLevel = myCharacterData.getLevel();
         myCharacterClass = myCharacterData.getCharacterClass();
         myExperience = 0;
@@ -98,7 +105,8 @@ public class Player extends GameObject {
         myCharacterData = null;
         myMaxHealth = 100;
         myHealth = myMaxHealth;
-        speed = 3;
+        mySpeed = 3;
+        myBaseMoveSpeed = mySpeed;
         myLevel = 1;
         myCharacterClass = "Adventurer";
         myExperience = 0;
@@ -182,7 +190,7 @@ public class Player extends GameObject {
     }
 
     public boolean isAlive() {
-        return myHealth <= 0;
+        return myHealth > 0;
     }
 
     // New database-driven methods
@@ -239,7 +247,59 @@ public class Player extends GameObject {
     }
 
     public int getMoveSpeed() {
-        return speed;
+        return mySpeed;
+    }
+
+    public void setSpeedBoost(boolean theActive, double theMultiplier, int theDuration) {
+        if (theActive && !mySpeedBoostActive) {
+            myBaseMoveSpeed = getMoveSpeed();
+            setMoveSpeed((int) (myBaseMoveSpeed * theMultiplier));
+        } else if (!theActive) {
+            setMoveSpeed(myBaseMoveSpeed);
+        }
+        mySpeedBoostActive = theActive;
+        mySpeedBoostTickCounter = theDuration;
+    }
+
+    public void tickSpeedBoost() {
+        if (mySpeedBoostActive && mySpeedBoostTickCounter > 0) {
+            mySpeedBoostTickCounter--;
+            if (mySpeedBoostTickCounter == 0) {
+                setSpeedBoost(false, 0, 0); // Deactivate boost and reset speed
+            }
+        }
+    }
+
+    public boolean isSpeedBoostActive() {
+        return mySpeedBoostActive;
+    }
+
+    public void setSlowed(boolean theSlowed, int theDuration) {
+        if (theSlowed && !mySlowed) {
+            myBaseMoveSpeed = getMoveSpeed();
+            setMoveSpeed((int) (myBaseMoveSpeed * 0.5));
+        } else if (!theSlowed) {
+            setMoveSpeed(myBaseMoveSpeed);
+        }
+        mySlowed = theSlowed;
+        mySlowTickCounter = theDuration;
+    }
+
+    public void tickSlow() {
+        if (mySlowed && mySlowTickCounter > 0) {
+            mySlowTickCounter--;
+            if (mySlowTickCounter == 0) {
+                setSlowed(false, 0);
+            }
+        }
+    }
+
+    public boolean isSlowed() {
+        return mySlowed;
+    }
+
+    public void setMoveSpeed(int theSpeed) {
+        mySpeed = theSpeed;
     }
 
     /**

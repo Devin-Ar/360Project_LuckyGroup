@@ -29,17 +29,58 @@ public final class SpriteManager {
         new SpriteBuilder().setIdentifier("floor_sprite_biome4").setPath(SPRITES_PATH + "floor_sprite_biome4.png").loadFromSheetWithCharacters(32, 32, 10, 'a');
         new SpriteBuilder().setIdentifier("floor_sprite_biome5").setPath(SPRITES_PATH + "floor_sprite_biome5.png").loadFromSheetWithCharacters(32, 32, 10, 'a');
 
-        new SpriteBuilder().setIdentifier("wall_sprite_biome1").setPath(SPRITES_PATH + "wall_sprite_biome1.png").loadFromSheetWithCharacters(32, 32, 10, 'A');
-        new SpriteBuilder().setIdentifier("wall_sprite_biome2").setPath(SPRITES_PATH + "wall_sprite_biome2.png").loadFromSheetWithCharacters(32, 32, 10, 'A');
-        new SpriteBuilder().setIdentifier("wall_sprite_biome3").setPath(SPRITES_PATH + "wall_sprite_biome3.png").loadFromSheetWithCharacters(32, 32, 10, 'A');
-        new SpriteBuilder().setIdentifier("wall_sprite_biome4").setPath(SPRITES_PATH + "wall_sprite_biome4.png").loadFromSheetWithCharacters(32, 32, 10, 'A');
-        new SpriteBuilder().setIdentifier("wall_sprite_biome5").setPath(SPRITES_PATH + "wall_sprite_biome5.png").loadFromSheetWithCharacters(32, 32, 10, 'A');
+        new SpriteBuilder().setIdentifier("wall_sprite_biome1").setPath(SPRITES_PATH + "wall_sprite_biome1.png").loadFromSheetWithCharacters(32, 32, 32, 'A');
+        new SpriteBuilder().setIdentifier("wall_sprite_biome2").setPath(SPRITES_PATH + "wall_sprite_biome2.png").loadFromSheetWithCharacters(32, 32, 32, 'A');
+        new SpriteBuilder().setIdentifier("wall_sprite_biome3").setPath(SPRITES_PATH + "wall_sprite_biome3.png").loadFromSheetWithCharacters(32, 32, 32, 'A');
+        new SpriteBuilder().setIdentifier("wall_sprite_biome4").setPath(SPRITES_PATH + "wall_sprite_biome4.png").loadFromSheetWithCharacters(32, 32, 32, 'A');
+        new SpriteBuilder().setIdentifier("wall_sprite_biome5").setPath(SPRITES_PATH + "wall_sprite_biome5.png").loadFromSheetWithCharacters(32, 32, 32, 'A');
 
         new SpriteBuilder().setIdentifier("player").setPath(SPRITES_PATH + "player_animated_spritesheet.png")
                 .loadAnimatedSheet(32, 64, 5, 10,
                         "standing_north", "standing_east", "standing_south", "standing_west",
                         "walking_north", "walking_east", "walking_south", "walking_west",
                         "idle_1", "idle_2");
+
+        final String[] enemyStates = new String[]{
+                "standing_north", "standing_east", "standing_south", "standing_west",
+                "walking_north", "walking_east", "walking_south", "walking_west"
+        };
+        final int enemyStateCount = enemyStates.length;
+        final int enemyFrameCount = 5;
+
+        new SpriteBuilder().setIdentifier("skeleton").setPath(SPRITES_PATH + "skeleton_animated_spritesheet.png")
+                .loadAnimatedSheet(32, 64, enemyFrameCount, enemyStateCount, enemyStates);
+
+        new SpriteBuilder().setIdentifier("goblin").setPath(SPRITES_PATH + "goblin_animated_spritesheet.png")
+                .loadAnimatedSheet(32, 64, enemyFrameCount, enemyStateCount, enemyStates);
+
+        new SpriteBuilder().setIdentifier("orc").setPath(SPRITES_PATH + "orc_animated_spritesheet.png")
+                .loadAnimatedSheet(32, 64, enemyFrameCount, enemyStateCount, enemyStates);
+
+        new SpriteBuilder().setIdentifier("dragon").setPath(SPRITES_PATH + "dragon_animated_spritesheet.png")
+                .loadAnimatedSheet(32, 64, enemyFrameCount, enemyStateCount, enemyStates);
+
+        new SpriteBuilder().setIdentifier("bomb_consumable").setPath(SPRITES_PATH + "bomb_consumable.png").load();
+
+        final String[] bombStates = new String[]{
+                "ticking", "explosion"
+        };
+        new SpriteBuilder().setIdentifier("bomb").setPath(SPRITES_PATH + "bomb_animated_spritesheet.png")
+                .loadAnimatedSheet(96, 96, 4, 2, bombStates);
+
+        new SpriteBuilder().setIdentifier("health_potion").setPath(SPRITES_PATH + "health_potion.png").load();
+        new SpriteBuilder().setIdentifier("poison_potion").setPath(SPRITES_PATH + "poison_potion.png").load();
+        new SpriteBuilder().setIdentifier("speed_potion").setPath(SPRITES_PATH + "speed_potion.png").load();
+        new SpriteBuilder().setIdentifier("mystery_potion").setPath(SPRITES_PATH + "mystery_potion.png").load();
+
+        new SpriteBuilder().setIdentifier("chest_closed").setPath(SPRITES_PATH + "chest_closed.png").load();
+        new SpriteBuilder().setIdentifier("chest_open").setPath(SPRITES_PATH + "chest_open.png").load();
+        new SpriteBuilder().setIdentifier("breakable_wall").setPath(SPRITES_PATH + "breakable_wall.png").load();
+        new SpriteBuilder().setIdentifier("trap").setPath(SPRITES_PATH + "trap.png").load();
+        new SpriteBuilder().setIdentifier("pillar").setPath(SPRITES_PATH + "pillar.png").load();
+        new SpriteBuilder().setIdentifier("exit").setPath(SPRITES_PATH + "exit.png").load();
+
+
 
         System.out.println("SpriteManager initialized with all sprites.");
     }
@@ -87,7 +128,14 @@ public final class SpriteManager {
 
                 for (int i = 0; i < theSpriteCount; i++) {
                     BufferedImage subImage = sheet.getSubimage(0, i * theSpriteHeight, theSpriteWidth, theSpriteHeight);
-                    String spriteIdentifier = myIdentifier + "_" + (char) (theStartChar + i);
+                    String spriteIdentifier;
+                    if (theStartChar == 'A' && i < 26) {
+                        spriteIdentifier = myIdentifier + "_" + (char) ('A' + i);
+                    } else if (theStartChar == 'A') {
+                        spriteIdentifier = myIdentifier + "_" + (char) ('a' + (i - 26));
+                    } else {
+                        spriteIdentifier = myIdentifier + "_" + (char) (theStartChar + i);
+                    }
                     Sprite.preloadSpriteFromImage(spriteIdentifier, subImage);
                 }
             } catch (IOException exception) {

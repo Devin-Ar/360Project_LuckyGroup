@@ -1,13 +1,13 @@
 package drippyspelunk.model.dungeon.entity.asset;
 
-import drippyspelunk.model.dungeon.entity.GameObject;
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
 
 /**
  * A Bomb object within the dungeon.
  * Currently just exists as a placeholder.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @version 1.1
  */
 public class Bomb extends Consumable {
 
@@ -16,6 +16,6 @@ public class Bomb extends Consumable {
     }
 
     @Override
-    public void update() {
+    public void applyEffect(final Player thePlayer) {
     }
 }

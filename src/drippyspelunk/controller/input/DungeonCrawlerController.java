@@ -4,6 +4,9 @@ import drippyspelunk.controller.audio.AudioEvent;
 import drippyspelunk.controller.audio.AudioManager;
 import drippyspelunk.controller.core.StateManager;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
+import drippyspelunk.model.dungeon.entity.GameObject;
+import drippyspelunk.model.dungeon.entity.asset.ActiveBomb;
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player.PlayerState;
 import drippyspelunk.view.dungeon.DungeonScreenPanel;
@@ -13,12 +16,15 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Random;
 
+import static drippyspelunk.model.dungeon.DungeonCrawlerLogic.PLAYER_ANIMATION_FRAME_PROPERTY;
+import static drippyspelunk.model.dungeon.DungeonCrawlerLogic.PLAYER_STATE_PROPERTY;
+
 /**
  * Controls for the dungeon crawler, including combat controls.
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.9
+ * @version 1.10
  */
 public class DungeonCrawlerController implements IController, PropertyChangeListener {
 
@@ -26,8 +32,10 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
     private final StateManager myStateManager;
     private final DungeonScreenPanel myView;
 
-    private int myAnimationTickCounter = 0;
-    private int myAnimationFrameIndex = 0;
+    private int myPlayerAnimationTickCounter = 0;
+    private int myPlayerAnimationFrameIndex = 0;
+    private int myEnemyAnimationTickCounter = 0;
+
     private static final int ANIMATION_UPDATE_RATE = 6;
     private static final int ANIMATION_FRAME_COUNT = 5;
 
@@ -178,16 +186,16 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
 
             if (oldState == PlayerState.WALKING_NORTH) {
                 newState = PlayerState.STANDING_NORTH;
-                myAnimationFrameIndex = 0;
+                myPlayerAnimationFrameIndex = 0;
             } else if (oldState == PlayerState.WALKING_SOUTH) {
                 newState = PlayerState.STANDING_SOUTH;
-                myAnimationFrameIndex = 0;
+                myPlayerAnimationFrameIndex = 0;
             } else if (oldState == PlayerState.WALKING_EAST) {
                 newState = PlayerState.STANDING_EAST;
-                myAnimationFrameIndex = 0;
+                myPlayerAnimationFrameIndex = 0;
             } else if (oldState == PlayerState.WALKING_WEST) {
                 newState = PlayerState.STANDING_WEST;
-                myAnimationFrameIndex = 0;
+                myPlayerAnimationFrameIndex = 0;
             }
 
             if (myIdleTickCounter >= IDLE_THRESHOLD && (
@@ -201,7 +209,7 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
                 } else {
                     newState = PlayerState.IDLE_2;
                 }
-                myAnimationFrameIndex = 0;
+                myPlayerAnimationFrameIndex = 0;
             }
         }
 
@@ -213,17 +221,41 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
                 newState == PlayerState.STANDING_EAST ||
                 newState == PlayerState.STANDING_WEST) {
 
-            myAnimationTickCounter++;
-            if (myAnimationTickCounter >= ANIMATION_UPDATE_RATE) {
-                myAnimationTickCounter = 0;
-                myAnimationFrameIndex = (myAnimationFrameIndex + 1) % ANIMATION_FRAME_COUNT;
-                myLogic.firePlayerAnimationFrameChange(-1, myAnimationFrameIndex);
+            myPlayerAnimationTickCounter++;
+            if (myPlayerAnimationTickCounter >= ANIMATION_UPDATE_RATE) {
+                myPlayerAnimationTickCounter = 0;
+                myPlayerAnimationFrameIndex = (myPlayerAnimationFrameIndex + 1) % ANIMATION_FRAME_COUNT;
+                myLogic.firePropertyChange(PLAYER_ANIMATION_FRAME_PROPERTY,-1, myPlayerAnimationFrameIndex);
             }
         }
 
         if (newState != oldState) {
             player.setCurrentState(newState);
-            myLogic.firePlayerStateChange(oldState, newState);
+            myLogic.firePropertyChange(PLAYER_STATE_PROPERTY, oldState, newState);
+        }
+    }
+
+    private void updateEnemyAnimations() {
+        myEnemyAnimationTickCounter++;
+        if (myEnemyAnimationTickCounter >= ANIMATION_UPDATE_RATE) {
+            myEnemyAnimationTickCounter = 0;
+            for (Enemy enemy : myLogic.getCurrentRoom().getEnemies()) {
+                if (enemy.isAlive()) {
+                    int oldFrame = myLogic.getEnemyAnimationFrame(enemy);
+                    int newFrame = (oldFrame + 1) % ANIMATION_FRAME_COUNT;
+                    myLogic.setEnemyAnimationFrame(enemy, newFrame);
+                    myLogic.fireEnemyAnimationFrameChange(enemy, oldFrame, newFrame);
+                }
+            }
+        }
+    }
+
+    private void updateActiveBombAnimations() {
+        for (GameObject obj : myLogic.getAllObjects()) {
+            if (obj instanceof ActiveBomb activeBomb) {
+                activeBomb.tickAnimation();
+                myLogic.firePropertyChange(DungeonCrawlerLogic.ACTIVE_BOMB_ANIMATION_PROPERTY, null, null);
+            }
         }
     }
 
@@ -246,6 +278,8 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
             myStateManager.goToGameOver();
         } else if (DungeonCrawlerLogic.GAME_TICK_PROPERTY.equals(propertyName)) {
             updatePlayerAnimation();
+            updateEnemyAnimations();
+            updateActiveBombAnimations();
         }
     }
 }

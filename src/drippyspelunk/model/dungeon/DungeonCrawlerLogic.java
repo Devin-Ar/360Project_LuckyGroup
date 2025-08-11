@@ -1,15 +1,22 @@
 package drippyspelunk.model.dungeon;
 
 import drippyspelunk.model.dungeon.entity.*;
+import drippyspelunk.model.dungeon.entity.asset.Bomb;
 import drippyspelunk.model.dungeon.entity.asset.Consumable;
 import drippyspelunk.model.dungeon.entity.asset.Door;
+import drippyspelunk.model.dungeon.entity.asset.Chest;
+import drippyspelunk.model.dungeon.entity.asset.Pillar;
 import drippyspelunk.model.dungeon.entity.asset.Trap;
 import drippyspelunk.model.dungeon.entity.asset.Wall;
+import drippyspelunk.model.dungeon.entity.asset.Exit;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
 import drippyspelunk.model.dungeon.factory.GameObjectFactory;
+import drippyspelunk.model.dungeon.factory.PotionFactory;
 import drippyspelunk.model.database.Character;
 import drippyspelunk.model.database.DatabaseManager;
+import drippyspelunk.model.dungeon.entity.asset.ActiveBomb;
+import drippyspelunk.model.dungeon.entity.asset.BreakableWall;
 
 import java.awt.Point;
 import java.awt.Rectangle;
@@ -20,6 +27,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 
 /**
  * Logic for the Dungeon Crawler with integrated combat system and database character selection.
@@ -27,7 +35,7 @@ import java.util.Map;
  * @author Devin Arroyo
  * @author Mark Malyshev
  * @author David Norman
- * @version 1.15
+ * @version 1.16
  */
 public class DungeonCrawlerLogic {
 
@@ -40,14 +48,20 @@ public class DungeonCrawlerLogic {
     public static final String PLAYER_DOOR_PROPERTY = "playerDoor";
     public static final String COMBAT_ENEMY_PROPERTY = "combatEnemy";
     public static final String GAME_OVER_PROPERTY = "gameOver";
+    public static final String WIN_GAME_PROPERTY = "winGame";
     public static final String PLAYER_LEVEL_UP_PROPERTY = "playerLevelUp";
     public static final String PLAYER_STATE_PROPERTY = "playerState";
-    public static final String PLAYER_ANIMATION_FRAME_PROPERTY = "playerAnimationFrame"; // Added to communicate animation frame changes
+    public static final String PLAYER_ANIMATION_FRAME_PROPERTY = "playerAnimationFrame";
+    public static final String ENEMY_STATE_PROPERTY = "enemyState";
+    public static final String ENEMY_ANIMATION_FRAME_PROPERTY = "enemyAnimationFrame";
+    public static final String INVENTORY_CHANGED_PROPERTY = "inventoryChanged";
+    public static final String ACTIVE_BOMB_ANIMATION_PROPERTY = "activeBombAnimation";
+    public static final String PILLARS_COLLECTED_PROPERTY = "pillarsCollected";
+
     public static final int LOGICAL_GAME_WIDTH = 480;
     public static final int LOGICAL_GAME_HEIGHT = 360;
     private static final double DIAGONAL_SPEED_FACTOR = 0.707;
 
-    // Database integration fields
     private Character mySelectedPlayerCharacter;
     private DatabaseManager myDatabaseManager;
 
@@ -60,9 +74,14 @@ public class DungeonCrawlerLogic {
     private Room myCurrentRoom;
     private long myTickCounter;
 
-    // New CombatLogic instance
     private CombatLogic myCombatLogic;
     private boolean myPlayerIsCurrentlyMoving = false;
+
+    private Map<Enemy, Integer> myEnemyAnimationFrames;
+
+    private final Random myRandom = new Random();
+
+    private int myPillarsToCollect = 4;
 
     /**
      * Constructor with character selection support
@@ -71,6 +90,7 @@ public class DungeonCrawlerLogic {
         myPCS = new PropertyChangeSupport(this);
         myRooms = new HashMap<>();
         mySelectedPlayerCharacter = selectedPlayerCharacter;
+        myEnemyAnimationFrames = new HashMap<>();
 
         // Initialize database components
         try {
@@ -133,6 +153,11 @@ public class DungeonCrawlerLogic {
         // Enhance rooms with database-driven enemies
         setCurrentRoom(myRooms.get((starting_pos_x+10)*Grid[1].length + starting_pos_y+10)); //42 is a magic number, since we are starting at point 2,2
 
+        myEnemyAnimationFrames.clear();
+        for (Enemy enemy : myCurrentRoom.getEnemies()) {
+            myEnemyAnimationFrames.put(enemy, 0);
+        }
+
         // Create player with selected character
         createPlayerWithSelectedCharacter();
         this.myInventory = new Inventory<>();
@@ -172,12 +197,39 @@ public class DungeonCrawlerLogic {
     }
 
     public void update(long theElapsedTime) {
-        if (myPlayer.isAlive()) {
+        if (!myPlayer.isAlive()) {
             myPCS.firePropertyChange(GAME_OVER_PROPERTY, null, null);
             return;
         }
 
         myTickCounter++;
+
+        if (myPlayer.isSpeedBoostActive()) {
+            myPlayer.tickSpeedBoost();
+        }
+        if (myPlayer.isSlowed()) {
+            myPlayer.tickSlow();
+        }
+
+        List<GameObject> objectsToRemove = new ArrayList<>();
+        List<ActiveBomb> bombsToRemove = new ArrayList<>();
+        for (ActiveBomb bomb : new ArrayList<>(myCurrentRoom.getActiveBombs())) {
+            bomb.update();
+            if (bomb.getMyExploded()) {
+                handleExplosion(bomb, objectsToRemove);
+                bomb.tickExplosion();
+                if (bomb.isFinished()) {
+                    bombsToRemove.add(bomb);
+                    objectsToRemove.add(bomb);
+                }
+            }
+        }
+
+        List<GameObject> combinedObjectsToRemove = new ArrayList<>();
+        combinedObjectsToRemove.addAll(bombsToRemove);
+        combinedObjectsToRemove.addAll(objectsToRemove);
+
+        myCurrentRoom.removeObjects(combinedObjectsToRemove);
 
         int oldPlayerX = myPlayer.getX();
         int oldPlayerY = myPlayer.getY();
@@ -221,6 +273,11 @@ public class DungeonCrawlerLogic {
                     int dy = (int) Math.floor(Math.sin(radianAngle) * enemy.getSpeed());
 
                     moveAndCollide(enemy, dx, dy);
+                    if (dx > 0) enemy.setCurrentState(Enemy.EnemyState.WALKING_EAST);
+                    else if (dx < 0) enemy.setCurrentState(Enemy.EnemyState.WALKING_WEST);
+                    else if (dy > 0) enemy.setCurrentState(Enemy.EnemyState.WALKING_SOUTH);
+                    else if (dy < 0) enemy.setCurrentState(Enemy.EnemyState.WALKING_NORTH);
+                    else enemy.setCurrentState(Enemy.EnemyState.STANDING_SOUTH);
                 }
             }
         }
@@ -284,6 +341,66 @@ public class DungeonCrawlerLogic {
                     }
                     return;
                 }
+            } else if (obj instanceof Chest chest) {
+                if (playerBounds.intersects(obj.getBounds()) && !chest.isOpen()) {
+                    chest.open();
+                    int numItems = myRandom.nextInt(3) + 1;
+                    System.out.println("Opened a chest! Found " + numItems + " items.");
+                    for (int i = 0; i < numItems; i++) {
+                        Consumable randomItem = getRandomConsumable();
+                        if (myInventory.add(randomItem)) {
+                            System.out.println("Added " + randomItem.getClass().getSimpleName() + " to inventory.");
+                        } else {
+                            System.out.println("Inventory is full. Dropped a " + randomItem.getClass().getSimpleName() + ".");
+                        }
+                    }
+                    myPCS.firePropertyChange("inventoryChanged", null, myInventory);
+                    return;
+                }
+            } else if (obj instanceof Pillar) {
+                if (playerBounds.intersects(obj.getBounds())) {
+                    myCurrentRoom.removeObject(obj);
+                    myPillarsToCollect--;
+                    myPCS.firePropertyChange(PILLARS_COLLECTED_PROPERTY, null, myPillarsToCollect);
+                    System.out.println("You collected a pillar! " + myPillarsToCollect + " remaining.");
+                    return;
+                }
+            } else if (obj instanceof Exit) {
+                if (playerBounds.intersects(obj.getBounds())) {
+                    if (myPillarsToCollect == 0) {
+                        System.out.println("You have collected all the pillars! You win!");
+                        myPCS.firePropertyChange(WIN_GAME_PROPERTY, null, null);
+                        return;
+                    } else {
+                        System.out.println("You need to collect all the pillars to exit! " + myPillarsToCollect + " remaining.");
+                    }
+                }
+            }
+        }
+    }
+
+    private Consumable getRandomConsumable() {
+        int itemType = myRandom.nextInt(5);
+        if (itemType == 4) {
+            return new Bomb(0, 0, 0, 0);
+        } else {
+            return PotionFactory.createRandomPotion(0, 0, 0, 0);
+        }
+    }
+
+    private void handleExplosion(ActiveBomb theBomb, List<GameObject> objectsToRemove) {
+        Rectangle explosionBounds = theBomb.getExplosionBounds();
+
+        if (explosionBounds.intersects(myPlayer.getBounds())) {
+            myPlayer.takeDamage(myPlayer.getHealth());
+            System.out.println("You were caught in the bomb blast!");
+        }
+
+        for (GameObject obj : myCurrentRoom.getObjectsInRoom()) {
+            if (explosionBounds.intersects(obj.getBounds())) {
+                if (obj instanceof BreakableWall || obj instanceof Trap) {
+                    objectsToRemove.add(obj);
+                }
             }
         }
     }
@@ -315,8 +432,8 @@ public class DungeonCrawlerLogic {
     }
 
     private boolean checkWallCollisionAtPosition(GameObject theObject, Rectangle proposedBounds) {
-        for (GameObject obj : myCurrentRoom.getObjectsInRoom()) {
-            if (obj instanceof Wall) {
+        for (GameObject obj : myCurrentRoom.getGameObjects()) {
+            if (obj instanceof Wall || obj instanceof BreakableWall) {
                 if (proposedBounds.intersects(obj.getBounds())) {
                     return false;
                 }
@@ -341,6 +458,10 @@ public class DungeonCrawlerLogic {
 
                     setCurrentRoom(targetRoom);
                     myPCS.firePropertyChange(PLAYER_DOOR_PROPERTY, null, null);
+                    myEnemyAnimationFrames.clear();
+                    for (Enemy enemy : myCurrentRoom.getEnemies()) {
+                        myEnemyAnimationFrames.put(enemy, 0);
+                    }
                 }
             }
         }
@@ -438,13 +559,61 @@ public class DungeonCrawlerLogic {
         myCombatLogic.runFromCombat();
     }
 
-    public void useInventoryItem(Consumable item) {
-        if (myCombatLogic != null) {
-            myCombatLogic.useSpecificInventoryItem(item);
+    public void placeBomb() {
+        Bomb bomb = myInventory.getBomb();
+        if (bomb != null) {
+            myInventory.remove(bomb);
+            ActiveBomb activeBomb = new ActiveBomb(myPlayer.getX(), myPlayer.getY());
+            myCurrentRoom.addObject(activeBomb);
+            myPCS.firePropertyChange(INVENTORY_CHANGED_PROPERTY, null, myInventory);
+            System.out.println("Bomb placed at (" + activeBomb.getX() + ", " + activeBomb.getY() + ")");
+        } else {
+            System.out.println("No bombs in inventory to place.");
         }
     }
 
-    // Enhanced getters for combat state
+    public void useInventoryItem(Consumable item) {
+        if (myCombatLogic.isInCombat()) {
+            myCombatLogic.useSpecificInventoryItem(item);
+        } else {
+            useItemOutsideCombat(item);
+        }
+    }
+
+    public void useItemOutsideCombat(Consumable item) {
+        String itemType = item.getClass().getSimpleName();
+
+        if (itemType.equals("HealthPotion") || itemType.equals("Potion")) {
+            if (myPlayer.getHealth() < myPlayer.getMaxHealth()) {
+                item.applyEffect(myPlayer);
+                myInventory.remove(item);
+                System.out.println("Used Health Potion. Health restored.");
+                myPCS.firePropertyChange(INVENTORY_CHANGED_PROPERTY, null, myInventory);
+            } else {
+                System.out.println("Health is already full!");
+            }
+        } else if (itemType.equals("SpeedPotion")) {
+            item.applyEffect(myPlayer);
+            myInventory.remove(item);
+            System.out.println("Used Speed Potion. Player is faster for a short time.");
+            myPCS.firePropertyChange(INVENTORY_CHANGED_PROPERTY, null, myInventory);
+        } else if (itemType.equals("PoisonPotion")) {
+            item.applyEffect(myPlayer);
+            myInventory.remove(item);
+            System.out.println("Used Poison Potion. You've been poisoned!");
+            myPCS.firePropertyChange(INVENTORY_CHANGED_PROPERTY, null, myInventory);
+        } else if (itemType.equals("MysteryPotion")) {
+            item.applyEffect(myPlayer);
+            myInventory.remove(item);
+            System.out.println("Used Mystery Potion. Something happened... but what?");
+            myPCS.firePropertyChange(INVENTORY_CHANGED_PROPERTY, null, myInventory);
+        } else if (itemType.equals("Bomb")) {
+            placeBomb();
+        } else {
+            System.out.println("Don't know how to use this item outside of combat.");
+        }
+    }
+
     public boolean isInCombat() {
         return myCombatLogic.isInCombat();
     }
@@ -461,15 +630,23 @@ public class DungeonCrawlerLogic {
         return myInventory;
     }
 
-    /**
-     * Gets the name of the selected player character from the database
-     * @return The character name, or null if no character was selected
-     */
     public String getSelectedCharacterName() {
         if (mySelectedPlayerCharacter != null) {
             return mySelectedPlayerCharacter.getName();
         }
         return null;
+    }
+
+    public int getEnemyAnimationFrame(Enemy theEnemy) {
+        return myEnemyAnimationFrames.getOrDefault(theEnemy, 0);
+    }
+
+    public void setEnemyAnimationFrame(Enemy theEnemy, int theFrame) {
+        myEnemyAnimationFrames.put(theEnemy, theFrame);
+    }
+
+    public void fireEnemyAnimationFrameChange(Enemy theEnemy, int oldFrame, int newFrame) {
+        myPCS.firePropertyChange(ENEMY_ANIMATION_FRAME_PROPERTY, new EnemyAnimationFrameEvent(theEnemy, oldFrame), new EnemyAnimationFrameEvent(theEnemy, newFrame));
     }
 
     public List<GameObject> getAllObjects() {
@@ -482,16 +659,9 @@ public class DungeonCrawlerLogic {
         allObjectsToDraw.addAll(myCurrentRoom.getObjectsInRoom());
         allObjectsToDraw.addAll(myCurrentRoom.getEnemies());
         allObjectsToDraw.add(myPlayer);
+        allObjectsToDraw.addAll(myCurrentRoom.getActiveBombs());
 
         return Collections.unmodifiableList(allObjectsToDraw);
-    }
-
-    public void firePlayerStateChange(Player.PlayerState oldState, Player.PlayerState newState) {
-        myPCS.firePropertyChange(PLAYER_STATE_PROPERTY, oldState, newState);
-    }
-
-    public void firePlayerAnimationFrameChange(int oldFrame, int newFrame) {
-        myPCS.firePropertyChange(PLAYER_ANIMATION_FRAME_PROPERTY, oldFrame, newFrame);
     }
 
     // Property change support methods
@@ -509,5 +679,12 @@ public class DungeonCrawlerLogic {
 
     public void removePropertyChangeListener(String propertyName, PropertyChangeListener listener) {
         myPCS.removePropertyChangeListener(propertyName, listener);
+    }
+
+    public record EnemyAnimationFrameEvent(Enemy enemy, int newFrame) {
+    }
+
+    public void firePropertyChange(final String thePropertyName, final Object theOldValue, final Object theNewValue) {
+        myPCS.firePropertyChange(thePropertyName, theOldValue, theNewValue);
     }
 }

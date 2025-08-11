@@ -6,7 +6,7 @@ import drippyspelunk.model.dungeon.entity.GameObject;
  * Dungeon wall tiles
  *
  * @author Devin Arroyo
- * @version 1.1
+ * @version 1.2
  */
 public class Wall extends GameObject {
     private final int myWallType;
@@ -31,10 +31,18 @@ public class Wall extends GameObject {
     }
 
     private String getSpriteIdentifierFromWallType(final int theBiome, final int theWallType) {
-        if (theWallType >= 11 && theWallType <= 20) {
-            char wallCharacter = (char) ('A' + (theWallType - 11));
-            return "wall_sprite_biome" + theBiome + "_" + wallCharacter;
+        char wallCharacter;
+
+        if (theWallType >= 11 && theWallType <= 36) {
+            wallCharacter = (char) ('A' + (theWallType - 11));
         }
-        return null;
+        else if (theWallType >= 37 && theWallType <= 42) {
+            wallCharacter = (char) ('a' + (theWallType - 37));
+        }
+        else {
+            return null;
+        }
+
+        return "wall_sprite_biome" + theBiome + "_" + wallCharacter;
     }
 }

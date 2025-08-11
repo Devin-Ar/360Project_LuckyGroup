@@ -13,7 +13,7 @@ import java.util.Map;
  * A singleton ConfigManager for loading room templates from an INI file.
  *
  * @author Devin Arroyo
- * @version 1.2
+ * @version 1.3
  */
 public final class RoomConfigManager {
 
@@ -61,10 +61,9 @@ public final class RoomConfigManager {
             int chestChance = parseSpawnChance(section, "chestChance", 25);
             int bombChance = parseSpawnChance(section, "bombChance", 25);
             int trapChance = parseSpawnChance(section, "trapChance", 25);
-            int pillarChance = parseSpawnChance(section, "pillarChance", 100);
             int breakableWallChance = parseSpawnChance(section, "breakableWallChance", 50);
 
-            myRoomTemplates.put(sectionName, new RoomTemplate(layout, tileset, spawnsGrid, enemyChance, potionChance, chestChance, bombChance, trapChance, pillarChance, breakableWallChance));
+            myRoomTemplates.put(sectionName, new RoomTemplate(layout, tileset, spawnsGrid, enemyChance, potionChance, chestChance, bombChance, trapChance, breakableWallChance));
         }
     }
 
@@ -86,24 +85,21 @@ public final class RoomConfigManager {
             if (line != null && line.length() == ROOM_GRID_WIDTH) {
                 for (int j = 0; j < line.length(); j++) {
                     char charValue = line.charAt(j);
-                    int value = switch (charValue) {
-                        case 'A' -> 11; // Wall Type 1
-                        case 'B' -> 12; // Wall Type 2
-                        case 'C' -> 13; // Wall Type 3
-                        case 'D' -> 14; // Wall Type 4
-                        case 'E' -> 15; // Wall Type 5
-                        case 'F' -> 16; // Wall Type 6
-                        case 'G' -> 17; // Wall Type 7
-                        case 'H' -> 18; // Wall Type 8
-                        case 'I' -> 19; // Wall Type 9
-                        case 'J' -> 20; // Wall Type 10
-                        default -> 0; // Empty space
-                    };
-                    grid[i][j] = value;
+                    grid[i][j] = getWallValueFromChar(charValue);
                 }
             }
         }
         return grid;
+    }
+
+    private int getWallValueFromChar(final char theChar) {
+        if (theChar >= 'A' && theChar <= 'Z') {
+            return theChar - 'A' + 11;
+        }
+        if (theChar >= 'a' && theChar <= 'f') {
+            return theChar - 'a' + 37;
+        }
+        return 0;
     }
 
     private int[][] parseTilesetGrid(final Section theSection) {
@@ -156,7 +152,7 @@ public final class RoomConfigManager {
                         case 'W' -> 11; // Guaranteed Breakable Wall
                         case 'w' -> 12; // Random Breakable Wall
                         case 'I' -> 13; // Guaranteed Pillar
-                        case 'i' -> 14; // Random Pillar
+                        case 'X' -> 14; // Guaranteed Exit
                         default -> 0; // Empty space
                     };
                     grid[i][j] = value;

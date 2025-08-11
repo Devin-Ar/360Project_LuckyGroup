@@ -17,7 +17,8 @@ import java.util.List;
  * Handles all combat-related logic for the Dungeon Crawler game.
  *
  * @author David Norman
- * @version 1.0
+ * @author Devin Arroyo
+ * @version 1.1
  */
 public class CombatLogic {
 
@@ -380,30 +381,9 @@ public class CombatLogic {
                         // Enemy's turn
                         myIsPlayerTurn = false;
                         performEnemyTurn();
-                    } else if (itemType.equals("Bomb")) {
-                        // Bomb deals fixed damage to enemy
-                        int bombDamage = 50;
-                        myCurrentCombatEnemy.takeDamage(bombDamage);
-                        String message = "Bomb explodes for " + bombDamage + " damage!";
-
-                        if (!myCurrentCombatEnemy.isAlive()) {
-                            message += " " + myCurrentCombatEnemy.getName() + " is defeated!";
-                        }
-
-                        System.out.println(message);
-                        myPCS.firePropertyChange("combatMessage", null, message);
-
-                        // Remove item from inventory
-                        myInventory.remove(selectedItem);
-                        myMainLogic.getCurrentRoom().removeObject(selectedItem);
-
-                        if (!myCurrentCombatEnemy.isAlive()) {
-                            endCombat(); // This will award XP
-                        } else {
-                            // Enemy's turn
-                            myIsPlayerTurn = false;
-                            performEnemyTurn();
-                        }
+                    } else {
+                        System.out.println("Bombs can only be used in combat!");
+                        myPCS.firePropertyChange("combatMessage", null, "Bombs can only be used in combat!");
                     }
                 }
             }
@@ -502,30 +482,9 @@ public class CombatLogic {
             // Enemy's turn
             myIsPlayerTurn = false;
             performEnemyTurn();
-        } else if (itemType.equals("Bomb")) {
-            // Bomb deals fixed damage to enemy
-            int bombDamage = 50;
-            myCurrentCombatEnemy.takeDamage(bombDamage);
-            String message = "Bomb explodes for " + bombDamage + " damage!";
-
-            if (!myCurrentCombatEnemy.isAlive()) {
-                message += " " + myCurrentCombatEnemy.getName() + " is defeated!";
-            }
-
-            System.out.println(message);
-            myPCS.firePropertyChange("combatMessage", null, message);
-
-            // Remove item from inventory
-            myInventory.remove(theSelectedItem);
-            myMainLogic.getCurrentRoom().removeObject(theSelectedItem);
-
-            if (!myCurrentCombatEnemy.isAlive()) {
-                endCombat(); // This will award XP
-            } else {
-                // Enemy's turn
-                myIsPlayerTurn = false;
-                performEnemyTurn();
-            }
+        } else {
+            System.out.println("Bombs can only be used in combat!");
+            myPCS.firePropertyChange("combatMessage", null, "Bombs can only be used in combat!");
         }
     }
 

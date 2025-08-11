@@ -17,7 +17,7 @@ import java.util.List;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 2.0
+ * @version 2.1
  */
 public class PlayerInformationPanel extends JPanel implements PropertyChangeListener {
 
@@ -29,10 +29,6 @@ public class PlayerInformationPanel extends JPanel implements PropertyChangeList
     private static final Color SLOT_BACKGROUND = Color.DARK_GRAY;
     private static final Color SLOT_BORDER = Color.GRAY;
     private static final Color SLOT_SELECTED = Color.YELLOW;
-
-    public PlayerInformationPanel(int theWidth, int theHeight) {
-        this(theWidth, theHeight, null);
-    }
 
     public PlayerInformationPanel(int theWidth, int theHeight, DungeonCrawlerLogic theLogic) {
         myLogic = theLogic;
@@ -241,59 +237,7 @@ public class PlayerInformationPanel extends JPanel implements PropertyChangeList
 
         Consumable selectedItem = items.get(theSlotIndex);
 
-        // Check if we're in combat or exploring
-        if (myLogic.isInCombat()) {
-            // In combat - use the item through combat logic
-            useItemInCombat(selectedItem);
-        } else {
-            // Outside combat - use the item directly
-            useItemOutsideCombat(selectedItem);
-        }
-    }
-
-    private void useItemInCombat(Consumable item) {
-        // Use the item through the combat logic
-        myLogic.useInventoryItem(item);
-    }
-
-    private void useItemOutsideCombat(Consumable theItem) {
-        String itemType = theItem.getClass().getSimpleName();
-
-        if (itemType.equals("HealthPotion") || itemType.equals("Potion")) {
-            // Heal the player
-            int healAmount = 30; // Default heal amount
-            int oldHealth = myLogic.getPlayer().getHealth();
-            int maxHealth = myLogic.getPlayer().getMaxHealth();
-
-            if (oldHealth >= maxHealth) {
-                System.out.println("Health is already full!");
-                return;
-            }
-
-            myLogic.getPlayer().heal(healAmount);
-            int newHealth = myLogic.getPlayer().getHealth();
-            int actualHeal = newHealth - oldHealth;
-
-            System.out.println("Used health potion! Healed for " + actualHeal + " HP.");
-
-            // Remove item from inventory
-            myLogic.getInventory().remove(theItem);
-            if (myLogic.getCurrentRoom() != null) {
-                myLogic.getCurrentRoom().removeObject(theItem);
-            }
-
-            // Fire inventory changed event
-            myLogic.addPropertyChangeListener("inventoryChanged", this);
-
-        } else if (itemType.equals("Bomb")) {
-            System.out.println("Bombs can only be used in combat!");
-            return;
-        } else {
-            System.out.println("Don't know how to use " + itemType + " outside of combat.");
-        }
-
-        // Update the display
-        updateInventoryDisplay();
+        myLogic.useInventoryItem(selectedItem);
     }
 
     private void updateInventoryDisplay() {

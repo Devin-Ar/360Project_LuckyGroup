@@ -9,7 +9,7 @@ import drippyspelunk.model.database.DatabaseManager;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.2
+ * @version 1.3
  */
 public class Enemy extends GameObject {
 
@@ -23,6 +23,18 @@ public class Enemy extends GameObject {
     private int myMinDamage;
     private int myMaxDamage;
     private double myHitChance;
+
+    public enum EnemyState {
+        STANDING_NORTH,
+        STANDING_EAST,
+        STANDING_SOUTH,
+        STANDING_WEST,
+        WALKING_NORTH,
+        WALKING_EAST,
+        WALKING_SOUTH,
+        WALKING_WEST
+    }
+    private EnemyState myCurrentState;
 
     /**
      * Constructor using character name from database
@@ -54,6 +66,7 @@ public class Enemy extends GameObject {
             myMaxDamage = 20;
             myHitChance = 0.7;
         }
+        myCurrentState = EnemyState.STANDING_SOUTH;
     }
 
     /**
@@ -70,6 +83,8 @@ public class Enemy extends GameObject {
         myMinDamage = theCharacterData.getBaseMinDamage();
         myMaxDamage = theCharacterData.getBaseMaxDamage();
         myHitChance = theCharacterData.getBaseChanceToHit();
+
+        myCurrentState = EnemyState.STANDING_SOUTH;
     }
 
     /**
@@ -92,7 +107,7 @@ public class Enemy extends GameObject {
     }
 
     public String getCharacterClass() {
-        return myCharacterData != null ? myCharacterData.getCharacterClass() : "Unknown";
+        return myCharacterData != null ? myCharacterData.getCharacterClass().toLowerCase() : "unknown";
     }
 
     public int getLevel() {
@@ -157,6 +172,14 @@ public class Enemy extends GameObject {
     @Override
     public void update() {
         // This method is now empty as movement logic is handled externally.
+    }
+
+    public EnemyState getCurrentState() {
+        return myCurrentState;
+    }
+
+    public void setCurrentState(EnemyState theState) {
+        myCurrentState = theState;
     }
 
     @Override

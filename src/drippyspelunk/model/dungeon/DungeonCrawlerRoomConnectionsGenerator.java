@@ -21,7 +21,7 @@ import java.util.Random;
  *
  * @author Devin Arroyo
  * @author Mark Malyshev
- * @version 1.5
+ * @version 1.6
  */
 public class DungeonCrawlerRoomConnectionsGenerator {
 
@@ -52,7 +52,7 @@ public class DungeonCrawlerRoomConnectionsGenerator {
     private static final int GUARANTEED_BREAKABLE_WALL = 11;
     private static final int RANDOM_BREAKABLE_WALL = 12;
     private static final int GUARANTEED_PILLAR = 13;
-    private static final int RANDOM_PILLAR = 14;
+    private static final int GUARANTEED_EXIT = 14;
 
     // Door dimensions
     private static final int DOOR_WIDTH_HORIZONTAL = 3 * Room.TILE_SIZE;
@@ -63,7 +63,6 @@ public class DungeonCrawlerRoomConnectionsGenerator {
     // Other constants
     private static final int ENEMY_WIDTH = 32;
     private static final int ENEMY_HEIGHT = 32;
-    private static final int HEALTH_POTION_HEAL_AMOUNT = 25;
 
     // Room dimensions in tiles
     private static final int ROOM_GRID_HEIGHT = 13;
@@ -169,7 +168,7 @@ public class DungeonCrawlerRoomConnectionsGenerator {
                 int y = i * Room.TILE_SIZE;
 
                 GameObject objectToAdd = switch (spawnType) {
-                    case GUARANTEED_POTION -> PotionFactory.createPotion(PotionFactory.TYPE_HEALING, x, y, Room.TILE_SIZE, Room.TILE_SIZE, HEALTH_POTION_HEAL_AMOUNT);
+                    case GUARANTEED_POTION -> PotionFactory.createRandomPotion(x, y, Room.TILE_SIZE, Room.TILE_SIZE);
                     case GUARANTEED_ENEMY -> {
                         Character enemyTemplate = dbManager.getRandomEnemy();
                         yield (enemyTemplate != null) ? new Enemy(x, y, ENEMY_WIDTH, ENEMY_HEIGHT, enemyTemplate) : null;
@@ -177,7 +176,7 @@ public class DungeonCrawlerRoomConnectionsGenerator {
                     case GUARANTEED_CHEST -> GameObjectFactory.createGameObject(GameObjectFactory.TYPE_CHEST, x, y, 32, 32);
                     case RANDOM_POTION -> {
                         if (random.nextInt(100) < theRoomTemplate.getPotionChance()) {
-                            yield PotionFactory.createPotion(PotionFactory.TYPE_HEALING, x, y, Room.TILE_SIZE, Room.TILE_SIZE, HEALTH_POTION_HEAL_AMOUNT);
+                            yield PotionFactory.createRandomPotion(x, y, Room.TILE_SIZE, Room.TILE_SIZE);
                         }
                         yield null;
                     }
@@ -216,12 +215,7 @@ public class DungeonCrawlerRoomConnectionsGenerator {
                         yield null;
                     }
                     case GUARANTEED_PILLAR -> GameObjectFactory.createGameObject(GameObjectFactory.TYPE_PILLAR, x, y, 32, 32);
-                    case RANDOM_PILLAR -> {
-                        if (random.nextInt(100) < theRoomTemplate.getPillarChance()) {
-                            yield GameObjectFactory.createGameObject(GameObjectFactory.TYPE_PILLAR, x, y, 32, 32);
-                        }
-                        yield null;
-                    }
+                    case GUARANTEED_EXIT -> GameObjectFactory.createGameObject(GameObjectFactory.TYPE_EXIT, x, y, 32, 32);
                     default -> null;
                 };
 

@@ -4,14 +4,15 @@ import drippyspelunk.model.dungeon.entity.GameObject;
 import drippyspelunk.model.dungeon.entity.asset.*;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
 import drippyspelunk.model.database.Character;
-import drippyspelunk.model.database.DatabaseManager;
+
+import java.util.Collections;
 
 /**
  * A factory class for creating GameObject instances with enhanced database integration
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.4
+ * @version 1.5
  */
 public class GameObjectFactory {
 
@@ -25,6 +26,7 @@ public class GameObjectFactory {
     public static final String TYPE_PILLAR = "pillar";
     public static final String TYPE_CHEST = "chest";
     public static final String TYPE_BREAKABLE_WALL = "breakable_wall";
+    public static final String TYPE_EXIT = "exit";
 
     public static GameObject createGameObject(
             String theType,
@@ -85,6 +87,8 @@ public class GameObjectFactory {
             case TYPE_CHEST -> new Chest(theX, theY, theWidth, theHeight);
 
             case TYPE_BREAKABLE_WALL -> new BreakableWall(theX, theY, theWidth, theHeight);
+
+            case TYPE_EXIT -> new Exit(theX, theY, theWidth, theHeight);
 
             default -> throw new IllegalArgumentException("Unknown GameObject type: " + theType);
         };

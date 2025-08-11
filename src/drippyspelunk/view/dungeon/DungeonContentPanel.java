@@ -2,6 +2,7 @@ package drippyspelunk.view.dungeon;
 
 import drippyspelunk.controller.sprite.SpriteManager;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
+import drippyspelunk.model.dungeon.DungeonCrawlerLogic.EnemyAnimationFrameEvent;
 import drippyspelunk.model.dungeon.entity.GameObject;
 import drippyspelunk.model.dungeon.entity.asset.*;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
@@ -11,7 +12,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * A panel responsible for drawing the game content (dungeon, characters, items, background)
@@ -19,17 +22,19 @@ import java.util.List;
  *
  * @author Devin Arroyo
  * @author Mark Malyshev
- * @version 1.4
+ * @version 1.5
  */
 public class DungeonContentPanel extends JPanel implements PropertyChangeListener {
+
+    private static final int BOMB_SPRITE_SIZE = 96;
+    private static final int CHARACTER_SPRITE_WIDTH = 32;
+    private static final int CHARACTER_SPRITE_HEIGHT = 64;
 
     private final DungeonCrawlerLogic myModel;
     private final int myGuiScale;
     private final int myWallOffscreenAmount;
     private int myPlayerAnimationFrame;
-
-    private static final int PLAYER_SPRITE_WIDTH = 32;
-    private static final int PLAYER_SPRITE_HEIGHT = 64;
+    private final Map<Enemy, Integer> myEnemyAnimationFrames;
 
     public DungeonContentPanel(DungeonCrawlerLogic theLogic, int theGuiScale, int theWallOffscreenAmount) {
         myModel = theLogic;
@@ -37,8 +42,11 @@ public class DungeonContentPanel extends JPanel implements PropertyChangeListene
         myWallOffscreenAmount = theWallOffscreenAmount;
         setOpaque(false);
         myPlayerAnimationFrame = 0;
+        myEnemyAnimationFrames = new HashMap<>();
         myModel.addPropertyChangeListener(DungeonCrawlerLogic.PLAYER_STATE_PROPERTY, this);
         myModel.addPropertyChangeListener(DungeonCrawlerLogic.PLAYER_ANIMATION_FRAME_PROPERTY, this);
+        myModel.addPropertyChangeListener(DungeonCrawlerLogic.ENEMY_ANIMATION_FRAME_PROPERTY, this);
+        myModel.addPropertyChangeListener(DungeonCrawlerLogic.ACTIVE_BOMB_ANIMATION_PROPERTY, this);
     }
 
     @Override
@@ -67,46 +75,66 @@ public class DungeonContentPanel extends JPanel implements PropertyChangeListene
                     renderPlayerSprite(g2d, renderX, renderY, player);
                 }
                 case Enemy enemy -> {
-                    g2d.setColor(Color.RED);
-                    g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
+                    renderEnemySprite(g2d, renderX, renderY, enemy);
                 }
                 case HealthPotion healthpotion -> {
-                    g2d.setColor(Color.PINK);
-                    g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
+                    renderMatchingSprite(g2d, renderX, renderY, renderWidth, renderHeight, "health_potion");
+                }
+                case PoisonPotion poisonpotion -> {
+                    renderMatchingSprite(g2d, renderX, renderY, renderWidth, renderHeight, "poison_potion");
+                }
+                case SpeedPotion speedpotion -> {
+                    renderMatchingSprite(g2d, renderX, renderY, renderWidth, renderHeight, "speed_potion");
+                }
+                case MysteryPotion mysterypotion -> {
+                    renderMatchingSprite(g2d, renderX, renderY, renderWidth, renderHeight, "mystery_potion");
                 }
                 case Bomb bomb -> {
-                    g2d.setColor(Color.GRAY);
-                    g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
+                    String spriteIdentifier = "bomb_consumable";
+                    renderMatchingSprite(g2d, renderX, renderY, 32 * myGuiScale, 32 * myGuiScale, spriteIdentifier);
+                }
+                case ActiveBomb activeBomb -> {
+                    renderActiveBombSprite(g2d, renderX, renderY, activeBomb);
                 }
                 case BreakableWall breakablewall -> {
-                    g2d.setColor(Color.ORANGE);
-                    g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
+                    renderMatchingSprite(g2d, renderX, renderY, renderWidth, renderHeight, "breakable_wall");
                 }
                 case Chest chest -> {
-                    g2d.setColor(Color.BLUE);
-                    g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
+                    String spriteIdentifier = chest.isOpen() ? "chest_open" : "chest_closed";
+                    renderMatchingSprite(g2d, renderX, renderY, renderWidth, renderHeight, spriteIdentifier);
                 }
                 case Trap trap -> {
-                    g2d.setColor(new Color(80, 80, 80, 30));
-                    g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
+                    renderMatchingSprite(g2d, renderX, renderY, renderWidth, renderHeight, "trap");
+                }
+                case Pillar pillar -> {
+                    renderMatchingSprite(g2d, renderX, renderY, renderWidth, renderHeight, "pillar");
+                }
+                case Exit exit -> {
+                    renderMatchingSprite(g2d, renderX, renderY, renderWidth, renderHeight, "exit");
                 }
                 default -> {
-                    g2d.setColor(Color.GREEN.darker());
+                    g2d.setColor(Color.MAGENTA);
                     g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
                 }
             }
         }
+    }
 
-        List<Door> doorsToDraw = myModel.getCurrentDoors();
-        for (Door door : doorsToDraw) {
-            int renderX = door.getX() * myGuiScale;
-            int renderY = door.getY() * myGuiScale - globalYOffset;
-            int renderWidth = door.getWidth() * myGuiScale;
-            int renderHeight = door.getHeight() * myGuiScale;
+    private void renderActiveBombSprite(final Graphics2D theGraphics, final int theRenderX, final int theRenderY, final ActiveBomb theActiveBomb) {
+        String spriteIdentifier;
+        int frame = theActiveBomb.getAnimationFrame();
+        int spriteSize = BOMB_SPRITE_SIZE * myGuiScale;
 
-            g2d.setColor(Color.BLACK);
-            g2d.fillRect(renderX, renderY, renderWidth, renderHeight);
+        int adjustedRenderX = theRenderX - (spriteSize - (theActiveBomb.getWidth() * myGuiScale)) / 2;
+        int adjustedRenderY = theRenderY - (spriteSize - (theActiveBomb.getHeight() * myGuiScale)) / 2;
+
+        if (theActiveBomb.getMyExploded()) {
+            spriteIdentifier = "bomb_explosion_" + (frame % theActiveBomb.getExplosionFrames());
+        } else {
+            spriteIdentifier = "bomb_ticking_" + (frame % 4);
         }
+
+        renderMatchingSprite(theGraphics, adjustedRenderX, adjustedRenderY, spriteSize, spriteSize, spriteIdentifier);
     }
 
     private void renderPlayerSprite(final Graphics2D theGraphics, final int theRenderX, final int theRenderY, final Player thePlayer) {
@@ -126,12 +154,38 @@ public class DungeonContentPanel extends JPanel implements PropertyChangeListene
             default -> "player_standing_south_0";
         };
 
-        int visualSpriteHeight = PLAYER_SPRITE_HEIGHT * myGuiScale;
+        int visualSpriteHeight = CHARACTER_SPRITE_HEIGHT * myGuiScale;
         int hitboxHeight = thePlayer.getHeight() * myGuiScale;
         int verticalOffset = visualSpriteHeight - hitboxHeight;
         int adjustedRenderY = theRenderY - verticalOffset;
 
-        renderMatchingSprite(theGraphics, theRenderX, adjustedRenderY, PLAYER_SPRITE_WIDTH * myGuiScale, visualSpriteHeight, spriteIdentifier);
+        renderMatchingSprite(theGraphics, theRenderX, adjustedRenderY, CHARACTER_SPRITE_WIDTH * myGuiScale, visualSpriteHeight, spriteIdentifier);
+    }
+
+    private void renderEnemySprite(final Graphics2D theGraphics, final int theRenderX, final int theRenderY, final Enemy theEnemy) {
+        String spriteIdentifier;
+        String enemyClass = theEnemy.getCharacterClass();
+
+        int enemyAnimationFrame = myEnemyAnimationFrames.getOrDefault(theEnemy, 0);
+
+        spriteIdentifier = switch (theEnemy.getCurrentState()) {
+            case WALKING_NORTH -> enemyClass + "_walking_north_" + enemyAnimationFrame;
+            case WALKING_SOUTH -> enemyClass + "_walking_south_" + enemyAnimationFrame;
+            case WALKING_EAST -> enemyClass + "_walking_east_" + enemyAnimationFrame;
+            case WALKING_WEST -> enemyClass + "_walking_west_" + enemyAnimationFrame;
+            case drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy.EnemyState.STANDING_NORTH -> enemyClass + "_standing_north_" + enemyAnimationFrame;
+            case drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy.EnemyState.STANDING_SOUTH -> enemyClass + "_standing_south_" + enemyAnimationFrame;
+            case drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy.EnemyState.STANDING_EAST -> enemyClass + "_standing_east_" + enemyAnimationFrame;
+            case drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy.EnemyState.STANDING_WEST -> enemyClass + "_standing_west_" + enemyAnimationFrame;
+            default -> enemyClass + "_standing_south_0";
+        };
+
+        int visualSpriteHeight = CHARACTER_SPRITE_HEIGHT * myGuiScale;
+        int hitboxHeight = theEnemy.getHeight() * myGuiScale;
+        int verticalOffset = visualSpriteHeight - hitboxHeight;
+        int adjustedRenderY = theRenderY - verticalOffset;
+
+        renderMatchingSprite(theGraphics, theRenderX, adjustedRenderY, CHARACTER_SPRITE_WIDTH * myGuiScale, visualSpriteHeight, spriteIdentifier);
     }
 
     private void renderMatchingSprite(final Graphics2D theGraphics,
@@ -143,7 +197,6 @@ public class DungeonContentPanel extends JPanel implements PropertyChangeListene
         if (theSpriteIdentifier != null) {
             ImageIcon sprite = SpriteManager.getSprite(theSpriteIdentifier);
             if (sprite != null) {
-                // Remove the scaling logic, the SpriteManager now provides the correct size
                 sprite.paintIcon(this, theGraphics, theRenderX, theRenderY);
             } else {
                 theGraphics.setColor(Color.PINK.darker());
@@ -157,8 +210,13 @@ public class DungeonContentPanel extends JPanel implements PropertyChangeListene
 
     @Override
     public void propertyChange(PropertyChangeEvent theEvent) {
-        if (DungeonCrawlerLogic.PLAYER_ANIMATION_FRAME_PROPERTY.equals(theEvent.getPropertyName())) {
+        String propertyName = theEvent.getPropertyName();
+
+        if (DungeonCrawlerLogic.PLAYER_ANIMATION_FRAME_PROPERTY.equals(propertyName)) {
             myPlayerAnimationFrame = (Integer) theEvent.getNewValue();
+        } else if (DungeonCrawlerLogic.ENEMY_ANIMATION_FRAME_PROPERTY.equals(propertyName)) {
+            EnemyAnimationFrameEvent event = (EnemyAnimationFrameEvent) theEvent.getNewValue();
+            myEnemyAnimationFrames.put(event.enemy(), event.newFrame());
         }
     }
 }

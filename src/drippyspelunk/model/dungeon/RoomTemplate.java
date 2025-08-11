@@ -4,7 +4,7 @@ package drippyspelunk.model.dungeon;
  * A data class for a room layout and tileset, parsed from an ini file.
  *
  * @author Devin Arroyo
- * @version 1.1
+ * @version 1.2
  */
 public class RoomTemplate {
 
@@ -16,12 +16,11 @@ public class RoomTemplate {
     private final int myChestChance;
     private final int myBombChance;
     private final int myTrapChance;
-    private final int myPillarChance;
     private final int myBreakableWallChance;
 
     public RoomTemplate(final int[][] theLayout, final int[][] theTileset, final int[][] theSpawns,
                         final int theEnemyChance, final int thePotionChance, final int theChestChance,
-                        final int theBombChance, final int theTrapChance, final int thePillarChance,
+                        final int theBombChance, final int theTrapChance,
                         final int theBreakableWallChance) {
         myLayout = theLayout;
         myTileset = theTileset;
@@ -31,7 +30,6 @@ public class RoomTemplate {
         myChestChance = theChestChance;
         myBombChance = theBombChance;
         myTrapChance = theTrapChance;
-        myPillarChance = thePillarChance;
         myBreakableWallChance = theBreakableWallChance;
     }
 
@@ -65,10 +63,6 @@ public class RoomTemplate {
 
     public int getTrapChance() {
         return myTrapChance;
-    }
-
-    public int getPillarChance() {
-        return myPillarChance;
     }
 
     public int getBreakableWallChance() {
