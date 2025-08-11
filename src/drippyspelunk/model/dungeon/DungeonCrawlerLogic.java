@@ -35,7 +35,7 @@ import java.util.Random;
  * @author Devin Arroyo
  * @author Mark Malyshev
  * @author David Norman
- * @version 1.16
+ * @version 1.17
  */
 public class DungeonCrawlerLogic {
 
@@ -70,6 +70,7 @@ public class DungeonCrawlerLogic {
     private Player myPlayer;
     private Inventory<Consumable> myInventory;
 
+    private int[][] myDungeonGrid;
     private Map<Integer, Room> myRooms;
     private Room myCurrentRoom;
     private long myTickCounter;
@@ -138,6 +139,7 @@ public class DungeonCrawlerLogic {
             Grid = new int[small_grid_size_i][small_grid_size_j];
             Grid[ending_pos_x][ending_pos_y] = -2;
             Grid = DT.generateGridPillars(Grid, starting_pos_x, starting_pos_y, pillar_amount,big_grid_size);
+            myDungeonGrid = Grid;
         } while (!(DT.innerSumGrid(Grid) <= small_grid_size_i * small_grid_size_j * room_percent_inner &&
                 DT.sumGrid(Grid) <= big_grid_size * big_grid_size * room_percent));
 
@@ -628,6 +630,10 @@ public class DungeonCrawlerLogic {
 
     public Inventory<Consumable> getInventory() {
         return myInventory;
+    }
+
+    public int[][] getDungeonGrid() {
+        return myDungeonGrid;
     }
 
     public String getSelectedCharacterName() {

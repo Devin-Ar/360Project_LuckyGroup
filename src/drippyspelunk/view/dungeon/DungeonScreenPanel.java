@@ -14,12 +14,13 @@ import java.beans.PropertyChangeListener;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.4
+ * @version 1.5
  */
 public class DungeonScreenPanel extends JPanel implements PropertyChangeListener {
 
     private final DungeonScreen myDungeonScreen;
     private final CombatOverlay myCombatOverlay;
+    private final MiniMapPanel myMiniMapPanel;
 
     public DungeonScreenPanel(final DungeonCrawlerLogic theLogic,
                               final int theGuiScale,
@@ -46,7 +47,11 @@ public class DungeonScreenPanel extends JPanel implements PropertyChangeListener
         add(myDungeonScreen, BorderLayout.CENTER);
 
         final JPanel leftPanel = new JPanel(new BorderLayout());
-        leftPanel.add(new MiniMapPanel(theMiniMapPanelWidth, theMiniMapPanelHeight), BorderLayout.NORTH);
+
+        // Create minimap with logic reference
+        myMiniMapPanel = new MiniMapPanel(theMiniMapPanelWidth, theMiniMapPanelHeight, theLogic);
+        leftPanel.add(myMiniMapPanel, BorderLayout.NORTH);
+
         // Pass the logic to PlayerInformationPanel so it can display inventory
         leftPanel.add(new PlayerInformationPanel(thePlayerInformationPanelWidth, thePlayerInformationPanelHeight, theLogic), BorderLayout.CENTER);
         add(leftPanel, BorderLayout.WEST);
@@ -56,6 +61,13 @@ public class DungeonScreenPanel extends JPanel implements PropertyChangeListener
 
     public DungeonScreen getDungeonScreen() {
         return myDungeonScreen;
+    }
+
+    /**
+     * Gets the minimap panel for external grid setting
+     */
+    public MiniMapPanel getMiniMapPanel() {
+        return myMiniMapPanel;
     }
 
     @Override

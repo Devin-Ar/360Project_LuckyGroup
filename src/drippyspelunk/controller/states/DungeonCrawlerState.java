@@ -9,10 +9,11 @@ import drippyspelunk.view.dungeon.*;
 import javax.swing.*;
 
 /**
- * The state of a Dungeon Crawler instance. needs work.
+ * The state of a Dungeon Crawler instance with integrated minimap grid data.
  *
  * @author Devin Arroyo
- * @version 1.2
+ * @author David Norman
+ * @version 1.3
  */
 public class DungeonCrawlerState implements IState {
 
@@ -23,14 +24,12 @@ public class DungeonCrawlerState implements IState {
     private static final int CONTROL_PANEL_HEIGHT = 360;
     private static final int CONTROL_PANEL_WIDTH = 80;
 
-
     private DungeonCrawlerLogic myLogic;
     private DungeonCrawlerController myController;
     private StateManager myStateManager;
     private DungeonScreenPanel myFullPanel;
 
     public DungeonCrawlerState(DungeonCrawlerLogic theLogic, int theGuiScale) {
-
         myLogic = theLogic;
 
         myFullPanel = new DungeonScreenPanel(
@@ -54,15 +53,22 @@ public class DungeonCrawlerState implements IState {
         myLogic.addPropertyChangeListener(myController);
     }
 
-
     @Override
     public void init() {
         System.out.println("Initializing Dungeon Crawler Logic");
         myLogic.init();
+
+        // Set the grid data to the minimap after logic initialization
+        if (myLogic.getDungeonGrid() != null && myFullPanel.getMiniMapPanel() != null) {
+            myFullPanel.getMiniMapPanel().setDungeonGrid(myLogic.getDungeonGrid());
+            System.out.println("Grid data passed to minimap successfully");
+        } else {
+            System.out.println("Warning: Could not pass grid data to minimap");
+        }
+
         myFullPanel.getDungeonScreen().addNotify();
         System.out.println("Dungeon Crawler Logic Initialized");
     }
-
 
     @Override
     public void activate() {
