@@ -23,11 +23,11 @@ public final class SpriteManager {
     public static synchronized void initialize() {
         new SpriteBuilder().setIdentifier("exampleSheet").setPath(SPRITES_PATH + "example.png").load();
 
-        new SpriteBuilder().setIdentifier("floor_sprite_biome1").setPath(SPRITES_PATH + "floor_sprite_biome1.png").loadFromSheetWithCharacters(32, 32, 10, 'a');
-        new SpriteBuilder().setIdentifier("floor_sprite_biome2").setPath(SPRITES_PATH + "floor_sprite_biome2.png").loadFromSheetWithCharacters(32, 32, 10, 'a');
-        new SpriteBuilder().setIdentifier("floor_sprite_biome3").setPath(SPRITES_PATH + "floor_sprite_biome3.png").loadFromSheetWithCharacters(32, 32, 10, 'a');
-        new SpriteBuilder().setIdentifier("floor_sprite_biome4").setPath(SPRITES_PATH + "floor_sprite_biome4.png").loadFromSheetWithCharacters(32, 32, 10, 'a');
-        new SpriteBuilder().setIdentifier("floor_sprite_biome5").setPath(SPRITES_PATH + "floor_sprite_biome5.png").loadFromSheetWithCharacters(32, 32, 10, 'a');
+        new SpriteBuilder().setIdentifier("floor_sprite_biome1").setPath(SPRITES_PATH + "floor_sprite_biome1.png").loadFromSheetWithCharacters(32, 32, 9, 'a');
+        new SpriteBuilder().setIdentifier("floor_sprite_biome2").setPath(SPRITES_PATH + "floor_sprite_biome2.png").loadFromSheetWithCharacters(32, 32, 9, 'a');
+        new SpriteBuilder().setIdentifier("floor_sprite_biome3").setPath(SPRITES_PATH + "floor_sprite_biome3.png").loadFromSheetWithCharacters(32, 32, 9, 'a');
+        new SpriteBuilder().setIdentifier("floor_sprite_biome4").setPath(SPRITES_PATH + "floor_sprite_biome4.png").loadFromSheetWithCharacters(32, 32, 9, 'a');
+        new SpriteBuilder().setIdentifier("floor_sprite_biome5").setPath(SPRITES_PATH + "floor_sprite_biome5.png").loadFromSheetWithCharacters(32, 32, 9, 'a');
 
         new SpriteBuilder().setIdentifier("wall_sprite_biome1").setPath(SPRITES_PATH + "wall_sprite_biome1.png").loadFromSheetWithCharacters(32, 32, 32, 'A');
         new SpriteBuilder().setIdentifier("wall_sprite_biome2").setPath(SPRITES_PATH + "wall_sprite_biome2.png").loadFromSheetWithCharacters(32, 32, 32, 'A');
