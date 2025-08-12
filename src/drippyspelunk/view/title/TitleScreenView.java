@@ -11,7 +11,7 @@ import java.awt.event.ActionListener;
  * The main view for the title screen.
  *
  * @author Devin Arroyo
- * @version 1.3
+ * @version 1.4
  */
 public class TitleScreenView extends JPanel {
 
@@ -28,18 +28,22 @@ public class TitleScreenView extends JPanel {
 
         setLayout(new BorderLayout());
         setBackground(GUIConstants.BACKGROUND_COLOR);
-        setPreferredSize(new Dimension(theLogicalWidth, theLogicalHeight));
-        setMaximumSize(new Dimension(theLogicalWidth, theLogicalHeight));
+
+        final int scaledWidth = theLogicalWidth * theGuiScale;
+        final int scaledHeight = theLogicalHeight * theGuiScale;
+
+        setPreferredSize(new Dimension(scaledWidth, scaledHeight));
+        setMaximumSize(new Dimension(scaledWidth, scaledHeight));
 
         final JPanel mainContentPanel = new JPanel(new BorderLayout());
         mainContentPanel.setOpaque(false);
 
-        final int buttonPanelWidth = (int) (theLogicalWidth * BUTTON_PANEL_WIDTH_RATIO);
-        final int expandedMenuWidth = (int) (theLogicalWidth * EXPANDED_MENU_WIDTH_RATIO);
+        final int buttonPanelWidth = (int) (scaledWidth * BUTTON_PANEL_WIDTH_RATIO);
+        final int expandedMenuWidth = (int) (scaledWidth * EXPANDED_MENU_WIDTH_RATIO);
 
-        myButtonPanel = new TitleButtonPanel(buttonPanelWidth, theLogicalHeight, theGuiScale);
+        myButtonPanel = new TitleButtonPanel(buttonPanelWidth, scaledHeight, theGuiScale);
         myExpandedMenu = new TitleExpandedMenu(expandedMenuWidth,
-                theLogicalHeight,
+                scaledHeight,
                 theGuiScale,
                 theLogic.getCurrentSettings());
 

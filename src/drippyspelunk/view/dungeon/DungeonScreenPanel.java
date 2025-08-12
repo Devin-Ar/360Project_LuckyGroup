@@ -1,5 +1,6 @@
 package drippyspelunk.view.dungeon;
 
+import drippyspelunk.controller.input.DungeonCrawlerController;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
 import drippyspelunk.view.combat.CombatOverlay;
 
@@ -21,8 +22,10 @@ public class DungeonScreenPanel extends JPanel implements PropertyChangeListener
     private final DungeonScreen myDungeonScreen;
     private final CombatOverlay myCombatOverlay;
     private final MiniMapPanel myMiniMapPanel;
+    private final PlayerControlsPanel myPlayerControlsPanel;
 
     public DungeonScreenPanel(final DungeonCrawlerLogic theLogic,
+                              final DungeonCrawlerController theController, // New parameter
                               final int theGuiScale,
                               final int theGameViewLogicalWidth,
                               final int theGameViewLogicalHeight,
@@ -53,14 +56,19 @@ public class DungeonScreenPanel extends JPanel implements PropertyChangeListener
         leftPanel.add(myMiniMapPanel, BorderLayout.NORTH);
 
         // Pass the logic to PlayerInformationPanel so it can display inventory
-        leftPanel.add(new PlayerInformationPanel(thePlayerInformationPanelWidth, thePlayerInformationPanelHeight, theLogic), BorderLayout.CENTER);
+        leftPanel.add(new PlayerInformationPanel(thePlayerInformationPanelWidth, thePlayerInformationPanelHeight, theLogic, theController), BorderLayout.CENTER);
         add(leftPanel, BorderLayout.WEST);
 
-        add(new PlayerControlsPanel(theControlsPanelWidth, theControlsPanelHeight), BorderLayout.EAST);
+        myPlayerControlsPanel = new PlayerControlsPanel(theControlsPanelWidth, theControlsPanelHeight, theLogic, theGuiScale);
+        add(myPlayerControlsPanel, BorderLayout.EAST);
     }
 
     public DungeonScreen getDungeonScreen() {
         return myDungeonScreen;
+    }
+
+    public PlayerControlsPanel getPlayerControlsPanel() {
+        return myPlayerControlsPanel;
     }
 
     /**

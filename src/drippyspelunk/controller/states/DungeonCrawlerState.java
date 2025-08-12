@@ -13,7 +13,7 @@ import javax.swing.*;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.3
+ * @version 1.4
  */
 public class DungeonCrawlerState implements IState {
 
@@ -26,36 +26,40 @@ public class DungeonCrawlerState implements IState {
 
     private DungeonCrawlerLogic myLogic;
     private DungeonCrawlerController myController;
-    private StateManager myStateManager;
+    private final StateManager myStateManager;
     private DungeonScreenPanel myFullPanel;
+    private final int myGuiScale;
 
     public DungeonCrawlerState(DungeonCrawlerLogic theLogic, int theGuiScale) {
         myLogic = theLogic;
-
-        myFullPanel = new DungeonScreenPanel(
-                myLogic,
-                theGuiScale,
-                myLogic.getScreenWidth() * theGuiScale,
-                myLogic.getScreenHeight() * theGuiScale,
-                MINI_MAP_WIDTH * theGuiScale,
-                MINI_MAP_HEIGHT * theGuiScale,
-                PLAYER_INFORMATION_WIDTH * theGuiScale,
-                PLAYER_INFORMATION_HEIGHT * theGuiScale,
-                CONTROL_PANEL_WIDTH * theGuiScale,
-                CONTROL_PANEL_HEIGHT * theGuiScale);
-
-        DungeonScreenPanel dungeonScreenForController = myFullPanel;
-
         myStateManager = StateManager.getInstance();
-        myController = new DungeonCrawlerController(myLogic, dungeonScreenForController, myStateManager);
-
-        myLogic.addPropertyChangeListener(dungeonScreenForController);
-        myLogic.addPropertyChangeListener(myController);
+        myGuiScale = theGuiScale;
     }
 
     @Override
     public void init() {
         System.out.println("Initializing Dungeon Crawler Logic");
+
+        myController = new DungeonCrawlerController(myLogic, null, myStateManager);
+
+        myFullPanel = new DungeonScreenPanel(
+                myLogic,
+                myController,
+                myGuiScale,
+                myLogic.getScreenWidth() * myGuiScale,
+                myLogic.getScreenHeight() * myGuiScale,
+                MINI_MAP_WIDTH * myGuiScale,
+                MINI_MAP_HEIGHT * myGuiScale,
+                PLAYER_INFORMATION_WIDTH * myGuiScale,
+                PLAYER_INFORMATION_HEIGHT * myGuiScale,
+                CONTROL_PANEL_WIDTH * myGuiScale,
+                CONTROL_PANEL_HEIGHT * myGuiScale);
+
+        myController.setMyView(myFullPanel);
+
+        myLogic.addPropertyChangeListener(myFullPanel);
+        myLogic.addPropertyChangeListener(myController);
+
         myLogic.init();
 
         // Set the grid data to the minimap after logic initialization
@@ -78,23 +82,30 @@ public class DungeonCrawlerState implements IState {
     @Override
     public void dispose() {
         System.out.println("Disposing Dungeon Crawler ");
-        myLogic.removePropertyChangeListener(myFullPanel);
-        myLogic.removePropertyChangeListener(myController);
+        if (myLogic != null && myFullPanel != null) {
+            myLogic.removePropertyChangeListener(myFullPanel);
+        }
+        if (myLogic != null && myController != null) {
+            myLogic.removePropertyChangeListener(myController);
+        }
         myLogic = null;
         myController = null;
-        myStateManager = null;
         myFullPanel = null;
         System.out.println("Dungeon Crawler Disposed");
     }
 
     @Override
     public void update(long theCurrentTime) {
-        myLogic.update(theCurrentTime);
+        if (myLogic != null) {
+            myLogic.update(theCurrentTime);
+        }
     }
 
     @Override
     public void render(long theCurrentTime) {
-        myFullPanel.render(theCurrentTime);
+        if (myFullPanel != null) {
+            myFullPanel.render(theCurrentTime);
+        }
     }
 
     @Override

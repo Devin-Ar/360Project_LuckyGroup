@@ -13,7 +13,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * It implements the {@link Runnable} interface to run the game logic in a separate thread.
  *
  * @author Devin Arroyo
- * @version 1.8
+ * @version 1.9
  */
 public class ProgramDriver implements Runnable {
 
@@ -79,25 +79,26 @@ public class ProgramDriver implements Runnable {
      * @param theIsUndecorated  The undecorated state to apply.
      */
     public void updateWindowContent(final IState theNewState, final IController theNewController, final boolean theIsUndecorated) {
-        stop();
+        synchronized (this) { // Synchronize to prevent race conditions
+            stop();
 
-        if (myCurrentController != null) {
-            myCurrentController.cleanup();
-            myApplicationWindow.removeCurrentKeyListener(myCurrentController);
+            if (myCurrentController != null) {
+                myCurrentController.cleanup();
+                myApplicationWindow.removeCurrentKeyListener(myCurrentController);
+            }
+
+            if (myCurrentState != null) {
+                myCurrentState.dispose();
+            }
+
+            myCurrentController = theNewController;
+            myApplicationWindow.updateContent(theNewState, myCurrentController, theIsUndecorated);
+            myCurrentState = theNewState;
+
+            start();
+
         }
-
-        if (myCurrentState != null) {
-            myCurrentState.dispose();
-            myCurrentState = null;
-        }
-
-        myCurrentController = theNewController;
-        myApplicationWindow.updateContent(theNewState, myCurrentController, theIsUndecorated);
-        myCurrentState = theNewState;
-
-        start();
     }
-
     public synchronized void start() {
         if (myIsRunning) return;
 
@@ -139,7 +140,10 @@ public class ProgramDriver implements Runnable {
 
             lastLoopTime = now;
 
-            IState sceneToUpdate = myCurrentState;
+            IState sceneToUpdate;
+            synchronized (this) {
+                sceneToUpdate = myCurrentState;
+            }
 
             if (sceneToUpdate != null) {
                 if (!myIsPaused.get()) {

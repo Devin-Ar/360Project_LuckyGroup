@@ -14,21 +14,28 @@ import java.awt.*;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.4
+ * @version 1.5
  */
 public class TitleScreenState implements IState {
+
+    private final StateManager myStateManager;
+    private final int myGuiScale;
 
     private TitleScreenLogic myLogic;
     private TitleScreenView myView;
     private TitleScreenController myController;
-    private StateManager myStateManager;
     private JPanel myFullPanel;
 
     public TitleScreenState(final StateManager theStateManager, final int theGuiScale) {
-        myLogic = new TitleScreenLogic();
         myStateManager = theStateManager;
-        myView = new TitleScreenView(myLogic, 640 * theGuiScale, 360 * theGuiScale, theGuiScale);
-        myController = new TitleScreenController(theStateManager, myLogic, myView);
+        myGuiScale = theGuiScale;
+    }
+
+    @Override
+    public void init() {
+        myLogic = new TitleScreenLogic();
+        myView = new TitleScreenView(myLogic, 640, 360, myGuiScale);
+        myController = new TitleScreenController(myStateManager, myLogic, myView);
         myView.setActionListener(myController);
 
         myLogic.addPropertyChangeListener(myController);
@@ -36,10 +43,6 @@ public class TitleScreenState implements IState {
 
         myFullPanel = new JPanel(new BorderLayout());
         myFullPanel.add(myView, BorderLayout.CENTER);
-    }
-
-    @Override
-    public void init() {
         System.out.println("Title Screen Initialized");
     }
 
@@ -51,11 +54,12 @@ public class TitleScreenState implements IState {
     @Override
     public void dispose() {
         System.out.println("Disposing Title Screen");
-        myLogic.removePropertyChangeListener(myController);
+        if (myLogic != null && myController != null) {
+            myLogic.removePropertyChangeListener(myController);
+        }
         myLogic = null;
         myView = null;
         myController = null;
-        myStateManager = null;
         myFullPanel = null;
         System.out.println("Title Screen Disposed");
     }
@@ -66,7 +70,10 @@ public class TitleScreenState implements IState {
 
     @Override
     public void render(final long theCurrentTime) {
-        myView.render(theCurrentTime);    }
+        if (myView != null) {
+            myView.render(theCurrentTime);
+        }
+    }
 
     @Override
     public IController getController() {

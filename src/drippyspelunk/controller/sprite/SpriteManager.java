@@ -81,7 +81,27 @@ public final class SpriteManager {
         new SpriteBuilder().setIdentifier("pillar").setPath(SPRITES_PATH + "pillar.png").load();
         new SpriteBuilder().setIdentifier("exit").setPath(SPRITES_PATH + "exit.png").load();
 
+        new SpriteBuilder().setIdentifier("controls").setPath(SPRITES_PATH + "controls_animated_spritesheet.png")
+                .loadAnimatedSheet(80, 360, 3, 2,
+                        "normal", "combat");
 
+        new SpriteBuilder().setIdentifier("overlay_background_left").setPath(SPRITES_PATH + "overlay_background_left.png").load();
+        new SpriteBuilder().setIdentifier("overlay_background_right").setPath(SPRITES_PATH + "overlay_background_right.png")
+                .loadAnimatedSheet(360, 360, 12, 1,
+                        "normal");
+
+        new SpriteBuilder().setIdentifier("resume_game_sprite").setPath(SPRITES_PATH + "resume_game_sprite.png").load();
+        new SpriteBuilder().setIdentifier("save_game_sprite").setPath(SPRITES_PATH + "save_game_sprite.png").load();
+        new SpriteBuilder().setIdentifier("main_menu_sprite").setPath(SPRITES_PATH + "main_menu_sprite.png").load();
+        new SpriteBuilder().setIdentifier("quit_game_sprite").setPath(SPRITES_PATH + "quit_game_sprite.png").load();
+
+        new SpriteBuilder().setIdentifier("ending_win").setPath(SPRITES_PATH + "ending_win.png").load();
+        new SpriteBuilder().setIdentifier("ending_fake_win").setPath(SPRITES_PATH + "ending_fake_win.png").load();
+        new SpriteBuilder().setIdentifier("ending_death_bomb").setPath(SPRITES_PATH + "ending_death_bomb.png").load();
+        new SpriteBuilder().setIdentifier("ending_death_trap").setPath(SPRITES_PATH + "ending_death_trap.png").load();
+        new SpriteBuilder().setIdentifier("ending_death_poison").setPath(SPRITES_PATH + "ending_death_poison.png").load();
+        new SpriteBuilder().setIdentifier("ending_death_mystery").setPath(SPRITES_PATH + "ending_death_mystery.png").load();
+        new SpriteBuilder().setIdentifier("ending_death_enemy").setPath(SPRITES_PATH + "ending_death_enemy.png").load();
 
         System.out.println("SpriteManager initialized with all sprites.");
     }

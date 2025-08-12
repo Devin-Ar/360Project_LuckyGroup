@@ -2,12 +2,14 @@ package drippyspelunk.controller.core;
 
 import drippyspelunk.controller.audio.*;
 import drippyspelunk.controller.config.RoomConfigManager;
+import drippyspelunk.controller.input.IController;
 import drippyspelunk.controller.sprite.SpriteManager;
 import drippyspelunk.controller.states.*;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
 import drippyspelunk.controller.config.ConfigManager;
 import drippyspelunk.view.character.CharacterSelectionDialog;
 import drippyspelunk.model.database.Character;
+import drippyspelunk.model.dungeon.DungeonCrawlerLogic.GameEndingType;
 
 import javax.swing.*;
 
@@ -16,7 +18,7 @@ import javax.swing.*;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.13
+ * @version 1.14
  */
 public class StateManager {
 
@@ -51,6 +53,17 @@ public class StateManager {
     }
 
     private void transitionToState(final IState theNewState) {
+
+        if (myCurrentScene != null) {
+            IController oldController = myCurrentScene.getController();
+
+            myCurrentScene.dispose();
+
+            if (oldController != null) {
+                oldController.cleanup();
+                System.out.println(myCurrentScene.getClass().getSimpleName() + " deactivated and disposed.");
+            }
+        }
 
         AudioManager.stopAllLoopingSFX();
 
@@ -120,9 +133,9 @@ public class StateManager {
         System.out.println("Transitioned to Dungeon Crawler.");
     }
 
-    public void goToGameOver() {
-        transitionToState(new GameOverState(this, myDriver.getGuiScale()));
-        System.out.println("Transitioned to Game Over.");
+    public void goToGameOver(final GameEndingType theEndingType) {
+        transitionToState(new GameOverState(this, myDriver.getGuiScale(), theEndingType));
+        System.out.println("Transitioned to Game Over with Ending Type: " + theEndingType);
     }
 
     public void pauseGame() {

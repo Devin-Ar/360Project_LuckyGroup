@@ -5,12 +5,13 @@ import drippyspelunk.controller.input.IController;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.KeyListener;
 
 /**
  * A separated application window. For MVC
  *
  * @author Devin Arroyo
- * @version 1.2
+ * @version 1.3
  */
 public class ApplicationWindow {
 
@@ -28,22 +29,22 @@ public class ApplicationWindow {
         SwingUtilities.invokeLater(() -> {
             setUndecorated(theIsUndecorated);
 
+            for (KeyListener listener : myFrame.getKeyListeners()) {
+                myFrame.removeKeyListener(listener);
+            }
+
             // Now, update the content
             myFrame.getContentPane().removeAll();
 
             JComponent sceneUI = theNewScene.getSceneUI();
             if (sceneUI != null) {
                 myFrame.add(sceneUI, BorderLayout.CENTER);
-            } else {
-                System.out.println("Error: Scene " + theNewScene.getClass().getSimpleName() + " returned null for getView().");
             }
 
             if (theNewController != null) {
                 myFrame.addKeyListener(theNewController);
                 myFrame.setFocusable(true);
                 myFrame.requestFocusInWindow();
-            } else {
-                System.out.println("Error: Scene " + theNewScene.getClass().getSimpleName() + " returned null for getController().");
             }
 
             myFrame.revalidate();

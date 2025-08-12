@@ -10,31 +10,42 @@ import java.awt.*;
  * It coordinates different visual layers, delegating game content drawing to DungeonCrawlerContentPanel.
  *
  * @author Devin Arroyo
- * @version 1.9
+ * @version 1.10
  */
-public class DungeonScreen extends JLayeredPane { // Renamed class
+public class DungeonScreen extends JLayeredPane {
 
     private static final int WALL_OFFSCREEN_AMOUNT = 28;
 
+    private final DungeonContentPanel myGameContentPanel;
     private final DungeonOverlayPanel myOverlayPanel;
 
-    public DungeonScreen(DungeonCrawlerLogic theLogic, int theLogicalWidth, int theLogicalHeight, int theGuiScale) {
+    public DungeonScreen(final DungeonCrawlerLogic theLogic, final int theLogicalWidth, final int theLogicalHeight, final int theGuiScale) {
+        final int scaledWidth = theLogicalWidth * theGuiScale;
+        final int scaledHeight = theLogicalHeight * theGuiScale;
 
-        setPreferredSize(new Dimension(theLogicalWidth, theLogicalHeight));
+        setPreferredSize(new Dimension(scaledWidth, scaledHeight));
         setOpaque(true);
         setBackground(Color.PINK.darker());
 
-        DungeonContentPanel gameContentPanel = new DungeonContentPanel(theLogic, theGuiScale, WALL_OFFSCREEN_AMOUNT);
-        gameContentPanel.setBounds(0, 0, theLogicalWidth, theLogicalHeight);
-        add(gameContentPanel, JLayeredPane.DEFAULT_LAYER);
+        myGameContentPanel = new DungeonContentPanel(theLogic, theGuiScale, WALL_OFFSCREEN_AMOUNT);
+        myGameContentPanel.setBounds(0, 0, scaledWidth, scaledHeight);
+        add(myGameContentPanel, JLayeredPane.DEFAULT_LAYER);
 
-        myOverlayPanel = new DungeonOverlayPanel(theLogicalWidth, theLogicalHeight);
-        myOverlayPanel.setBounds(0, 0, theLogicalWidth, theLogicalHeight);
+        myOverlayPanel = new DungeonOverlayPanel(theLogicalWidth, theLogicalHeight, theGuiScale);
+        myOverlayPanel.setBounds(0, 0, scaledWidth, scaledHeight);
         myOverlayPanel.setVisible(false);
         add(myOverlayPanel, JLayeredPane.PALETTE_LAYER);
     }
 
     public void toggleOverlayVisibility() {
         myOverlayPanel.setVisible(!myOverlayPanel.isVisible());
+    }
+
+    public DungeonContentPanel getDungeonContentPanel() {
+        return myGameContentPanel;
+    }
+
+    public DungeonOverlayPanel getOverlayPanel() {
+        return myOverlayPanel;
     }
 }

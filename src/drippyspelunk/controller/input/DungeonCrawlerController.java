@@ -4,43 +4,83 @@ import drippyspelunk.controller.audio.AudioEvent;
 import drippyspelunk.controller.audio.AudioManager;
 import drippyspelunk.controller.core.StateManager;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
+import drippyspelunk.model.dungeon.DungeonCrawlerLogic.GameEndingType;
 import drippyspelunk.model.dungeon.entity.GameObject;
 import drippyspelunk.model.dungeon.entity.asset.ActiveBomb;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
-import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player.PlayerState;
+import drippyspelunk.view.dungeon.DungeonContentPanel;
+import drippyspelunk.view.dungeon.DungeonOverlayPanel;
 import drippyspelunk.view.dungeon.DungeonScreenPanel;
 
+import javax.swing.Timer;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Random;
-
-import static drippyspelunk.model.dungeon.DungeonCrawlerLogic.PLAYER_ANIMATION_FRAME_PROPERTY;
-import static drippyspelunk.model.dungeon.DungeonCrawlerLogic.PLAYER_STATE_PROPERTY;
 
 /**
  * Controls for the dungeon crawler, including combat controls.
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.10
+ * @version 1.11
  */
-public class DungeonCrawlerController implements IController, PropertyChangeListener {
+public class DungeonCrawlerController implements IController, PropertyChangeListener, ActionListener {
+
+    private static final int RENDER_TIMESTAMP_DEFAULT = 0;
+    private static final int ANIMATION_UPDATE_RATE = 10;
+    private static final int ANIMATION_FRAME_COUNT = 5;
+    private static final int CONTROLS_ANIMATION_UPDATE_RATE = 12;
+    private static final int CONTROLS_ANIMATION_FRAME_COUNT = 3;
+    private static final int BOMB_TICKING_FRAME_COUNT = 4;
+    private static final int BOMB_TICKING_UPDATE_RATE = 6;
+    private static final int BOMB_EXPLOSION_FRAME_COUNT = 4;
+    private static final int BOMB_EXPLOSION_UPDATE_RATE = 8;
+    private static final int OVERLAY_ANIMATION_FRAME_COUNT = 12;
+    private static final int OVERLAY_ANIMATION_UPDATE_RATE = 17; // 1000 / 60
+    private static final int IDLE_THRESHOLD = 1800;
+
+    private static final String RESUME_GAME_COMMAND = "RESUME_GAME";
+    private static final String QUICK_SAVE_COMMAND = "QUICK_SAVE";
+    private static final String SAVE_GAME_COMMAND = "SAVE_GAME";
+    private static final String TITLE_COMMAND = "TITLE";
+    private static final String QUIT_COMMAND = "QUIT";
+
+
+    private static final String DIALOG_QUICK_SAVE_PRESSED = "Quick Save button pressed";
+    private static final String DIALOG_SAVE_GAME_PRESSED = "Save Game button pressed";
+    private static final String DIALOG_UNKNOWN_BUTTON = "Unknown button pressed: ";
+
+    private static final String BOMB_STATE_TICKING = "ticking";
+    private static final String BOMB_STATE_EXPLOSION = "explosion";
+
+    private static final int STARTING_FRAME_INDEX = 0;
+    private static final int INCREMENT_STEP = 1;
 
     private final DungeonCrawlerLogic myLogic;
     private final StateManager myStateManager;
-    private final DungeonScreenPanel myView;
+    private DungeonScreenPanel myView;
+    private DungeonContentPanel myContentPanel;
+    private DungeonOverlayPanel myOverlayPanel;
 
     private int myPlayerAnimationTickCounter = 0;
     private int myPlayerAnimationFrameIndex = 0;
     private int myEnemyAnimationTickCounter = 0;
-
-    private static final int ANIMATION_UPDATE_RATE = 6;
-    private static final int ANIMATION_FRAME_COUNT = 5;
-
+    private int myControlsAnimationTickCounter = 0;
+    private int myControlsAnimationFrameIndex = 0;
     private int myIdleTickCounter = 0;
-    private static final int IDLE_THRESHOLD = 1800;
+    private int myOverlayAnimationFrame = 0;
+
+    private final Map<ActiveBomb, Integer> myBombAnimationTickCounters = new HashMap<>();
+    private final Map<ActiveBomb, Integer> myBombAnimationFrames = new HashMap<>();
+
+    private final Timer myOverlayAnimationTimer;
+
     private final Random myRandom = new Random();
 
     public DungeonCrawlerController(final DungeonCrawlerLogic theLogic,
@@ -50,7 +90,27 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
         myLogic = theLogic;
         myView = theView;
         myStateManager = theStateManager;
-        myLogic.addPropertyChangeListener(DungeonCrawlerLogic.GAME_TICK_PROPERTY, this);
+        myLogic.addPropertyChangeListener(this);
+        if (myView != null) {
+            myContentPanel = theView.getDungeonScreen().getDungeonContentPanel();
+            myOverlayPanel = theView.getDungeonScreen().getOverlayPanel();
+        }
+
+        myOverlayAnimationTimer = new Timer(OVERLAY_ANIMATION_UPDATE_RATE, theEvent -> {
+            myOverlayAnimationFrame = (myOverlayAnimationFrame + INCREMENT_STEP) % OVERLAY_ANIMATION_FRAME_COUNT;
+            if (myOverlayPanel != null) {
+                myOverlayPanel.setOverlayAnimationFrame(myOverlayAnimationFrame);
+                myView.render(RENDER_TIMESTAMP_DEFAULT);
+            }
+        });
+        myOverlayAnimationTimer.setInitialDelay(RENDER_TIMESTAMP_DEFAULT);
+    }
+
+    public void setMyView(final DungeonScreenPanel theView) {
+        myView = theView;
+        myContentPanel = theView.getDungeonScreen().getDungeonContentPanel();
+        myOverlayPanel = theView.getDungeonScreen().getOverlayPanel();
+        myOverlayPanel.setActionListener(this);
     }
 
     @Override
@@ -73,20 +133,11 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
 
     private void handlePausedInput(final int theKey) {
         switch (theKey) {
-            case KeyEvent.VK_P -> {
+            case KeyEvent.VK_P, KeyEvent.VK_ESCAPE -> {
                 AudioManager.dispatch(AudioEvent.MENU_SELECT);
                 myView.getDungeonScreen().toggleOverlayVisibility();
                 myStateManager.unpauseGame();
-            }
-            case KeyEvent.VK_S -> System.out.println("Save Game Key");
-            case KeyEvent.VK_L -> System.out.println("Load Game Key");
-            case KeyEvent.VK_ESCAPE -> {
-                AudioManager.dispatch(AudioEvent.MENU_SELECT);
-                myStateManager.unpauseGame();
-                myStateManager.goToTitleScreen();
-            }
-            default -> {
-                // Do nothing
+                myOverlayAnimationTimer.stop();
             }
         }
     }
@@ -109,12 +160,11 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
                 AudioManager.dispatch(AudioEvent.MENU_SELECT);
                 myLogic.runFromCombat();
             }
-            case KeyEvent.VK_P -> {
-                // Pause is disabled during combat
-                System.out.println("Cannot pause during combat!");
-            }
-            default -> {
-                // Do nothing
+            case KeyEvent.VK_ESCAPE, KeyEvent.VK_P -> {
+                AudioManager.dispatch(AudioEvent.MENU_SELECT);
+                myView.getDungeonScreen().toggleOverlayVisibility();
+                myStateManager.pauseGame();
+                myOverlayAnimationTimer.start();
             }
         }
     }
@@ -125,17 +175,11 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
             case KeyEvent.VK_D, KeyEvent.VK_RIGHT -> myLogic.playerMoveRight(true);
             case KeyEvent.VK_S, KeyEvent.VK_DOWN -> myLogic.playerMoveDown(true);
             case KeyEvent.VK_W, KeyEvent.VK_UP -> myLogic.playerMoveUp(true);
-            case KeyEvent.VK_ESCAPE -> {
-                AudioManager.dispatch(AudioEvent.MENU_SELECT);
-                myStateManager.goToTitleScreen();
-            }
-            case KeyEvent.VK_P -> {
+            case KeyEvent.VK_ESCAPE, KeyEvent.VK_P -> {
                 AudioManager.dispatch(AudioEvent.MENU_SELECT);
                 myView.getDungeonScreen().toggleOverlayVisibility();
                 myStateManager.pauseGame();
-            }
-            default -> {
-                // Do nothing
+                myOverlayAnimationTimer.start();
             }
         }
     }
@@ -151,123 +195,168 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
                 case KeyEvent.VK_D, KeyEvent.VK_RIGHT -> myLogic.playerMoveRight(false);
                 case KeyEvent.VK_S, KeyEvent.VK_DOWN -> myLogic.playerMoveDown(false);
                 case KeyEvent.VK_W, KeyEvent.VK_UP -> myLogic.playerMoveUp(false);
-                default -> {
-                    // Do nothing for other key releases
-                }
             }
         }
     }
 
+    public void handleInventoryItemClick(final int theSlotIndex) {
+        myLogic.useInventoryItem(theSlotIndex);
+    }
+
+    @Override
+    public void actionPerformed(final ActionEvent theEvent) {
+        final String actionCommand = theEvent.getActionCommand();
+        if (actionCommand != null) {
+            switch (actionCommand) {
+                case RESUME_GAME_COMMAND -> {
+                    myView.getDungeonScreen().toggleOverlayVisibility();
+                    myStateManager.unpauseGame();
+                    myOverlayAnimationTimer.stop();
+                }
+                case QUICK_SAVE_COMMAND -> System.out.println(DIALOG_QUICK_SAVE_PRESSED);
+                case SAVE_GAME_COMMAND -> System.out.println(DIALOG_SAVE_GAME_PRESSED);
+                case TITLE_COMMAND -> {
+                    myStateManager.unpauseGame();
+                    myStateManager.goToTitleScreen();
+                    myOverlayAnimationTimer.stop();
+                }
+                case QUIT_COMMAND -> {
+                    System.exit(0);
+                }
+                default -> System.out.println(DIALOG_UNKNOWN_BUTTON + actionCommand);
+            }
+        }
+    }
 
     private void updatePlayerAnimation() {
         Player player = myLogic.getPlayer();
-        PlayerState oldState = player.getCurrentState();
-        PlayerState newState = oldState;
-
+        Player.PlayerState oldState = player.getCurrentState();
+        Player.PlayerState newState = oldState;
         if (player.isMoving()) {
-            myIdleTickCounter = 0;
-
+            myIdleTickCounter = RENDER_TIMESTAMP_DEFAULT;
             if (player.isMovingUp()) {
-                newState = PlayerState.WALKING_NORTH;
+                newState = Player.PlayerState.WALKING_NORTH;
                 player.setLastDirection(Player.NORTH);
             } else if (player.isMovingDown()) {
-                newState = PlayerState.WALKING_SOUTH;
+                newState = Player.PlayerState.WALKING_SOUTH;
                 player.setLastDirection(Player.SOUTH);
             } else if (player.isMovingLeft()) {
-                newState = PlayerState.WALKING_WEST;
+                newState = Player.PlayerState.WALKING_WEST;
                 player.setLastDirection(Player.WEST);
             } else if (player.isMovingRight()) {
-                newState = PlayerState.WALKING_EAST;
+                newState = Player.PlayerState.WALKING_EAST;
                 player.setLastDirection(Player.EAST);
             }
-
         } else {
             myIdleTickCounter++;
-
-            if (oldState == PlayerState.WALKING_NORTH) {
-                newState = PlayerState.STANDING_NORTH;
-                myPlayerAnimationFrameIndex = 0;
-            } else if (oldState == PlayerState.WALKING_SOUTH) {
-                newState = PlayerState.STANDING_SOUTH;
-                myPlayerAnimationFrameIndex = 0;
-            } else if (oldState == PlayerState.WALKING_EAST) {
-                newState = PlayerState.STANDING_EAST;
-                myPlayerAnimationFrameIndex = 0;
-            } else if (oldState == PlayerState.WALKING_WEST) {
-                newState = PlayerState.STANDING_WEST;
-                myPlayerAnimationFrameIndex = 0;
+            if (oldState == Player.PlayerState.WALKING_NORTH) {
+                newState = Player.PlayerState.STANDING_NORTH;
+                myPlayerAnimationFrameIndex = STARTING_FRAME_INDEX;
+            } else if (oldState == Player.PlayerState.WALKING_SOUTH) {
+                newState = Player.PlayerState.STANDING_SOUTH;
+                myPlayerAnimationFrameIndex = STARTING_FRAME_INDEX;
+            } else if (oldState == Player.PlayerState.WALKING_EAST) {
+                newState = Player.PlayerState.STANDING_EAST;
+                myPlayerAnimationFrameIndex = STARTING_FRAME_INDEX;
+            } else if (oldState == Player.PlayerState.WALKING_WEST) {
+                newState = Player.PlayerState.STANDING_WEST;
+                myPlayerAnimationFrameIndex = STARTING_FRAME_INDEX;
             }
-
             if (myIdleTickCounter >= IDLE_THRESHOLD && (
-                    oldState == PlayerState.STANDING_NORTH ||
-                            oldState == PlayerState.STANDING_SOUTH ||
-                            oldState == PlayerState.STANDING_EAST ||
-                            oldState == PlayerState.STANDING_WEST)) {
-
+                    oldState == Player.PlayerState.STANDING_NORTH ||
+                            oldState == Player.PlayerState.STANDING_SOUTH ||
+                            oldState == Player.PlayerState.STANDING_EAST ||
+                            oldState == Player.PlayerState.STANDING_WEST)) {
                 if (myRandom.nextBoolean()) {
-                    newState = PlayerState.IDLE_1;
+                    newState = Player.PlayerState.IDLE_1;
                 } else {
-                    newState = PlayerState.IDLE_2;
+                    newState = Player.PlayerState.IDLE_2;
                 }
-                myPlayerAnimationFrameIndex = 0;
+                myPlayerAnimationFrameIndex = STARTING_FRAME_INDEX;
             }
         }
-
         if (newState != oldState || player.isMoving() ||
-                newState == PlayerState.IDLE_1 ||
-                newState == PlayerState.IDLE_2 ||
-                newState == PlayerState.STANDING_NORTH ||
-                newState == PlayerState.STANDING_SOUTH ||
-                newState == PlayerState.STANDING_EAST ||
-                newState == PlayerState.STANDING_WEST) {
-
+                newState == Player.PlayerState.IDLE_1 ||
+                newState == Player.PlayerState.IDLE_2 ||
+                newState == Player.PlayerState.STANDING_NORTH ||
+                newState == Player.PlayerState.STANDING_SOUTH ||
+                newState == Player.PlayerState.STANDING_EAST ||
+                newState == Player.PlayerState.STANDING_WEST) {
             myPlayerAnimationTickCounter++;
             if (myPlayerAnimationTickCounter >= ANIMATION_UPDATE_RATE) {
-                myPlayerAnimationTickCounter = 0;
-                myPlayerAnimationFrameIndex = (myPlayerAnimationFrameIndex + 1) % ANIMATION_FRAME_COUNT;
-                myLogic.firePropertyChange(PLAYER_ANIMATION_FRAME_PROPERTY,-1, myPlayerAnimationFrameIndex);
+                myPlayerAnimationTickCounter = RENDER_TIMESTAMP_DEFAULT;
+                myPlayerAnimationFrameIndex = (myPlayerAnimationFrameIndex + INCREMENT_STEP) % ANIMATION_FRAME_COUNT;
+                myContentPanel.setPlayerAnimationFrame(myPlayerAnimationFrameIndex);
             }
         }
 
         if (newState != oldState) {
             player.setCurrentState(newState);
-            myLogic.firePropertyChange(PLAYER_STATE_PROPERTY, oldState, newState);
         }
     }
 
     private void updateEnemyAnimations() {
         myEnemyAnimationTickCounter++;
         if (myEnemyAnimationTickCounter >= ANIMATION_UPDATE_RATE) {
-            myEnemyAnimationTickCounter = 0;
-            for (Enemy enemy : myLogic.getCurrentRoom().getEnemies()) {
+            myEnemyAnimationTickCounter = RENDER_TIMESTAMP_DEFAULT;
+            for (final Enemy enemy : myLogic.getCurrentRoom().getEnemies()) {
                 if (enemy.isAlive()) {
-                    int oldFrame = myLogic.getEnemyAnimationFrame(enemy);
-                    int newFrame = (oldFrame + 1) % ANIMATION_FRAME_COUNT;
+                    final int oldFrame = myLogic.getEnemyAnimationFrame(enemy);
+                    final int newFrame = (oldFrame + INCREMENT_STEP) % ANIMATION_FRAME_COUNT;
                     myLogic.setEnemyAnimationFrame(enemy, newFrame);
-                    myLogic.fireEnemyAnimationFrameChange(enemy, oldFrame, newFrame);
+                    myContentPanel.setEnemyAnimationFrame(enemy, newFrame);
                 }
             }
         }
     }
 
+    private void updateControlsAnimation() {
+        myControlsAnimationTickCounter++;
+        if (myControlsAnimationTickCounter >= CONTROLS_ANIMATION_UPDATE_RATE) {
+            myControlsAnimationTickCounter = RENDER_TIMESTAMP_DEFAULT;
+            myControlsAnimationFrameIndex = (myControlsAnimationFrameIndex + INCREMENT_STEP) % CONTROLS_ANIMATION_FRAME_COUNT;
+            myView.getPlayerControlsPanel().setAnimationFrame(myControlsAnimationFrameIndex);
+        }
+    }
+
     private void updateActiveBombAnimations() {
-        for (GameObject obj : myLogic.getAllObjects()) {
+        for (final GameObject obj : myLogic.getAllObjects()) {
             if (obj instanceof ActiveBomb activeBomb) {
-                activeBomb.tickAnimation();
-                myLogic.firePropertyChange(DungeonCrawlerLogic.ACTIVE_BOMB_ANIMATION_PROPERTY, null, null);
+                myBombAnimationTickCounters.putIfAbsent(activeBomb, RENDER_TIMESTAMP_DEFAULT);
+                myBombAnimationFrames.putIfAbsent(activeBomb, RENDER_TIMESTAMP_DEFAULT);
+                int tickCounter = myBombAnimationTickCounters.get(activeBomb);
+                int frameIndex = myBombAnimationFrames.get(activeBomb);
+                String animationState;
+                if (!activeBomb.getMyExploded()) {
+                    animationState = BOMB_STATE_TICKING;
+                    tickCounter++;
+                    if (tickCounter >= BOMB_TICKING_UPDATE_RATE) {
+                        tickCounter = RENDER_TIMESTAMP_DEFAULT;
+                        frameIndex = (frameIndex + INCREMENT_STEP) % BOMB_TICKING_FRAME_COUNT;
+                    }
+                } else {
+                    animationState = BOMB_STATE_EXPLOSION;
+                    tickCounter++;
+                    if (tickCounter >= BOMB_EXPLOSION_UPDATE_RATE) {
+                        tickCounter = RENDER_TIMESTAMP_DEFAULT;
+                        frameIndex = (frameIndex + INCREMENT_STEP) % BOMB_EXPLOSION_FRAME_COUNT;
+                    }
+                }
+                myBombAnimationTickCounters.put(activeBomb, tickCounter);
+                myBombAnimationFrames.put(activeBomb, frameIndex);
+                myContentPanel.setActiveBombAnimationFrame(activeBomb, animationState, frameIndex);
             }
         }
     }
 
     @Override
     public void cleanup() {
-        myLogic.removePropertyChangeListener(DungeonCrawlerLogic.GAME_TICK_PROPERTY, this);
+        myLogic.removePropertyChangeListener(this);
     }
 
     @Override
-    public void propertyChange(PropertyChangeEvent evt) {
-        String propertyName = evt.getPropertyName();
-
+    public void propertyChange(final PropertyChangeEvent theEvent) {
+        final String propertyName = theEvent.getPropertyName();
         if (DungeonCrawlerLogic.PLAYER_MOVED_PROPERTY.equals(propertyName)) {
             AudioManager.dispatch(AudioEvent.PLAYER_FOOTSTEP_START);
         } else if (DungeonCrawlerLogic.PLAYER_STOPPED_PROPERTY.equals(propertyName)) {
@@ -275,11 +364,19 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
         } else if (DungeonCrawlerLogic.PLAYER_DOOR_PROPERTY.equals(propertyName)) {
             AudioManager.dispatch(AudioEvent.PLAYER_DOOR_OPEN);
         } else if (DungeonCrawlerLogic.GAME_OVER_PROPERTY.equals(propertyName)) {
-            myStateManager.goToGameOver();
+            final GameEndingType endingType = (GameEndingType) theEvent.getNewValue();
+            myStateManager.goToGameOver(endingType);
+        } else if (DungeonCrawlerLogic.WIN_GAME_PROPERTY.equals(propertyName)) {
+            final GameEndingType endingType = (GameEndingType) theEvent.getNewValue();
+            myStateManager.goToGameOver(endingType);
         } else if (DungeonCrawlerLogic.GAME_TICK_PROPERTY.equals(propertyName)) {
             updatePlayerAnimation();
             updateEnemyAnimations();
+            updateControlsAnimation();
             updateActiveBombAnimations();
+            if (myView != null) {
+                myView.render(RENDER_TIMESTAMP_DEFAULT);
+            }
         }
     }
 }

@@ -3,6 +3,7 @@ package drippyspelunk.controller.states;
 import drippyspelunk.controller.core.StateManager;
 import drippyspelunk.controller.input.GameOverController;
 import drippyspelunk.controller.input.IController;
+import drippyspelunk.model.dungeon.DungeonCrawlerLogic.GameEndingType;
 import drippyspelunk.model.gameover.GameOverLogic;
 import drippyspelunk.view.gameover.GameOverView;
 
@@ -13,7 +14,7 @@ import java.awt.*;
  * State for the game over screen.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @version 1.1
  */
 public class GameOverState implements IState {
 
@@ -21,21 +22,25 @@ public class GameOverState implements IState {
     private GameOverView myView;
     private GameOverController myController;
     private JComponent myFullPanel;
+    private final GameEndingType myEndingType;
+    private final StateManager myStateManager;
+    private final int myGuiScale;
 
-    public GameOverState(final StateManager theStateManager, final int theGuiScale) {
-        myLogic = new GameOverLogic();
-        myView = new GameOverView(640 * theGuiScale, 360 * theGuiScale, theGuiScale);
-        myController = new GameOverController(theStateManager);
-
-        myFullPanel = new JPanel(new BorderLayout());
-        myFullPanel.add(myView, BorderLayout.CENTER);
-
-
+    public GameOverState(final StateManager theStateManager, final int theGuiScale, final GameEndingType theEndingType) {
+        myStateManager = theStateManager;
+        myGuiScale = theGuiScale;
+        myEndingType = theEndingType;
     }
 
     @Override
     public void init() {
-        System.out.println("Game Over Screen Initialized");
+        myLogic = new GameOverLogic();
+        myView = new GameOverView(640, 360, myGuiScale, myEndingType);
+        myController = new GameOverController(myStateManager);
+
+        myFullPanel = new JPanel(new BorderLayout());
+        myFullPanel.add(myView, BorderLayout.CENTER);
+        System.out.println("Game Over Screen Initialized with Ending Type: " + myEndingType);
     }
 
     @Override
@@ -55,12 +60,16 @@ public class GameOverState implements IState {
 
     @Override
     public void update(final long theCurrentTime) {
-        myLogic.update(theCurrentTime);
+        if (myLogic != null) {
+            myLogic.update(theCurrentTime);
+        }
     }
 
     @Override
     public void render(final long theCurrentTime) {
-        myView.render();
+        if (myView != null) {
+            myView.render();
+        }
     }
 
     @Override
