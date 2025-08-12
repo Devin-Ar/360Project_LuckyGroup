@@ -3,10 +3,8 @@ package drippyspelunk.model.dungeon;
 import drippyspelunk.model.dungeon.entity.asset.Consumable;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
-import drippyspelunk.model.dungeon.combat.CombatManager;
-import drippyspelunk.view.combat.CombatAttackDialog;
-import drippyspelunk.view.combat.CombatAttackDialog.AttackType;
 import drippyspelunk.model.dungeon.entity.Inventory;
+import drippyspelunk.model.dungeon.DungeonCrawlerLogic.AttackType;
 
 import javax.swing.*;
 import java.awt.Point;
@@ -18,7 +16,7 @@ import java.util.List;
  *
  * @author David Norman
  * @author Devin Arroyo
- * @version 1.3
+ * @version 1.4
  */
 public class CombatLogic {
 
@@ -44,7 +42,6 @@ public class CombatLogic {
     private static final String INVENTORY_CHANGED_PROPERTY = "inventoryChanged";
     private static final String ITEM_TYPE_HEALTH_POTION = "HealthPotion";
     private static final String ITEM_TYPE_POTION = "Potion";
-    private static final String ITEM_TYPE_BOMB = "Bomb";
     private static final String DIALOG_ITEM_SELECTION_TITLE = "Combat Inventory";
     private static final String DIALOG_ITEM_SELECTION_MESSAGE = "Choose an item to use:";
 
@@ -75,7 +72,7 @@ public class CombatLogic {
     private static final String MESSAGE_DEFEAT_PART1 = "Defeat! You have been slain by ";
     private static final String MESSAGE_YOUR_TURN_ACTION = "Your turn! Choose your action.";
     private static final String MESSAGE_INVENTORY_EMPTY = "Inventory is empty!";
-    private static final String MESSAGE_INVALID_ITEM_IN_COMBAT = "Selected Item may not be used in combat!";
+    private static final String MESSAGE_BOMB_IN_COMBAT_ONLY = "Bombs can only be used in combat!";
     private static final String MESSAGE_BLOCK_STANCE_PART1 = "Preparing to block... (Current block chance: ";
     private static final String MESSAGE_BLOCK_STANCE_PART2 = "%)";
     private static final String MESSAGE_BLOCK_STANCE_SHORT_PART1 = "Blocking stance! (Block chance: ";
@@ -139,9 +136,7 @@ public class CombatLogic {
         myInCombat = true;
         myCurrentCombatEnemy = theEnemy;
         myIsBlocking = false;
-        myCombatManager.resetCombat(); // Reset block counter
-
-        // Determine who goes first based on attack speed
+        myCombatManager.resetCombat();
         myIsPlayerTurn = determineFirstTurn(myPlayer, theEnemy);
 
         myPlayer.setMovingDown(false);
@@ -183,6 +178,9 @@ public class CombatLogic {
         myPCS.firePropertyChange(DungeonCrawlerLogic.COMBAT_STATE_CHANGED_PROPERTY, false, true);
         myPCS.firePropertyChange(DungeonCrawlerLogic.COMBAT_ENEMY_PROPERTY, null, theEnemy);
         myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, combatStartMsg);
+
+        myPCS.firePropertyChange(DungeonCrawlerLogic.PLAYER_HEALTH_CHANGED_PROPERTY, null, myPlayer.getHealth());
+        myPCS.firePropertyChange(DungeonCrawlerLogic.ENEMY_HEALTH_CHANGED_PROPERTY, null, theEnemy.getHealth());
 
         // If enemy goes first, start enemy turn after a brief delay
         if (!myIsPlayerTurn) {
@@ -279,7 +277,7 @@ public class CombatLogic {
     /**
      * Performs a player attack action
      */
-    public void performAttack() {
+    public void performAttack(final AttackType theAttackType) {
         if (!myInCombat || myCurrentCombatEnemy == null || !myIsPlayerTurn) {
             if (!myIsPlayerTurn) {
                 System.out.println(MESSAGE_PLAYER_TURN_WAIT + myCurrentCombatEnemy.getName() + MESSAGE_PLAYER_TURN_WAIT_END);
@@ -288,27 +286,18 @@ public class CombatLogic {
             return;
         }
 
-        // Show attack selection dialog
-        SwingUtilities.invokeLater(() -> {
-            final JFrame topFrame = findTopFrame();
-            if (topFrame == null) return;
+        final CombatManager.CombatResult result = myCombatManager.performPlayerAttack(theAttackType, myCurrentCombatEnemy);
+        System.out.println(result.myMessage);
 
-            final CombatAttackDialog dialog = new CombatAttackDialog(topFrame, ATTACK_DIALOG_SCALE);
-            final AttackType selectedAttack = dialog.showAndGetAttack();
+        myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, result.myMessage);
+        myPCS.firePropertyChange(DungeonCrawlerLogic.ENEMY_HEALTH_CHANGED_PROPERTY, null, myCurrentCombatEnemy.getHealth());
 
-            if (selectedAttack != null) {
-                // Perform the attack
-                final CombatManager.CombatResult result = myCombatManager.performPlayerAttack(selectedAttack, myCurrentCombatEnemy);
-                System.out.println(result.myMessage);
-
-                // Fire property change to update UI
-                myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, result.myMessage);
-                // Enemy's turn
-                myIsPlayerTurn = false;
-                performEnemyTurn();
-
-            }
-        });
+        if (!myCurrentCombatEnemy.isAlive()) {
+            endCombat();
+        } else {
+            myIsPlayerTurn = false;
+            performEnemyTurn();
+        }
     }
 
     /**
@@ -317,56 +306,53 @@ public class CombatLogic {
     private void performEnemyTurn() {
         if (!myInCombat || myCurrentCombatEnemy == null || myIsPlayerTurn) return;
 
-            // Determine delay based on enemy attack speed (faster enemies act quicker)
-            final int enemySpeed = myCurrentCombatEnemy.getAttackSpeed();
-            final int adjustedDelay = Math.max(ENEMY_TURN_MIN_DELAY_MS, ENEMY_TURN_BASE_DELAY_MS - (enemySpeed * ENEMY_SPEED_DELAY_MODIFIER_MS));
+        // Determine delay based on enemy attack speed (faster enemies act quicker)
+        final int enemySpeed = myCurrentCombatEnemy.getAttackSpeed();
+        final int adjustedDelay = Math.max(ENEMY_TURN_MIN_DELAY_MS, ENEMY_TURN_BASE_DELAY_MS - (enemySpeed * ENEMY_SPEED_DELAY_MODIFIER_MS));
 
-            // Delay enemy attack for better game feel
-            new Thread(() -> {
-                try {
-                    Thread.sleep(adjustedDelay);
+        // Delay enemy attack for better game feel
+        new Thread(() -> {
+            try {
+                Thread.sleep(adjustedDelay);
 
-                    SwingUtilities.invokeLater(() -> {
-                        CombatManager.CombatResult result;
-                        if (myCurrentCombatEnemy == null || !myCurrentCombatEnemy.isAlive()) { //Checks if Enemy is alive still
-                            endCombat(); // This will award XP and handle victory
+                SwingUtilities.invokeLater(() -> {
+                    CombatManager.CombatResult result;
+
+                    if (myIsBlocking) {
+                        final boolean blocked = myCombatManager.attemptBlock();
+                        if (blocked) {
+                            result = myCombatManager.performBlockedEnemyAttack(myCurrentCombatEnemy, myPlayer);
                         } else {
-                            if (myIsBlocking) {
-                                final boolean blocked = myCombatManager.attemptBlock();
-                                if (blocked) {
-                                    result = myCombatManager.performBlockedEnemyAttack(myCurrentCombatEnemy, myPlayer);
-                                } else {
-                                    result = myCombatManager.performEnemyAttack(myCurrentCombatEnemy, myPlayer);
-                                    result = new CombatManager.CombatResult(result.myHit, result.myDamage,
-                                            MESSAGE_DEFENSE_FAILED_PREFIX + result.myMessage);
-                                }
-                                myIsBlocking = false;
-                            } else {
-                                result = myCombatManager.performEnemyAttack(myCurrentCombatEnemy, myPlayer);
-                            }
-
-                            System.out.println(result.myMessage);
-                            myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, result.myMessage);
-
-                            // Check if player is defeated
-                            if (!myPlayer.isAlive()) {
-                                System.out.println(MESSAGE_DEFEAT_PART1 + myCurrentCombatEnemy.getName());
-                                myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, MESSAGE_DEFEAT_PART1 + myCurrentCombatEnemy.getName());
-                                // Handle game over
-                                endCombat();
-                                myPCS.firePropertyChange(DungeonCrawlerLogic.GAME_OVER_PROPERTY, null, DungeonCrawlerLogic.GameEndingType.ENEMY);
-                            } else {
-                                // Player's turn now
-                                myIsPlayerTurn = true;
-                                myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, MESSAGE_YOUR_TURN_ACTION);
-                            }
+                            result = myCombatManager.performEnemyAttack(myCurrentCombatEnemy, myPlayer);
+                            result = new CombatManager.CombatResult(result.myHit, result.myDamage,
+                                    MESSAGE_DEFENSE_FAILED_PREFIX + result.myMessage);
                         }
-                    });
-                } catch (final InterruptedException theE) {
-                    Thread.currentThread().interrupt();
-                }
-            }).start();
+                        myIsBlocking = false;
+                    } else {
+                        result = myCombatManager.performEnemyAttack(myCurrentCombatEnemy, myPlayer);
+                    }
 
+                    System.out.println(result.myMessage);
+                    myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, result.myMessage);
+                    myPCS.firePropertyChange(DungeonCrawlerLogic.PLAYER_HEALTH_CHANGED_PROPERTY, null, myPlayer.getHealth());
+
+                    // Check if player is defeated
+                    if (!myPlayer.isAlive()) {
+                        System.out.println(MESSAGE_DEFEAT_PART1 + myCurrentCombatEnemy.getName());
+                        myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, MESSAGE_DEFEAT_PART1 + myCurrentCombatEnemy.getName());
+                        // Handle game over
+                        endCombat();
+                        myPCS.firePropertyChange(DungeonCrawlerLogic.GAME_OVER_PROPERTY, null, DungeonCrawlerLogic.GameEndingType.ENEMY);
+                    } else {
+                        // Player's turn now
+                        myIsPlayerTurn = true;
+                        myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, MESSAGE_YOUR_TURN_ACTION);
+                    }
+                });
+            } catch (final InterruptedException theE) {
+                Thread.currentThread().interrupt();
+            }
+        }).start();
     }
 
     /**
@@ -422,27 +408,8 @@ public class CombatLogic {
                 if (selectedIndex >= 0 && selectedIndex < items.size()) {
                     final Consumable selectedItem = items.get(selectedIndex);
 
-                    // Use the item
-                    final String itemType = selectedItem.getClass().getSimpleName();
-
-                    if (itemType.equals(ITEM_TYPE_HEALTH_POTION) || itemType.equals(ITEM_TYPE_POTION)) {
-                        final CombatManager.CombatResult result = myCombatManager.useHealthPotion(myPlayer);
-                        System.out.println(result.myMessage);
-                        myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, result.myMessage);
-
-                        // Remove item from inventory
-                        myInventory.remove(selectedItem);
-                        myMainLogic.getCurrentRoom().removeObject(selectedItem);
-                        // Fire inventory changed event
-                        myPCS.firePropertyChange(INVENTORY_CHANGED_PROPERTY, null, myInventory);
-
-                        // Enemy's turn
-                        myIsPlayerTurn = false;
-                        performEnemyTurn();
-                    } else {
-                        System.out.println(MESSAGE_INVALID_ITEM_IN_COMBAT);
-                        myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, MESSAGE_INVALID_ITEM_IN_COMBAT);
-                    }
+                    // Call the dedicated method with the selected item
+                    useSpecificInventoryItem(selectedItem);
                 }
             }
         });
@@ -526,20 +493,12 @@ public class CombatLogic {
         // Use the item
         final String itemType = theSelectedItem.getClass().getSimpleName();
 
-        if (!(itemType.equals(ITEM_TYPE_HEALTH_POTION) || itemType.equals(ITEM_TYPE_BOMB))) {
-            System.out.println(MESSAGE_INVALID_ITEM_IN_COMBAT);
-            myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, MESSAGE_INVALID_ITEM_IN_COMBAT);
-        } else {
-            if (itemType.equals(ITEM_TYPE_HEALTH_POTION)) {
-                final CombatManager.CombatResult result = myCombatManager.useHealthPotion(myPlayer);
-                System.out.println(result.myMessage);
-                myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, result.myMessage);
-            } else {
+        if (itemType.equals(ITEM_TYPE_HEALTH_POTION) || itemType.equals(ITEM_TYPE_POTION)) {
+            final CombatManager.CombatResult result = myCombatManager.useHealthPotion(myPlayer);
+            System.out.println(result.myMessage);
+            myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, result.myMessage);
+            myPCS.firePropertyChange(DungeonCrawlerLogic.PLAYER_HEALTH_CHANGED_PROPERTY, null, myPlayer.getHealth());
 
-                final CombatManager.CombatResult result = myCombatManager.useBomb(myCurrentCombatEnemy);
-                System.out.println(result.myMessage);
-                myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, result.myMessage);
-            }
             // Remove item from inventory
             myInventory.remove(theSelectedItem);
             myMainLogic.getCurrentRoom().removeObject(theSelectedItem);
@@ -549,8 +508,9 @@ public class CombatLogic {
             // Enemy's turn
             myIsPlayerTurn = false;
             performEnemyTurn();
-
-
+        } else {
+            System.out.println(MESSAGE_BOMB_IN_COMBAT_ONLY);
+            myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, MESSAGE_BOMB_IN_COMBAT_ONLY);
         }
     }
 

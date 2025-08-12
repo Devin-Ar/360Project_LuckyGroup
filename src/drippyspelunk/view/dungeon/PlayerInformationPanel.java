@@ -10,8 +10,6 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.beans.PropertyChangeEvent;
-import java.beans.PropertyChangeListener;
 import java.util.List;
 
 /**
@@ -23,7 +21,7 @@ import java.util.List;
  * @author Gemini
  * @version 2.6
  */
-public class PlayerInformationPanel extends JPanel implements PropertyChangeListener {
+public class PlayerInformationPanel extends JPanel {
 
     private final DungeonCrawlerLogic myModel;
     private final DungeonCrawlerController myController;
@@ -43,8 +41,6 @@ public class PlayerInformationPanel extends JPanel implements PropertyChangeList
         setBackground(Color.ORANGE.darker());
         setLayout(new BorderLayout());
 
-        // The view listens to the Model directly for state changes.
-        myModel.addPropertyChangeListener(DungeonCrawlerLogic.INVENTORY_CHANGED_PROPERTY, this);
         setupInventoryGrid();
     }
 
@@ -68,7 +64,6 @@ public class PlayerInformationPanel extends JPanel implements PropertyChangeList
         }
 
         add(myInventoryGrid, BorderLayout.SOUTH);
-        updateInventoryDisplay();
     }
 
     private JPanel createInventorySlot(final int theSlotIndex) {
@@ -97,7 +92,6 @@ public class PlayerInformationPanel extends JPanel implements PropertyChangeList
                     slot.setBackground(Color.YELLOW);
                     Timer timer = new Timer(150, evt -> {
                         slot.setBackground(SLOT_BACKGROUND);
-                        slot.repaint();
                     });
                     timer.setRepeats(false);
                     timer.start();
@@ -157,12 +151,6 @@ public class PlayerInformationPanel extends JPanel implements PropertyChangeList
         g2d.drawString(abbrev, textX, textY);
 
         g2d.dispose();
-    }
-
-    private void updateInventoryDisplay() {
-        if (myInventoryGrid != null) {
-            myInventoryGrid.repaint();
-        }
     }
 
     // New helper methods to replace the PlayerInformationLogic class
@@ -309,22 +297,5 @@ public class PlayerInformationPanel extends JPanel implements PropertyChangeList
 
         theGraphics.setColor(Color.WHITE);
         theGraphics.drawRect(theX, theY, barWidth, barHeight);
-    }
-
-    @Override
-    public void propertyChange(PropertyChangeEvent theEvent) {
-        if (DungeonCrawlerLogic.INVENTORY_CHANGED_PROPERTY.equals(theEvent.getPropertyName())) {
-            SwingUtilities.invokeLater(this::updateInventoryDisplay);
-            // Repaint the whole panel for stats to update.
-            SwingUtilities.invokeLater(this::repaint);
-        }
-    }
-
-    @Override
-    public void removeNotify() {
-        super.removeNotify();
-        if (myModel != null) {
-            myModel.removePropertyChangeListener(DungeonCrawlerLogic.INVENTORY_CHANGED_PROPERTY, this);
-        }
     }
 }

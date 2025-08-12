@@ -1,15 +1,15 @@
 package drippyspelunk.model.dungeon.entity.dungeoncharacter;
 
-import drippyspelunk.model.database.Character;
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Character;
 import drippyspelunk.model.dungeon.entity.GameObject;
-import drippyspelunk.model.database.DatabaseManager;
+import drippyspelunk.controller.database.DatabaseManager;
 
 /**
  * Dungeon Enemies object with database integration.
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.4
+ * @version 1.5
  */
 public class Enemy extends GameObject {
 

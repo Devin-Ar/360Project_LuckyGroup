@@ -1,8 +1,8 @@
 package drippyspelunk.model.dungeon;
 
 import drippyspelunk.controller.config.RoomConfigManager;
-import drippyspelunk.model.database.Character;
-import drippyspelunk.model.database.DatabaseManager;
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Character;
+import drippyspelunk.controller.database.DatabaseManager;
 import drippyspelunk.model.dungeon.entity.asset.Door;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
 import drippyspelunk.model.dungeon.factory.GameObjectFactory;

@@ -1,7 +1,7 @@
 package drippyspelunk.view.character;
 
-import drippyspelunk.model.database.Character;
-import drippyspelunk.model.database.DatabaseManager;
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Character;
+import drippyspelunk.controller.database.DatabaseManager;
 
 import javax.swing.*;
 import java.awt.*;

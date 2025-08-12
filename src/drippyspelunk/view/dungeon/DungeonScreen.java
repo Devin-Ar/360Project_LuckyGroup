@@ -10,7 +10,7 @@ import java.awt.*;
  * It coordinates different visual layers, delegating game content drawing to DungeonCrawlerContentPanel.
  *
  * @author Devin Arroyo
- * @version 1.10
+ * @version 1.11
  */
 public class DungeonScreen extends JLayeredPane {
 
@@ -18,6 +18,7 @@ public class DungeonScreen extends JLayeredPane {
 
     private final DungeonContentPanel myGameContentPanel;
     private final DungeonOverlayPanel myOverlayPanel;
+    private final CombatOverlay myCombatOverlay;
 
     public DungeonScreen(final DungeonCrawlerLogic theLogic, final int theLogicalWidth, final int theLogicalHeight, final int theGuiScale) {
         final int scaledWidth = theLogicalWidth * theGuiScale;
@@ -31,10 +32,15 @@ public class DungeonScreen extends JLayeredPane {
         myGameContentPanel.setBounds(0, 0, scaledWidth, scaledHeight);
         add(myGameContentPanel, JLayeredPane.DEFAULT_LAYER);
 
+        myCombatOverlay = new CombatOverlay(theGuiScale);
+        myCombatOverlay.setBounds(0, 0, scaledWidth, scaledHeight);
+        myCombatOverlay.setVisible(false);
+        add(myCombatOverlay, JLayeredPane.PALETTE_LAYER);
+
         myOverlayPanel = new DungeonOverlayPanel(theLogicalWidth, theLogicalHeight, theGuiScale);
         myOverlayPanel.setBounds(0, 0, scaledWidth, scaledHeight);
         myOverlayPanel.setVisible(false);
-        add(myOverlayPanel, JLayeredPane.PALETTE_LAYER);
+        add(myOverlayPanel, JLayeredPane.MODAL_LAYER);
     }
 
     public void toggleOverlayVisibility() {
@@ -47,5 +53,9 @@ public class DungeonScreen extends JLayeredPane {
 
     public DungeonOverlayPanel getOverlayPanel() {
         return myOverlayPanel;
+    }
+
+    public CombatOverlay getCombatOverlay() {
+        return myCombatOverlay;
     }
 }

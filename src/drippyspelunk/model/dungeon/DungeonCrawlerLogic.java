@@ -14,7 +14,7 @@ import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
 import drippyspelunk.model.dungeon.factory.GameObjectFactory;
 import drippyspelunk.model.dungeon.factory.PotionFactory;
-import drippyspelunk.model.database.Character;
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Character;
 import drippyspelunk.model.dungeon.entity.asset.ActiveBomb;
 import drippyspelunk.model.dungeon.entity.asset.BreakableWall;
 
@@ -37,7 +37,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
  * @author Devin Arroyo
  * @author Mark Malyshev
  * @author David Norman
- * @version 1.20
+ * @version 1.22
  */
 public class DungeonCrawlerLogic {
 
@@ -54,6 +54,9 @@ public class DungeonCrawlerLogic {
     public static final String PLAYER_LEVEL_UP_PROPERTY = "playerLevelUp";
     public static final String INVENTORY_CHANGED_PROPERTY = "inventoryChanged";
     public static final String PILLARS_COLLECTED_PROPERTY = "pillarsCollected";
+    public static final String COMBAT_MESSAGE_PROPERTY = "combatMessage";
+    public static final String PLAYER_HEALTH_CHANGED_PROPERTY = "playerHealthChanged";
+    public static final String ENEMY_HEALTH_CHANGED_PROPERTY = "enemyHealthChanged";
 
     public static final int LOGICAL_GAME_WIDTH = 480;
     public static final int LOGICAL_GAME_HEIGHT = 360;
@@ -115,6 +118,46 @@ public class DungeonCrawlerLogic {
         POISON,
         MYSTERY_POTION,
         ENEMY
+    }
+
+    public enum AttackType {
+        LIGHT("Light Attack", 15, 30, 90, 100),
+        HEAVY("Heavy Attack", 40, 65, 40, 60),
+        HAIL_MARY("Hail Mary", 80, 100, 20, 30);
+
+        private final String myName;
+        private final int myMinDamage;
+        private final int myMaxDamage;
+        private final int myMinHitChance;
+        private final int myMaxHitChance;
+
+        AttackType(final String theName, final int theMinDmg, final int theMaxDmg, final int theMinHit, final int theMaxHit) {
+            myName = theName;
+            myMinDamage = theMinDmg;
+            myMaxDamage = theMaxDmg;
+            myMinHitChance = theMinHit;
+            myMaxHitChance = theMaxHit;
+        }
+
+        public String getMyName() {
+            return myName;
+        }
+
+        public int getMyMinDamage() {
+            return myMinDamage;
+        }
+
+        public int getMyMaxDamage() {
+            return myMaxDamage;
+        }
+
+        public int getMyMinHitChance() {
+            return myMinHitChance;
+        }
+
+        public int getMaxHitChance() {
+            return myMaxHitChance;
+        }
     }
 
 
@@ -319,7 +362,7 @@ public class DungeonCrawlerLogic {
 
         final List<Enemy> enemies = getCurrentRoom().getEnemies();
         for (final Enemy enemy : enemies) {
-            if (myPlayer.getBounds().intersects(enemy.getBounds())) {
+            if (enemy.isAlive() && myPlayer.getBounds().intersects(enemy.getBounds())) {
                 myCombatLogic.startCombat(enemy);
                 break;
             }
@@ -335,7 +378,7 @@ public class DungeonCrawlerLogic {
         for (final GameObject obj : myCurrentRoom.getObjectsInRoom()) {
             if (obj instanceof Enemy) {
                 final Enemy enemy = (Enemy) obj;
-                if (playerBounds.intersects(obj.getBounds()) && !myCombatLogic.isInCombat() && enemy.isAlive()) {
+                if (enemy.isAlive() && !myCombatLogic.isInCombat() && playerBounds.intersects(obj.getBounds())) {
                     myCombatLogic.startCombat(enemy);
                     return;
                 }
@@ -560,8 +603,8 @@ public class DungeonCrawlerLogic {
         }
     }
 
-    public void performAttack() {
-        myCombatLogic.performAttack();
+    public void performAttack(final AttackType theAttackType) {
+        myCombatLogic.performAttack(theAttackType);
     }
 
     public void openInventory() {
