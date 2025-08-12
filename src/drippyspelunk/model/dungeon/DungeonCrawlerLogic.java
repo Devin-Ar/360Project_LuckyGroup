@@ -102,6 +102,8 @@ public class DungeonCrawlerLogic {
 
     private int myPillarsToCollect = PILLAR_AMOUNT;
 
+    private long gameTicks = 0;
+
     private boolean myGameOverTriggered = false;
     private final Queue<GameEndingType> myGameEndingQueue;
 
@@ -194,6 +196,7 @@ public class DungeonCrawlerLogic {
     }
 
     public void update(final long theElapsedTime) {
+        gameTicks++;
         if (!myGameOverTriggered && !myGameEndingQueue.isEmpty()) {
             GameEndingType myGameEndingType = myGameEndingQueue.poll();
 
@@ -281,10 +284,15 @@ public class DungeonCrawlerLogic {
             for (final Enemy enemy : myCurrentRoom.getEnemies()) {
                 if (enemy.isAlive()) {
                     final double radianAngle = Math.atan2(myPlayer.getY() - enemy.getY(), myPlayer.getX() - enemy.getX());
-                    final int dx = (int) Math.floor(Math.cos(radianAngle) * enemy.getSpeed());
-                    final int dy = (int) Math.floor(Math.sin(radianAngle) * enemy.getSpeed());
-
-                    moveAndCollide(enemy, dx, dy);
+                    final int dx = (int) Math.round(Math.cos(radianAngle) * enemy.getSpeed());
+                    final int dy = (int) Math.round(Math.sin(radianAngle) * enemy.getSpeed());
+                    if (enemy.getCharacterClass().equals("dragon")) {
+                        if(gameTicks % 400 > 200) {
+                            moveAndCollide(enemy, dx*2, dy*2);
+                        }
+                    } else {
+                        moveAndCollide(enemy, dx, dy);
+                    }
                     if (dx > 0) enemy.setCurrentState(Enemy.EnemyState.WALKING_EAST);
                     else if (dx < 0) enemy.setCurrentState(Enemy.EnemyState.WALKING_WEST);
                     else if (dy > 0) enemy.setCurrentState(Enemy.EnemyState.WALKING_SOUTH);

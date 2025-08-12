@@ -328,7 +328,7 @@ public class CombatLogic {
 
                     SwingUtilities.invokeLater(() -> {
                         CombatManager.CombatResult result;
-                        if (!myCurrentCombatEnemy.isAlive()) { //Checks if Enemy is alive still
+                        if (myCurrentCombatEnemy == null || !myCurrentCombatEnemy.isAlive()) { //Checks if Enemy is alive still
                             endCombat(); // This will award XP and handle victory
                         } else {
                             if (myIsBlocking) {
