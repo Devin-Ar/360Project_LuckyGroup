@@ -105,6 +105,8 @@ public class DungeonCrawlerLogic {
 
     private int myPillarsToCollect = PILLAR_AMOUNT;
 
+    private long gameTicks = 0;
+
     private boolean myGameOverTriggered = false;
     private final Queue<GameEndingType> myGameEndingQueue;
 
@@ -237,6 +239,7 @@ public class DungeonCrawlerLogic {
     }
 
     public void update(final long theElapsedTime) {
+        gameTicks++;
         if (!myGameOverTriggered && !myGameEndingQueue.isEmpty()) {
             GameEndingType myGameEndingType = myGameEndingQueue.poll();
 
@@ -301,7 +304,7 @@ public class DungeonCrawlerLogic {
             final boolean isDiagonal = (myPlayer.isMovingLeft() || myPlayer.isMovingRight()) &&
                     (myPlayer.isMovingUp() || myPlayer.isMovingDown());
 
-            final int effectiveSpeed = isDiagonal ? (int)(speed * DIAGONAL_SPEED_FACTOR) : speed;
+            final int effectiveSpeed = isDiagonal ? (int) (speed * DIAGONAL_SPEED_FACTOR) : speed;
 
             if (myPlayer.isMovingLeft()) {
                 dx -= effectiveSpeed;
@@ -324,10 +327,15 @@ public class DungeonCrawlerLogic {
             for (final Enemy enemy : myCurrentRoom.getEnemies()) {
                 if (enemy.isAlive()) {
                     final double radianAngle = Math.atan2(myPlayer.getY() - enemy.getY(), myPlayer.getX() - enemy.getX());
-                    final int dx = (int) Math.floor(Math.cos(radianAngle) * enemy.getSpeed());
-                    final int dy = (int) Math.floor(Math.sin(radianAngle) * enemy.getSpeed());
-
-                    moveAndCollide(enemy, dx, dy);
+                    final int dx = (int) Math.round(Math.cos(radianAngle) * enemy.getSpeed());
+                    final int dy = (int) Math.round(Math.sin(radianAngle) * enemy.getSpeed());
+                    if (enemy.getCharacterClass().equals("dragon")) {
+                        if(gameTicks % 400 > 200) {
+                            moveAndCollide(enemy, dx*2, dy*2);
+                        }
+                    } else {
+                        moveAndCollide(enemy, dx, dy);
+                    }
                     if (dx > 0) enemy.setCurrentState(Enemy.EnemyState.WALKING_EAST);
                     else if (dx < 0) enemy.setCurrentState(Enemy.EnemyState.WALKING_WEST);
                     else if (dy > 0) enemy.setCurrentState(Enemy.EnemyState.WALKING_SOUTH);
@@ -386,11 +394,11 @@ public class DungeonCrawlerLogic {
                 }
             } else if (obj instanceof Consumable) {
                 if (playerBounds.intersects(obj.getBounds())) {
-                    if(myInventory.add((Consumable)obj)) {
+                    if (myInventory.add((Consumable) obj)) {
                         System.out.println("Found a Consumable...Picked up");
                         myCurrentRoom.removeObject(obj);
                         myPCS.firePropertyChange(INVENTORY_CHANGED_PROPERTY, null, myInventory);
-                    } else{
+                    } else {
                         System.out.println("Found a Consumable... No room in inventory!");
                     }
                     return;
@@ -427,7 +435,7 @@ public class DungeonCrawlerLogic {
                         return;
                     } else {
                         System.out.println("You need to collect all the pillars to exit! " + myPillarsToCollect + " remaining.");
-                        myGameEndingQueue.offer(GameEndingType.FAKE_WIN);
+                        //myGameEndingQueue.offer(GameEndingType.FAKE_WIN);
                     }
                 }
             }
@@ -618,17 +626,19 @@ public class DungeonCrawlerLogic {
         }
 
         final Consumable item = myInventory.getItems().get(theSlotIndex);
-        if (item instanceof Bomb) { // Check if the item is a bomb
-            placeBomb(); // Call the dedicated method to place the bomb
+
+        if (myCombatLogic.isInCombat()) {
+            myCombatLogic.useSpecificInventoryItem(item);
+            myPCS.firePropertyChange(INVENTORY_CHANGED_PROPERTY,null,myInventory);
         } else {
-            if (myCombatLogic.isInCombat()) {
-                myCombatLogic.useSpecificInventoryItem(item);
-            } else {
+            if (item instanceof Bomb) { // Check if the item is a bomb
+                placeBomb(); // Call the dedicated method to place the bomb
+            }else {
                 useItemOutsideCombat(item);
             }
         }
-        myPCS.firePropertyChange(INVENTORY_CHANGED_PROPERTY, null, myInventory);
     }
+
 
     public void useItemOutsideCombat(final Consumable theItem) {
         final String itemType = theItem.getClass().getSimpleName();
