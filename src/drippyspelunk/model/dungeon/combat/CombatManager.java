@@ -22,6 +22,8 @@ public class CombatManager {
     private static final int MIN_BLOCK_CHANCE = 30;
     private static final int BLOCK_CHANCE_REDUCTION = 20;
 
+
+
     public static class CombatResult {
         public final boolean myHit;
         public final int myDamage;
@@ -85,7 +87,7 @@ public class CombatManager {
             String message = String.format("%s (%s) attacks for %d damage!",
                     theAttacker.getName(), theAttacker.getCharacterClass(), damage);
 
-            if (theTarget.isAlive()) {
+            if (!theTarget.isAlive()) {
                 message += " You have been defeated!";
             }
 
@@ -179,6 +181,17 @@ public class CombatManager {
 
         String message = String.format("Used Health Potion! Healed %d HP.", actualHeal);
         return new CombatResult(true, actualHeal, message);
+    }
+
+    public CombatResult useBomb(Enemy theEnemy) {
+        int harmAmount = 50; // Standard Harm amount
+        int oldHealth = theEnemy.getHealth();
+        theEnemy.takeDamage(harmAmount);
+        int actualHarm =  oldHealth - theEnemy.getHealth();
+
+        String message = String.format("Used Bomb! Enemy took %d HP.", actualHarm);
+        return new CombatResult(true, actualHarm, message);
+
     }
 
     /**

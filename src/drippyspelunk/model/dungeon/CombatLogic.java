@@ -44,7 +44,8 @@ public class CombatLogic {
     private static final String INVENTORY_CHANGED_PROPERTY = "inventoryChanged";
     private static final String ITEM_TYPE_HEALTH_POTION = "HealthPotion";
     private static final String ITEM_TYPE_POTION = "Potion";
-    private static final String DIALOG_ITEM_SELECTION_TITLE = "Combat Inventory";
+    private static final String ITEM_TYPE_BOMB = "Bomb";
+        private static final String DIALOG_ITEM_SELECTION_TITLE = "Combat Inventory";
     private static final String DIALOG_ITEM_SELECTION_MESSAGE = "Choose an item to use:";
 
     // Combat dialog messages
@@ -74,7 +75,7 @@ public class CombatLogic {
     private static final String MESSAGE_DEFEAT_PART1 = "Defeat! You have been slain by ";
     private static final String MESSAGE_YOUR_TURN_ACTION = "Your turn! Choose your action.";
     private static final String MESSAGE_INVENTORY_EMPTY = "Inventory is empty!";
-    private static final String MESSAGE_BOMB_IN_COMBAT_ONLY = "Bombs can only be used in combat!";
+    private static final String MESSAGE_INVALID_ITEM_IN_COMBAT = "Selected Item may not be used in combat!";
     private static final String MESSAGE_BLOCK_STANCE_PART1 = "Preparing to block... (Current block chance: ";
     private static final String MESSAGE_BLOCK_STANCE_PART2 = "%)";
     private static final String MESSAGE_BLOCK_STANCE_SHORT_PART1 = "Blocking stance! (Block chance: ";
@@ -440,8 +441,8 @@ public class CombatLogic {
                         myIsPlayerTurn = false;
                         performEnemyTurn();
                     } else {
-                        System.out.println(MESSAGE_BOMB_IN_COMBAT_ONLY);
-                        myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, MESSAGE_BOMB_IN_COMBAT_ONLY);
+                        System.out.println(MESSAGE_INVALID_ITEM_IN_COMBAT);
+                        myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, MESSAGE_INVALID_ITEM_IN_COMBAT);
                     }
                 }
             }
@@ -526,11 +527,20 @@ public class CombatLogic {
         // Use the item
         final String itemType = theSelectedItem.getClass().getSimpleName();
 
-        if (itemType.equals(ITEM_TYPE_HEALTH_POTION) || itemType.equals(ITEM_TYPE_POTION)) {
-            final CombatManager.CombatResult result = myCombatManager.useHealthPotion(myPlayer);
-            System.out.println(result.myMessage);
-            myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, result.myMessage);
+        if (!(itemType.equals(ITEM_TYPE_HEALTH_POTION) || itemType.equals(ITEM_TYPE_BOMB))) {
+            System.out.println(MESSAGE_INVALID_ITEM_IN_COMBAT);
+            myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, MESSAGE_INVALID_ITEM_IN_COMBAT);
+        } else {
+            if(itemType.equals(ITEM_TYPE_HEALTH_POTION)){
+                final CombatManager.CombatResult result = myCombatManager.useHealthPotion(myPlayer);
+                System.out.println(result.myMessage);
+                myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, result.myMessage);
+            } else {
 
+                final CombatManager.CombatResult result = myCombatManager.useBomb(myCurrentCombatEnemy);
+                System.out.println(result.myMessage);
+                myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, result.myMessage);
+            }
             // Remove item from inventory
             myInventory.remove(theSelectedItem);
             myMainLogic.getCurrentRoom().removeObject(theSelectedItem);
@@ -540,9 +550,8 @@ public class CombatLogic {
             // Enemy's turn
             myIsPlayerTurn = false;
             performEnemyTurn();
-        } else {
-            System.out.println(MESSAGE_BOMB_IN_COMBAT_ONLY);
-            myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, MESSAGE_BOMB_IN_COMBAT_ONLY);
+
+
         }
     }
 
