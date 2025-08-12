@@ -37,7 +37,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
  * @author Devin Arroyo
  * @author Mark Malyshev
  * @author David Norman
- * @version 1.21
+ * @version 1.22
  */
 public class DungeonCrawlerLogic {
 
@@ -362,7 +362,7 @@ public class DungeonCrawlerLogic {
 
         final List<Enemy> enemies = getCurrentRoom().getEnemies();
         for (final Enemy enemy : enemies) {
-            if (myPlayer.getBounds().intersects(enemy.getBounds())) {
+            if (enemy.isAlive() && myPlayer.getBounds().intersects(enemy.getBounds())) {
                 myCombatLogic.startCombat(enemy);
                 break;
             }
@@ -378,7 +378,7 @@ public class DungeonCrawlerLogic {
         for (final GameObject obj : myCurrentRoom.getObjectsInRoom()) {
             if (obj instanceof Enemy) {
                 final Enemy enemy = (Enemy) obj;
-                if (playerBounds.intersects(obj.getBounds()) && !myCombatLogic.isInCombat() && enemy.isAlive()) {
+                if (enemy.isAlive() && !myCombatLogic.isInCombat() && playerBounds.intersects(obj.getBounds())) {
                     myCombatLogic.startCombat(enemy);
                     return;
                 }
