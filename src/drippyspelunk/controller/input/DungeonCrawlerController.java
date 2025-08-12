@@ -9,9 +9,11 @@ import drippyspelunk.model.dungeon.entity.GameObject;
 import drippyspelunk.model.dungeon.entity.asset.ActiveBomb;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
+import drippyspelunk.view.dungeon.CombatOverlay;
 import drippyspelunk.view.dungeon.DungeonContentPanel;
 import drippyspelunk.view.dungeon.DungeonOverlayPanel;
 import drippyspelunk.view.dungeon.DungeonScreenPanel;
+import drippyspelunk.model.dungeon.DungeonCrawlerLogic.AttackType;
 
 import javax.swing.Timer;
 import java.awt.event.ActionEvent;
@@ -28,7 +30,7 @@ import java.util.Random;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.11
+ * @version 1.12
  */
 public class DungeonCrawlerController implements IController, PropertyChangeListener, ActionListener {
 
@@ -42,7 +44,7 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
     private static final int BOMB_EXPLOSION_FRAME_COUNT = 4;
     private static final int BOMB_EXPLOSION_UPDATE_RATE = 8;
     private static final int OVERLAY_ANIMATION_FRAME_COUNT = 12;
-    private static final int OVERLAY_ANIMATION_UPDATE_RATE = 17; // 1000 / 60
+    private static final int OVERLAY_ANIMATION_UPDATE_RATE = 17;
     private static final int IDLE_THRESHOLD = 1800;
 
     private static final String RESUME_GAME_COMMAND = "RESUME_GAME";
@@ -51,6 +53,11 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
     private static final String TITLE_COMMAND = "TITLE";
     private static final String QUIT_COMMAND = "QUIT";
 
+    private static final String COMBAT_BLOCK_COMMAND = "BLOCK";
+    private static final String COMBAT_RUN_COMMAND = "RUN";
+    private static final String COMBAT_LIGHT_ATTACK_COMMAND = "LIGHT_ATTACK";
+    private static final String COMBAT_HEAVY_ATTACK_COMMAND = "HEAVY_ATTACK";
+    private static final String COMBAT_HAIL_MARY_COMMAND = "HAIL_MARY";
 
     private static final String DIALOG_QUICK_SAVE_PRESSED = "Quick Save button pressed";
     private static final String DIALOG_SAVE_GAME_PRESSED = "Save Game button pressed";
@@ -67,6 +74,7 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
     private DungeonScreenPanel myView;
     private DungeonContentPanel myContentPanel;
     private DungeonOverlayPanel myOverlayPanel;
+    private CombatOverlay myCombatOverlay;
 
     private int myPlayerAnimationTickCounter = 0;
     private int myPlayerAnimationFrameIndex = 0;
@@ -94,6 +102,14 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
         if (myView != null) {
             myContentPanel = theView.getDungeonScreen().getDungeonContentPanel();
             myOverlayPanel = theView.getDungeonScreen().getOverlayPanel();
+            myCombatOverlay = theView.getDungeonScreen().getCombatOverlay();
+
+            myCombatOverlay.getBlockButton().setActionCommand(COMBAT_BLOCK_COMMAND);
+            myCombatOverlay.getRunButton().setActionCommand(COMBAT_RUN_COMMAND);
+            myCombatOverlay.getLightAttackButton().setActionCommand(COMBAT_LIGHT_ATTACK_COMMAND);
+            myCombatOverlay.getHeavyAttackButton().setActionCommand(COMBAT_HEAVY_ATTACK_COMMAND);
+            myCombatOverlay.getHailMaryButton().setActionCommand(COMBAT_HAIL_MARY_COMMAND);
+            myCombatOverlay.addActionListener(this);
         }
 
         myOverlayAnimationTimer = new Timer(OVERLAY_ANIMATION_UPDATE_RATE, theEvent -> {
@@ -110,7 +126,15 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
         myView = theView;
         myContentPanel = theView.getDungeonScreen().getDungeonContentPanel();
         myOverlayPanel = theView.getDungeonScreen().getOverlayPanel();
+        myCombatOverlay = theView.getDungeonScreen().getCombatOverlay();
         myOverlayPanel.setActionListener(this);
+
+        myCombatOverlay.getBlockButton().setActionCommand(COMBAT_BLOCK_COMMAND);
+        myCombatOverlay.getRunButton().setActionCommand(COMBAT_RUN_COMMAND);
+        myCombatOverlay.getLightAttackButton().setActionCommand(COMBAT_LIGHT_ATTACK_COMMAND);
+        myCombatOverlay.getHeavyAttackButton().setActionCommand(COMBAT_HEAVY_ATTACK_COMMAND);
+        myCombatOverlay.getHailMaryButton().setActionCommand(COMBAT_HAIL_MARY_COMMAND);
+        myCombatOverlay.addActionListener(this);
     }
 
     @Override
@@ -144,19 +168,23 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
 
     private void handleCombatInput(final int theKey) {
         switch (theKey) {
-            case KeyEvent.VK_A, KeyEvent.VK_1 -> {
+            case KeyEvent.VK_1 -> {
                 AudioManager.dispatch(AudioEvent.MENU_SELECT);
-                myLogic.performAttack();
+                myLogic.performAttack(AttackType.LIGHT);
             }
-            case KeyEvent.VK_B, KeyEvent.VK_2 -> {
+            case KeyEvent.VK_2 -> {
+                AudioManager.dispatch(AudioEvent.MENU_SELECT);
+                myLogic.performAttack(AttackType.HEAVY);
+            }
+            case KeyEvent.VK_3 -> {
+                AudioManager.dispatch(AudioEvent.MENU_SELECT);
+                myLogic.performAttack(AttackType.HAIL_MARY);
+            }
+            case KeyEvent.VK_B, KeyEvent.VK_4 -> {
                 AudioManager.dispatch(AudioEvent.MENU_SELECT);
                 myLogic.performBlock();
             }
-            case KeyEvent.VK_I, KeyEvent.VK_3 -> {
-                AudioManager.dispatch(AudioEvent.MENU_SELECT);
-                myLogic.openInventory();
-            }
-            case KeyEvent.VK_R, KeyEvent.VK_4 -> {
+            case KeyEvent.VK_R, KeyEvent.VK_5 -> {
                 AudioManager.dispatch(AudioEvent.MENU_SELECT);
                 myLogic.runFromCombat();
             }
@@ -188,7 +216,6 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
     public void keyReleased(final KeyEvent theEvent) {
         final int key = theEvent.getKeyCode();
 
-        // Only process movement key releases when not in combat
         if (!myLogic.isInCombat()) {
             switch (key) {
                 case KeyEvent.VK_A, KeyEvent.VK_LEFT -> myLogic.playerMoveLeft(false);
@@ -220,9 +247,12 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
                     myStateManager.goToTitleScreen();
                     myOverlayAnimationTimer.stop();
                 }
-                case QUIT_COMMAND -> {
-                    System.exit(0);
-                }
+                case QUIT_COMMAND -> System.exit(0);
+                case COMBAT_BLOCK_COMMAND -> myLogic.performBlock();
+                case COMBAT_RUN_COMMAND -> myLogic.runFromCombat();
+                case COMBAT_LIGHT_ATTACK_COMMAND -> myLogic.performAttack(AttackType.LIGHT);
+                case COMBAT_HEAVY_ATTACK_COMMAND -> myLogic.performAttack(AttackType.HEAVY);
+                case COMBAT_HAIL_MARY_COMMAND -> myLogic.performAttack(AttackType.HAIL_MARY);
                 default -> System.out.println(DIALOG_UNKNOWN_BUTTON + actionCommand);
             }
         }
@@ -369,6 +399,26 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
         } else if (DungeonCrawlerLogic.WIN_GAME_PROPERTY.equals(propertyName)) {
             final GameEndingType endingType = (GameEndingType) theEvent.getNewValue();
             myStateManager.goToGameOver(endingType);
+        } else if (DungeonCrawlerLogic.COMBAT_STATE_CHANGED_PROPERTY.equals(propertyName)) {
+            final boolean inCombat = (Boolean) theEvent.getNewValue();
+            myView.getDungeonScreen().getCombatOverlay().setVisible(inCombat);
+            if (inCombat) {
+                myCombatOverlay.displayMessage("Combat Started!");
+                Player player = myLogic.getPlayer();
+                Enemy enemy = myLogic.getCurrentCombatEnemy();
+                myCombatOverlay.setPlayerHealth(myLogic.getSelectedCharacterName(), player.getHealth(), player.getMaxHealth());
+                myCombatOverlay.setEnemyHealth(enemy.getName(), enemy.getHealth(), enemy.getMaxHealth());
+            }
+        } else if (DungeonCrawlerLogic.COMBAT_MESSAGE_PROPERTY.equals(propertyName)) {
+            myCombatOverlay.displayMessage((String) theEvent.getNewValue());
+        } else if (DungeonCrawlerLogic.PLAYER_HEALTH_CHANGED_PROPERTY.equals(propertyName)) {
+            Player player = myLogic.getPlayer();
+            myCombatOverlay.setPlayerHealth(myLogic.getSelectedCharacterName(), player.getHealth(), player.getMaxHealth());
+        } else if (DungeonCrawlerLogic.ENEMY_HEALTH_CHANGED_PROPERTY.equals(propertyName)) {
+            Enemy enemy = myLogic.getCurrentCombatEnemy();
+            if (enemy != null) {
+                myCombatOverlay.setEnemyHealth(enemy.getName(), enemy.getHealth(), enemy.getMaxHealth());
+            }
         } else if (DungeonCrawlerLogic.GAME_TICK_PROPERTY.equals(propertyName)) {
             updatePlayerAnimation();
             updateEnemyAnimations();

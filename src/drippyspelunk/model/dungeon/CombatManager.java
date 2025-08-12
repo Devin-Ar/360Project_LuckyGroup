@@ -1,8 +1,8 @@
-package drippyspelunk.model.dungeon.combat;
+package drippyspelunk.model.dungeon;
 
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
-import drippyspelunk.view.combat.CombatAttackDialog.AttackType;
+import drippyspelunk.model.dungeon.DungeonCrawlerLogic.AttackType;
 
 import java.util.Random;
 
@@ -11,7 +11,8 @@ import java.util.Random;
  * Now uses database-driven enemy stats for more dynamic combat.
  *
  * @author David Norman
- * @version 1.2
+ * @author Devin Arroyo
+ * @version 1.3
  */
 public class CombatManager {
 

@@ -2,7 +2,6 @@ package drippyspelunk.view.dungeon;
 
 import drippyspelunk.controller.input.DungeonCrawlerController;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
-import drippyspelunk.view.combat.CombatOverlay;
 
 import javax.swing.*;
 import java.awt.*;
@@ -15,12 +14,11 @@ import java.beans.PropertyChangeListener;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.5
+ * @version 1.6
  */
 public class DungeonScreenPanel extends JPanel implements PropertyChangeListener {
 
     private final DungeonScreen myDungeonScreen;
-    private final CombatOverlay myCombatOverlay;
     private final MiniMapPanel myMiniMapPanel;
     private final PlayerControlsPanel myPlayerControlsPanel;
 
@@ -41,25 +39,23 @@ public class DungeonScreenPanel extends JPanel implements PropertyChangeListener
         theLogic.addPropertyChangeListener(this);
 
         myDungeonScreen = new DungeonScreen(theLogic, theGameViewLogicalWidth, theGameViewLogicalHeight, theGuiScale);
-
-        myCombatOverlay = new CombatOverlay(theLogic, theGuiScale);
-        myCombatOverlay.setBounds(0, 0, theGameViewLogicalWidth, theGameViewLogicalHeight);
-        myCombatOverlay.setVisible(false);
-        myDungeonScreen.add(myCombatOverlay, JLayeredPane.MODAL_LAYER);
-
         add(myDungeonScreen, BorderLayout.CENTER);
 
         final JPanel leftPanel = new JPanel(new BorderLayout());
 
-        // Create minimap with logic reference
-        myMiniMapPanel = new MiniMapPanel(theMiniMapPanelWidth, theMiniMapPanelHeight, theLogic);
+        final int miniMapScaledWidth = theMiniMapPanelWidth * theGuiScale;
+        final int miniMapScaledHeight = theMiniMapPanelHeight * theGuiScale;
+        myMiniMapPanel = new MiniMapPanel(miniMapScaledWidth, miniMapScaledHeight, theLogic);
         leftPanel.add(myMiniMapPanel, BorderLayout.NORTH);
 
-        // Pass the logic to PlayerInformationPanel so it can display inventory
-        leftPanel.add(new PlayerInformationPanel(thePlayerInformationPanelWidth, thePlayerInformationPanelHeight, theLogic, theController), BorderLayout.CENTER);
+        final int playerInfoScaledWidth = thePlayerInformationPanelWidth * theGuiScale;
+        final int playerInfoScaledHeight = thePlayerInformationPanelHeight * theGuiScale;
+        leftPanel.add(new PlayerInformationPanel(playerInfoScaledWidth, playerInfoScaledHeight, theLogic, theController), BorderLayout.CENTER);
         add(leftPanel, BorderLayout.WEST);
 
-        myPlayerControlsPanel = new PlayerControlsPanel(theControlsPanelWidth, theControlsPanelHeight, theLogic, theGuiScale);
+        final int controlsScaledWidth = theControlsPanelWidth * theGuiScale;
+        final int controlsScaledHeight = theControlsPanelHeight * theGuiScale;
+        myPlayerControlsPanel = new PlayerControlsPanel(controlsScaledWidth, controlsScaledHeight, theLogic, theGuiScale);
         add(myPlayerControlsPanel, BorderLayout.EAST);
     }
 
@@ -84,9 +80,7 @@ public class DungeonScreenPanel extends JPanel implements PropertyChangeListener
 
         if (DungeonCrawlerLogic.COMBAT_STATE_CHANGED_PROPERTY.equals(propertyName)) {
             final boolean inCombat = (Boolean) theEvent.getNewValue();
-            if (myCombatOverlay != null) {
-                myCombatOverlay.setVisible(inCombat);
-            }
+            myDungeonScreen.getCombatOverlay().setVisible(inCombat);
         }
     }
 
