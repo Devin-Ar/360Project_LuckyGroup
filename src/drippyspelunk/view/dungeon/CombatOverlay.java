@@ -98,14 +98,12 @@ public class CombatOverlay extends JPanel {
         myPlayerName = theName;
         myCurrentPlayerHealth = theCurrentHealth;
         myMaxPlayerHealth = theMaxHealth;
-        repaint();
     }
 
     public void setEnemyHealth(final String theName, final int theCurrentHealth, final int theMaxHealth) {
         myEnemyName = theName;
         myCurrentEnemyHealth = theCurrentHealth;
         myMaxEnemyHealth = theMaxHealth;
-        repaint();
     }
 
     private void initializeButtons() {
