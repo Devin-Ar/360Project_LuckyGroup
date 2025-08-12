@@ -9,7 +9,7 @@ import drippyspelunk.model.database.DatabaseManager;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.3
+ * @version 1.4
  */
 public class Enemy extends GameObject {
 
@@ -45,7 +45,7 @@ public class Enemy extends GameObject {
         myName = theName;
 
         // Load character data from database
-        DatabaseManager dbManager = DatabaseManager.getInstance();
+        DatabaseManager dbManager = DatabaseManager.getMyInstance();
         myCharacterData = dbManager.getCharacterByName(theName);
 
         if (myCharacterData != null) {
@@ -76,7 +76,7 @@ public class Enemy extends GameObject {
         super(theX, theY, theWidth, theHeight);
 
         myCharacterData = theCharacterData;
-        myName = theCharacterData.getName();
+        myName = theCharacterData.getMyName();
         myMaxHealth = theCharacterData.getBaseHP();
         myHealth = myMaxHealth;
         mySpeed = theCharacterData.getMoveSpeed();
@@ -91,7 +91,7 @@ public class Enemy extends GameObject {
      * Factory method to create a random enemy from database
      */
     public static Enemy createRandomEnemy(int theX, int theY, int theWidth, int theHeight) {
-        DatabaseManager dbManager = DatabaseManager.getInstance();
+        DatabaseManager dbManager = DatabaseManager.getMyInstance();
         Character randomEnemyData = dbManager.getRandomEnemy();
 
         if (randomEnemyData != null) {

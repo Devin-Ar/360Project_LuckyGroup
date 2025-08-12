@@ -6,7 +6,8 @@ import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
  * A potion that deals instant damage to the player.
  *
  * @author Devin Arroyo
- * @version 1.1
+ * @author David Norman
+ * @version 1.2
  */
 public class PoisonPotion extends Potion {
     private final int myDamage;
@@ -17,7 +18,7 @@ public class PoisonPotion extends Potion {
     }
 
     @Override
-    public void applyEffect(Player target) {
-        target.takeDamage(myDamage);
+    public void applyEffect(Player theTarget) {
+        theTarget.takeDamage(myDamage);
     }
 }

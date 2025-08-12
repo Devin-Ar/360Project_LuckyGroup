@@ -18,7 +18,7 @@ import java.util.List;
  *
  * @author David Norman
  * @author Devin Arroyo
- * @version 1.2
+ * @version 1.3
  */
 public class CombatLogic {
 
@@ -196,10 +196,10 @@ public class CombatLogic {
     /**
      * Awards experience to the player for defeating an enemy
      */
-    private void awardExperienceForVictory(Enemy defeatedEnemy) {
+    private void awardExperienceForVictory(Enemy theDefeatedEnemy) {
         if (myCombatManager == null) return;
 
-        int xpGained = myCombatManager.calculateExperienceGain(defeatedEnemy);
+        int xpGained = myCombatManager.calculateExperienceGain(theDefeatedEnemy);
         int oldLevel = myPlayer.getLevel();
 
         myPlayer.addExperience(xpGained);
@@ -239,10 +239,10 @@ public class CombatLogic {
             if (selectedAttack != null) {
                 // Perform the attack
                 CombatManager.CombatResult result = myCombatManager.performPlayerAttack(selectedAttack, myCurrentCombatEnemy);
-                System.out.println(result.message);
+                System.out.println(result.myMessage);
 
                 // Fire property change to update UI
-                myPCS.firePropertyChange("combatMessage", null, result.message);
+                myPCS.firePropertyChange("combatMessage", null, result.myMessage);
 
                 // Check if enemy is defeated
                 if (!myCurrentCombatEnemy.isAlive()) {
@@ -281,16 +281,16 @@ public class CombatLogic {
                             result = myCombatManager.performBlockedEnemyAttack(myCurrentCombatEnemy, myPlayer);
                         } else {
                             result = myCombatManager.performEnemyAttack(myCurrentCombatEnemy, myPlayer);
-                            result = new CombatManager.CombatResult(result.hit, result.damage,
-                                    "Block failed! " + result.message);
+                            result = new CombatManager.CombatResult(result.myHit, result.myDamage,
+                                    "Block failed! " + result.myMessage);
                         }
                         myIsBlocking = false;
                     } else {
                         result = myCombatManager.performEnemyAttack(myCurrentCombatEnemy, myPlayer);
                     }
 
-                    System.out.println(result.message);
-                    myPCS.firePropertyChange("combatMessage", null, result.message);
+                    System.out.println(result.myMessage);
+                    myPCS.firePropertyChange("combatMessage", null, result.myMessage);
 
                     // Check if player is defeated
                     if (!myPlayer.isAlive()) {
@@ -369,8 +369,8 @@ public class CombatLogic {
 
                     if (itemType.equals("HealthPotion") || itemType.equals("Potion")) {
                         CombatManager.CombatResult result = myCombatManager.useHealthPotion(myPlayer);
-                        System.out.println(result.message);
-                        myPCS.firePropertyChange("combatMessage", null, result.message);
+                        System.out.println(result.myMessage);
+                        myPCS.firePropertyChange("combatMessage", null, result.myMessage);
 
                         // Remove item from inventory
                         myInventory.remove(selectedItem);
@@ -470,8 +470,8 @@ public class CombatLogic {
 
         if (itemType.equals("HealthPotion") || itemType.equals("Potion")) {
             CombatManager.CombatResult result = myCombatManager.useHealthPotion(myPlayer);
-            System.out.println(result.message);
-            myPCS.firePropertyChange("combatMessage", null, result.message);
+            System.out.println(result.myMessage);
+            myPCS.firePropertyChange("combatMessage", null, result.myMessage);
 
             // Remove item from inventory
             myInventory.remove(theSelectedItem);

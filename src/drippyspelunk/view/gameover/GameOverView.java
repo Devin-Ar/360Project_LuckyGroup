@@ -7,7 +7,8 @@ import java.awt.*;
  * The view for the game over screen.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @author David Norman
+ * @version 1.1
  */
 public class GameOverView extends JPanel {
 
@@ -33,9 +34,9 @@ public class GameOverView extends JPanel {
     }
 
     @Override
-    protected void paintComponent(final Graphics g) {
-        super.paintComponent(g);
-        final Graphics2D g2 = (Graphics2D) g;
+    protected void paintComponent(final Graphics theGraphics) {
+        super.paintComponent(theGraphics);
+        final Graphics2D g2 = (Graphics2D) theGraphics;
 
         g2.setFont(new Font(FONT_NAME, Font.BOLD, BASE_FONT_SIZE * myGuiScale));
         g2.setColor(Color.WHITE);

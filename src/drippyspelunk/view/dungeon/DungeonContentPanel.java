@@ -22,7 +22,7 @@ import java.util.Map;
  *
  * @author Devin Arroyo
  * @author Mark Malyshev
- * @version 1.5
+ * @version 1.7
  */
 public class DungeonContentPanel extends JPanel implements PropertyChangeListener {
 
@@ -88,6 +88,9 @@ public class DungeonContentPanel extends JPanel implements PropertyChangeListene
                 }
                 case MysteryPotion mysterypotion -> {
                     renderMatchingSprite(g2d, renderX, renderY, renderWidth, renderHeight, "mystery_potion");
+                }
+                case VisionPotion visionPotion -> {
+                    renderMatchingSprite(g2d, renderX, renderY, renderWidth, renderHeight, "vision_potion");
                 }
                 case Bomb bomb -> {
                     String spriteIdentifier = "bomb_consumable";
@@ -195,9 +198,10 @@ public class DungeonContentPanel extends JPanel implements PropertyChangeListene
                                       final int theRenderHeight,
                                       final String theSpriteIdentifier) {
         if (theSpriteIdentifier != null) {
-            ImageIcon sprite = SpriteManager.getSprite(theSpriteIdentifier);
-            if (sprite != null) {
-                sprite.paintIcon(this, theGraphics, theRenderX, theRenderY);
+            ImageIcon spriteIcon = SpriteManager.getSprite(theSpriteIdentifier);
+            if (spriteIcon != null) {
+                Image spriteImage = spriteIcon.getImage();
+                theGraphics.drawImage(spriteImage, theRenderX, theRenderY, theRenderWidth, theRenderHeight, this);
             } else {
                 theGraphics.setColor(Color.PINK.darker());
                 theGraphics.fillRect(theRenderX, theRenderY, theRenderWidth, theRenderHeight);

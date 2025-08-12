@@ -7,8 +7,9 @@ import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
  * Base class for all potions.
  *
  * @author Devin Arroyo
- * @author Mark Malyshe
- * @version 1.1
+ * @author Mark Malyshev
+ * @author David Norman
+ * @version 1.2
  */
 public abstract class  Potion extends Consumable {
     protected String myEffectDescription;
@@ -22,7 +23,7 @@ public abstract class  Potion extends Consumable {
         return myEffectDescription;
     }
 
-    public abstract void applyEffect(Player target);
+    public abstract void applyEffect(Player theTarget);
 
     @Override
     public void update() {

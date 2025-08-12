@@ -10,7 +10,8 @@ import java.util.Hashtable;
  * A panel for the Settings menu options.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @author David Norman
+ * @version 1.1
  */
 public class SettingsPanel extends JPanel {
 
@@ -42,8 +43,7 @@ public class SettingsPanel extends JPanel {
     private final JSlider myUiSlider;
     private final JSpinner myUiSpinner;
 
-    public SettingsPanel(final SettingsData theInitialSettings,
-                         final JButton theApplyButton) {
+    public SettingsPanel(final SettingsData theInitialSettings, final JButton theApplyButton) {
         final int guiScale = theInitialSettings.getGuiScale();
         setBackground(Color.ORANGE.darker());
         setLayout(new GridBagLayout());

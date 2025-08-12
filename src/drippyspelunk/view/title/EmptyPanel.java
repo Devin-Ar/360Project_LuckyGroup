@@ -9,20 +9,21 @@ import java.awt.image.BufferedImage;
  * A panel for the base.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @author David Norman
+ * @version 1.1
  */
 public class EmptyPanel extends JPanel {
 
-    private BufferedImage spriteSheet;
-    private final int spriteWidth = 480;
-    private final int spriteHeight = 360;
-    private final int rows = 3;
-    private final int cols = 3;
-    private int currentFrame = 0;
-    private final int uiScale;
+    private BufferedImage mySpriteSheet;
+    private final int mySpriteWidth = 480;
+    private final int mySpriteHeight = 360;
+    private final int myRows = 3;
+    private final int myCols = 3;
+    private int myCurrentFrame = 0;
+    private final int myUIScale;
 
-    public EmptyPanel(int uiScale) {
-        this.uiScale = uiScale;
+    public EmptyPanel(int theUIScale) {
+        myUIScale = theUIScale;
         setOpaque(true);
         setBackground(Color.BLACK);
         setFocusable(true);
@@ -37,14 +38,14 @@ public class EmptyPanel extends JPanel {
         if (spriteIcon != null) {
             Image img = spriteIcon.getImage();
             if (img instanceof BufferedImage) {
-                this.spriteSheet = (BufferedImage) img;
+                this.mySpriteSheet = (BufferedImage) img;
             } else {
-                this.spriteSheet = new BufferedImage(
+                this.mySpriteSheet = new BufferedImage(
                         img.getWidth(this),
                         img.getHeight(this),
                         BufferedImage.TYPE_INT_ARGB
                 );
-                Graphics2D g2d = this.spriteSheet.createGraphics();
+                Graphics2D g2d = this.mySpriteSheet.createGraphics();
                 g2d.drawImage(img, 0, 0, null);
                 g2d.dispose();
             }
@@ -54,7 +55,7 @@ public class EmptyPanel extends JPanel {
     }
 
     public void advanceFrame() {
-        currentFrame = (currentFrame + 1) % (rows * cols);
+        myCurrentFrame = (myCurrentFrame + 1) % (myRows * myCols);
         revalidate();
     }
 
@@ -62,19 +63,19 @@ public class EmptyPanel extends JPanel {
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
 
-        if (spriteSheet == null) {
+        if (mySpriteSheet == null) {
             return;
         }
 
-        int row = currentFrame / cols;
-        int col = currentFrame % cols;
-        int x = col * spriteWidth;
-        int y = row * spriteHeight;
+        int row = myCurrentFrame / myCols;
+        int col = myCurrentFrame % myCols;
+        int x = col * mySpriteWidth;
+        int y = row * mySpriteHeight;
 
-        Image currentSprite = spriteSheet.getSubimage(x, y, spriteWidth, spriteHeight);
+        Image currentSprite = mySpriteSheet.getSubimage(x, y, mySpriteWidth, mySpriteHeight);
 
-        int scaledWidth = spriteWidth * uiScale;
-        int scaledHeight = spriteHeight * uiScale;
+        int scaledWidth = mySpriteWidth * myUIScale;
+        int scaledHeight = mySpriteHeight * myUIScale;
 
         g.drawImage(currentSprite, 0, 0, scaledWidth, scaledHeight, this);
     }

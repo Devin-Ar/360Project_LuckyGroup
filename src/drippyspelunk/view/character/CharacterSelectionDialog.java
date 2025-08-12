@@ -5,8 +5,6 @@ import drippyspelunk.model.database.DatabaseManager;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.util.List;
 
 /**
@@ -14,19 +12,19 @@ import java.util.List;
  * Occurs right after the start game selection.
  *
  * @author David Norman
- * @version 1.0
+ * @version 1.1
  */
 public class CharacterSelectionDialog extends JDialog {
 
-    private Character selectedCharacter;
-    private boolean selectionMade = false;
+    private Character mySelectedCharacter;
+    private boolean mySelectionMade = false;
     private final List<Character> availableCharacters;
 
     public CharacterSelectionDialog(Window parent) {
         super(parent, "Choose Your Character", ModalityType.APPLICATION_MODAL);
 
         // Load available player characters from database
-        DatabaseManager dbManager = DatabaseManager.getInstance();
+        DatabaseManager dbManager = DatabaseManager.getMyInstance();
         availableCharacters = dbManager.getCharactersByType(Character.CharacterType.PLAYER);
 
         if (availableCharacters.isEmpty()) {
@@ -90,7 +88,7 @@ public class CharacterSelectionDialog extends JDialog {
         JPanel headerPanel = new JPanel(new GridLayout(2, 1));
         headerPanel.setBackground(new Color(80, 80, 80));
 
-        JLabel nameLabel = new JLabel(character.getName(), SwingConstants.CENTER);
+        JLabel nameLabel = new JLabel(character.getMyName(), SwingConstants.CENTER);
         nameLabel.setFont(new Font("Arial", Font.BOLD, 16));
         nameLabel.setForeground(Color.WHITE);
 
@@ -147,12 +145,12 @@ public class CharacterSelectionDialog extends JDialog {
     }
 
     private void selectCharacter(Character character) {
-        selectedCharacter = character;
-        selectionMade = true;
+        mySelectedCharacter = character;
+        mySelectionMade = true;
 
         // Show confirmation
         int result = JOptionPane.showConfirmDialog(this,
-                "You have chosen: " + character.getName() + "\n" +
+                "You have chosen: " + character.getMyName() + "\n" +
                         "Class: " + character.getCharacterClass() + "\n" +
                         "Health: " + character.getBaseHP() + "\n" +
                         "Are you sure?",
@@ -173,11 +171,11 @@ public class CharacterSelectionDialog extends JDialog {
     }
 
     public Character getSelectedCharacter() {
-        return selectedCharacter;
+        return mySelectedCharacter;
     }
 
     public boolean isSelectionMade() {
-        return selectionMade;
+        return mySelectionMade;
     }
 
     /**

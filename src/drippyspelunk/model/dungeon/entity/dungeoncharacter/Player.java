@@ -9,12 +9,13 @@ import drippyspelunk.model.database.DatabaseManager;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.8
+ * @version 1.11
  */
 public class Player extends GameObject {
 
     private boolean myMovingLeft, myMovingRight, myMovingUp, myMovingDown;
     private int mySpeed;
+    private int myVision;
     private final int PLAYER_WIDTH = 32, PLAYER_HEIGHT = 32;
 
     public enum PlayerState {
@@ -48,6 +49,12 @@ public class Player extends GameObject {
     private boolean mySlowed;
     private int mySlowTickCounter;
 
+    private int myBaseVision;
+    private boolean myVisionBoostActive;
+    private int myVisionBoostTickCounter;
+    private boolean myBlinded;
+    private int myBlindTickCounter;
+
     /**
      * Default constructor - creates basic player
      */
@@ -68,12 +75,12 @@ public class Player extends GameObject {
 
         // Load character data from database if specified
         if (theCharacterClassName != null) {
-            DatabaseManager dbManager = DatabaseManager.getInstance();
+            DatabaseManager dbManager = DatabaseManager.getMyInstance();
             myCharacterData = dbManager.getCharacterByName(theCharacterClassName);
 
             if (myCharacterData != null) {
                 initializeFromDatabase();
-                System.out.println("Created " + myCharacterData.getName() + " with " + myMaxHealth + " HP");
+                System.out.println("Created " + myCharacterData.getMyName() + " with " + myMaxHealth + " HP");
             } else {
                 System.err.println("Warning: Character class '" + theCharacterClassName + "' not found. Using defaults.");
                 initializeDefaultStats();
@@ -96,6 +103,8 @@ public class Player extends GameObject {
         myHealth = myMaxHealth;
         mySpeed = myCharacterData.getMoveSpeed();
         myBaseMoveSpeed = mySpeed;
+        myVision = myCharacterData.getVisionStat();
+        myBaseVision = myVision;
         myLevel = myCharacterData.getLevel();
         myCharacterClass = myCharacterData.getCharacterClass();
         myExperience = 0;
@@ -107,6 +116,8 @@ public class Player extends GameObject {
         myHealth = myMaxHealth;
         mySpeed = 3;
         myBaseMoveSpeed = mySpeed;
+        myVision = 6;
+        myBaseVision = myVision;
         myLevel = 1;
         myCharacterClass = "Adventurer";
         myExperience = 0;
@@ -242,10 +253,6 @@ public class Player extends GameObject {
         return myCharacterData != null ? myCharacterData.getBaseAttackSpeed() : 4;
     }
 
-    public int getVisionRange() {
-        return myCharacterData != null ? myCharacterData.getVisionStat() : 6;
-    }
-
     public int getMoveSpeed() {
         return mySpeed;
     }
@@ -300,6 +307,62 @@ public class Player extends GameObject {
 
     public void setMoveSpeed(int theSpeed) {
         mySpeed = theSpeed;
+    }
+
+    public int getVisionRange() {
+        return myVision;
+    }
+
+    public void setVisionBoost(boolean theActive, double theMultiplier, int theDuration) {
+        if (theActive && !myVisionBoostActive) {
+            myBaseVision = getVisionRange();
+            setVisionRange((int) (myBaseVision * theMultiplier));
+        } else if (!theActive) {
+            setVisionRange(myBaseVision);
+        }
+        myVisionBoostActive = theActive;
+        myVisionBoostTickCounter = theDuration;
+    }
+
+    public void tickVisionBoost() {
+        if (myVisionBoostActive && myVisionBoostTickCounter > 0) {
+            myVisionBoostTickCounter--;
+            if (myVisionBoostTickCounter == 0) {
+                setVisionBoost(false, 0, 0);
+            }
+        }
+    }
+
+    public boolean isVisionBoostActive() {
+        return myVisionBoostActive;
+    }
+
+    public void setBlinded(boolean theBlinded, int theDuration) {
+        if (theBlinded && !myBlinded) {
+            myBaseVision = getVisionRange();
+            setVisionRange((int) (myBaseVision * 0.5));
+        } else if (!theBlinded) {
+            setVisionRange(myBaseVision);
+        }
+        myBlinded = theBlinded;
+        myBlindTickCounter = theDuration;
+    }
+
+    public void tickBlind() {
+        if (myBlinded && myBlindTickCounter > 0) {
+            myBlindTickCounter--;
+            if (myBlindTickCounter == 0) {
+                setBlinded(false, 0);
+            }
+        }
+    }
+
+    public boolean isBlinded() {
+        return myBlinded;
+    }
+
+    public void setVisionRange(int theVision) {
+        myVision = theVision;
     }
 
     /**

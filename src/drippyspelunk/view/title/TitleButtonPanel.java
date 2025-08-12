@@ -8,7 +8,8 @@ import java.awt.event.ActionListener;
  * A panel containing the buttons for the title screen.
  *
  * @author Devin Arroyo
- * @version 1.1
+ * @author David Norman
+ * @version 1.2
  */
 public class TitleButtonPanel extends JPanel {
 
@@ -32,11 +33,11 @@ public class TitleButtonPanel extends JPanel {
 
     private static final String FONT_NAME = "SansSerif";
 
-    private final JButton newGameButton;
-    private final JButton loadGameButton;
-    private final JButton settingsButton;
-    private final JButton creditsButton;
-    private final JButton closeApplicationButton;
+    private final JButton myNewGameButton;
+    private final JButton myLoadGameButton;
+    private final JButton mySettingsButton;
+    private final JButton myCreditsButton;
+    private final JButton myCloseApplicationButton;
 
     public TitleButtonPanel(final int theLogicalWidth,
                             final int theLogicalHeight,
@@ -48,11 +49,11 @@ public class TitleButtonPanel extends JPanel {
         setPreferredSize(new Dimension(theLogicalWidth, theLogicalHeight));
         setBackground(Color.PINK.darker());
 
-        newGameButton = createStyledButton(NEW_GAME_TEXT);
-        loadGameButton = createStyledButton(LOAD_GAME_TEXT);
-        settingsButton = createStyledButton(SETTINGS_TEXT);
-        creditsButton = createStyledButton(CREDITS_TEXT);
-        closeApplicationButton = createStyledButton(CLOSE_APPLICATION_TEXT);
+        myNewGameButton = createStyledButton(NEW_GAME_TEXT);
+        myLoadGameButton = createStyledButton(LOAD_GAME_TEXT);
+        mySettingsButton = createStyledButton(SETTINGS_TEXT);
+        myCreditsButton = createStyledButton(CREDITS_TEXT);
+        myCloseApplicationButton = createStyledButton(CLOSE_APPLICATION_TEXT);
 
         myLastPressedButton = null;
 
@@ -60,15 +61,15 @@ public class TitleButtonPanel extends JPanel {
         final int verticalPadding = VERTICAL_PADDING * myGuiScale;
 
         add(Box.createVerticalStrut(verticalPadding));
-        add(newGameButton);
+        add(myNewGameButton);
         add(Box.createVerticalStrut(buttonSpacing));
-        add(loadGameButton);
+        add(myLoadGameButton);
         add(Box.createVerticalStrut(buttonSpacing));
-        add(settingsButton);
+        add(mySettingsButton);
         add(Box.createVerticalStrut(buttonSpacing));
-        add(creditsButton);
+        add(myCreditsButton);
         add(Box.createVerticalStrut(buttonSpacing));
-        add(closeApplicationButton);
+        add(myCloseApplicationButton);
         add(Box.createVerticalStrut(verticalPadding));
     }
 
@@ -96,18 +97,18 @@ public class TitleButtonPanel extends JPanel {
     }
 
     public void setActionListener(final ActionListener theController) {
-        newGameButton.addActionListener(theController);
-        loadGameButton.addActionListener(theController);
-        settingsButton.addActionListener(theController);
-        creditsButton.addActionListener(theController);
-        closeApplicationButton.addActionListener(theController);
+        myNewGameButton.addActionListener(theController);
+        myLoadGameButton.addActionListener(theController);
+        mySettingsButton.addActionListener(theController);
+        myCreditsButton.addActionListener(theController);
+        myCloseApplicationButton.addActionListener(theController);
     }
 
     public void removeActionListener(final ActionListener theListener) {
-        newGameButton.removeActionListener(theListener);
-        loadGameButton.removeActionListener(theListener);
-        settingsButton.removeActionListener(theListener);
-        creditsButton.removeActionListener(theListener);
-        closeApplicationButton.removeActionListener(theListener);
+        myNewGameButton.removeActionListener(theListener);
+        myLoadGameButton.removeActionListener(theListener);
+        mySettingsButton.removeActionListener(theListener);
+        myCreditsButton.removeActionListener(theListener);
+        myCloseApplicationButton.removeActionListener(theListener);
     }
 }

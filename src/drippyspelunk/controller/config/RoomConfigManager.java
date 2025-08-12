@@ -120,7 +120,6 @@ public final class RoomConfigManager {
                         case 'g' -> 7; // Floor type 7
                         case 'h' -> 8; // Floor type 8
                         case 'i' -> 9; // Floor type 9
-                        case 'j' -> 10; // Floor type 10
                         default -> 0; // Default to empty
                     };
                     grid[i][j] = value;

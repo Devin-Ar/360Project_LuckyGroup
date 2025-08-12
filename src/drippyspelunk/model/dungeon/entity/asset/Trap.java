@@ -3,7 +3,6 @@ package drippyspelunk.model.dungeon.entity.asset;
 import drippyspelunk.model.dungeon.entity.GameObject;
 
 import java.util.Random;
-import java.util.random.RandomGenerator;
 
 /* Trap Types:
  1: Health Loss
@@ -21,11 +20,12 @@ import java.util.random.RandomGenerator;
  * Currently just exists as a placeholder.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @author David Norman
+ * @version 1.1
  */
 public class Trap extends GameObject {
 
-    private final Random random = new Random();
+    private final Random myRandom = new Random();
 
 
     public Trap(int theX, int theY, int theWidth, int theHeight) {
@@ -34,7 +34,7 @@ public class Trap extends GameObject {
 
     @Override
     public void update() {
-        int severity = random.nextInt(7); // Assuming 7 possible trap types
+        int severity = myRandom.nextInt(7); // Assuming 7 possible trap types
         // How do we affect the player from within here? Should it be done in a different method or in the logic function?
     }
 }
