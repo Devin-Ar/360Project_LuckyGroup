@@ -1,10 +1,10 @@
-package drippyspelunk.model.database;
+package drippyspelunk.model.dungeon.entity.dungeoncharacter;
 
 /**
  * Base character data model representing database character stats
  *
  * @author David Norman
- * @version 1.1
+ * @version 1.2
  */
 public class Character {
     private int myID;
@@ -23,21 +23,21 @@ public class Character {
     // Constructors
     public Character() {}
 
-    public Character(String name, CharacterType characterType, String characterClass,
-                     int baseHP, int baseAttackSpeed, double baseChanceToHit,
-                     int baseMinDamage, int baseMaxDamage, int moveSpeed,
-                     int visionStat, int level) {
-        myName = name;
-        myCharacterType = characterType;
-        myCharacterClass = characterClass;
-        myBaseHP = baseHP;
-        myBaseAttackSpeed = baseAttackSpeed;
-        myBaseChanceToHit = baseChanceToHit;
-        myBaseMinDamage = baseMinDamage;
-        myBaseMaxDamage = baseMaxDamage;
-        myMoveSpeed = moveSpeed;
-        myVisionStat = visionStat;
-        myLevel = level;
+    public Character(String theName, CharacterType theCharacterType, String theCharacterClass,
+                     int theBaseHP, int theBaseAttackSpeed, double theBaseChanceToHit,
+                     int theBaseMinDamage, int theBaseMaxDamage, int theMoveSpeed,
+                     int theVisionStat, int theLevel) {
+        myName = theName;
+        myCharacterType = theCharacterType;
+        myCharacterClass = theCharacterClass;
+        myBaseHP = theBaseHP;
+        myBaseAttackSpeed = theBaseAttackSpeed;
+        myBaseChanceToHit = theBaseChanceToHit;
+        myBaseMinDamage = theBaseMinDamage;
+        myBaseMaxDamage = theBaseMaxDamage;
+        myMoveSpeed = theMoveSpeed;
+        myVisionStat = theVisionStat;
+        myLevel = theLevel;
     }
 
     // Getters and Setters

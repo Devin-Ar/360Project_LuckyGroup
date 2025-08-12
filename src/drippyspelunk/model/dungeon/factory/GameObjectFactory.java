@@ -3,7 +3,7 @@ package drippyspelunk.model.dungeon.factory;
 import drippyspelunk.model.dungeon.entity.GameObject;
 import drippyspelunk.model.dungeon.entity.asset.*;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
-import drippyspelunk.model.database.Character;
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Character;
 
 import java.util.Collections;
 

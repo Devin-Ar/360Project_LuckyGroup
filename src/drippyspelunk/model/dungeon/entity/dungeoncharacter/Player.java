@@ -1,8 +1,7 @@
 package drippyspelunk.model.dungeon.entity.dungeoncharacter;
 
 import drippyspelunk.model.dungeon.entity.GameObject;
-import drippyspelunk.model.database.Character;
-import drippyspelunk.model.database.DatabaseManager;
+import drippyspelunk.controller.database.DatabaseManager;
 
 /**
  * Dungeon Player Object with database integration for character classes.

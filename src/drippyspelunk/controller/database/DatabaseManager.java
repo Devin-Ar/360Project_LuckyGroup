@@ -1,8 +1,10 @@
-package drippyspelunk.model.database;
+package drippyspelunk.controller.database;
 
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Character;
 
 /**
  * Manages SQLite database connections and character data operations

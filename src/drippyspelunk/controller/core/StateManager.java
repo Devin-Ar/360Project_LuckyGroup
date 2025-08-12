@@ -8,7 +8,7 @@ import drippyspelunk.controller.states.*;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
 import drippyspelunk.controller.config.ConfigManager;
 import drippyspelunk.view.character.CharacterSelectionDialog;
-import drippyspelunk.model.database.Character;
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Character;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic.GameEndingType;
 
 import javax.swing.*;
