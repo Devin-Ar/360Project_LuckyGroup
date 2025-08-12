@@ -384,7 +384,7 @@ public class DungeonCrawlerLogic {
                         return;
                     } else {
                         System.out.println("You need to collect all the pillars to exit! " + myPillarsToCollect + " remaining.");
-                        myGameEndingQueue.offer(GameEndingType.FAKE_WIN);
+                        //myGameEndingQueue.offer(GameEndingType.FAKE_WIN);
                     }
                 }
             }
