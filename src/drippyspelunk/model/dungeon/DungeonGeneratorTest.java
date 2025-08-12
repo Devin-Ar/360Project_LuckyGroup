@@ -3,7 +3,21 @@ package drippyspelunk.model.dungeon;
 public class DungeonGeneratorTest{
 
     public static void main(String[] args) {
+
+
         DungeonCrawlerLabyrinthGenerator DT = new DungeonCrawlerLabyrinthGenerator();
+
+        int[][] testGrid = {
+                { 9, 1, 2, 1, 2, 0 },
+                { 0, 0, 1, 0, 1, 0 },
+                {10, 1, 3, 1, 4, 0 },
+                { 0, 0, 1, 0, 1, 0 },
+                {13, 1, 5, 1, 6, 0 },
+                { 0, 0, 0, 0, 0, 0 }
+        };
+
+        DT.asciiGrid(testGrid);
+
 
         //This information will later be defined by the Difficulty setting
         int small_grid_size_i = 20;

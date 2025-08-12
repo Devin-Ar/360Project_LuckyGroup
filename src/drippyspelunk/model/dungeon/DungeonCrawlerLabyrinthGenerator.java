@@ -17,10 +17,6 @@ public class DungeonCrawlerLabyrinthGenerator {
     private static final int BLANK_ROOM = 2;
     private static final int BLANK_ROOM_TO_PILLAR = 3; //4,5,6
     private static final int PILLAR_ROOM = 13; // 14,15,16
-//    private static final int TRAP_ROOM = 5;
-//    private static final int POTION_ROOM = 6;
-//    private static final int BOMB_ROOM = 7;
-//    private static final int MONSTER_ROOM = 8;
     private static final int STARTING_ROOM = 9;
     private static final int ENDING_ROOM = 10;
 
@@ -35,8 +31,6 @@ public class DungeonCrawlerLabyrinthGenerator {
         generateGrid(theGrid, startI, startJ, -2,0);
         theGrid = insertArray(theGrid, theBigSize);
         for (int p = 0; p < thePillarAmount; p++) {
-            //startI = random.nextInt((theGrid.length - 2) / 2) * 2; // random point
-            //startJ = random.nextInt((theGrid[1].length - 2) / 2) * 2; // random point
 
             startI = pillar_starts_I[p];
             startJ = pillar_starts_J[p];
@@ -189,26 +183,6 @@ public class DungeonCrawlerLabyrinthGenerator {
                             line2.append("│ P │");
                             line3.append("└───┘");
                         }
-//                        if (theGrid[i][j] == TRAP_ROOM) {
-//                            line1.append("┌───┐");
-//                            line2.append("│ T │");
-//                            line3.append("└───┘");
-//                        }
-//                        if (theGrid[i][j] == POTION_ROOM) {
-//                            line1.append("┌───┐");
-//                            line2.append("│ Q │");
-//                            line3.append("└───┘");
-//                        }
-//                        if (theGrid[i][j] == BOMB_ROOM) {
-//                            line1.append("┌───┐");
-//                            line2.append("│ B │");
-//                            line3.append("└───┘");
-//                        }
-//                        if (theGrid[i][j] == MONSTER_ROOM) {
-//                            line1.append("┌───┐");
-//                            line2.append("│ M │");
-//                            line3.append("└───┘");
-//                        }
                         if (theGrid[i][j] == STARTING_ROOM) {
                             line1.append("┌───┐");
                             line2.append("│ S │");
@@ -219,8 +193,6 @@ public class DungeonCrawlerLabyrinthGenerator {
                             line2.append("│ E │");
                             line3.append("└───┘");
                         }
-
-
                     } else { //odd j means hallways
                         if (theGrid[i][j] == 0) {
                             line1.append(Empty_Hallway);
