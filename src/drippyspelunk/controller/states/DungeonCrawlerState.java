@@ -13,7 +13,7 @@ import javax.swing.*;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.4
+ * @version 1.5
  */
 public class DungeonCrawlerState implements IState {
 
@@ -46,14 +46,14 @@ public class DungeonCrawlerState implements IState {
                 myLogic,
                 myController,
                 myGuiScale,
-                myLogic.getScreenWidth() * myGuiScale,
-                myLogic.getScreenHeight() * myGuiScale,
-                MINI_MAP_WIDTH * myGuiScale,
-                MINI_MAP_HEIGHT * myGuiScale,
-                PLAYER_INFORMATION_WIDTH * myGuiScale,
-                PLAYER_INFORMATION_HEIGHT * myGuiScale,
-                CONTROL_PANEL_WIDTH * myGuiScale,
-                CONTROL_PANEL_HEIGHT * myGuiScale);
+                myLogic.getScreenWidth(),
+                myLogic.getScreenHeight(),
+                MINI_MAP_WIDTH,
+                MINI_MAP_HEIGHT,
+                PLAYER_INFORMATION_WIDTH,
+                PLAYER_INFORMATION_HEIGHT,
+                CONTROL_PANEL_WIDTH,
+                CONTROL_PANEL_HEIGHT);
 
         myController.setMyView(myFullPanel);
 

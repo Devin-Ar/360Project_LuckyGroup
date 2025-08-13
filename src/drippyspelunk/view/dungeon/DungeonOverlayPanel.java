@@ -15,12 +15,12 @@ import java.awt.event.MouseEvent;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.3
+ * @version 1.4
  */
 public class DungeonOverlayPanel extends JPanel {
 
     public enum OverlayButtonAction {
-        RESUME_GAME("Resume Game"),
+        RESUME_GAME("Resume"),
         QUICK_SAVE("Quick Save"),
         SAVE_GAME("Save Game"),
         TITLE("Title"),
@@ -70,7 +70,7 @@ public class DungeonOverlayPanel extends JPanel {
         setLayout(new BorderLayout());
 
         final JPanel textPanel = new JPanel();
-        textPanel.setPreferredSize(new Dimension((theLogicalWidth / 4), theLogicalHeight));
+        textPanel.setPreferredSize(new Dimension((theLogicalWidth / 4) * theGuiScale, theLogicalHeight * theGuiScale));
         textPanel.setLayout(new BoxLayout(textPanel, BoxLayout.Y_AXIS));
         textPanel.setOpaque(false);
 
