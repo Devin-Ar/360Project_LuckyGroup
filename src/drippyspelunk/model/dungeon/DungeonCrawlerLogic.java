@@ -265,6 +265,9 @@ public class DungeonCrawlerLogic {
         if (myPlayer.isSlowed()) {
             myPlayer.tickSlow();
         }
+        if (myPlayer.isPoisoned()) {
+            myPlayer.tickPoisoned();
+        }
         if (myPlayer.isVisionBoostActive()) {
             myPlayer.tickVisionBoost();
         }

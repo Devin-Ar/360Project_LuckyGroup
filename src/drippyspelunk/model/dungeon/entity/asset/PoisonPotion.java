@@ -11,16 +11,16 @@ import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
  * @version 1.3
  */
 public class PoisonPotion extends Potion {
-    private final int myDamage;
+    private final int myDurationInTicks;
 
-    public PoisonPotion(int theX, int theY, int theWidth, int theHeight, int theDamage) {
-        super(theX, theY, theWidth, theHeight, "Instantly damages the player for " + theDamage + " health.");
-        myDamage = theDamage;
+    public PoisonPotion(int theX, int theY, int theWidth, int theHeight, int theDurationInTicks) {
+        super(theX, theY, theWidth, theHeight, "Player is poisoned for " + theDurationInTicks/60 + " seconds.");
+        myDurationInTicks = theDurationInTicks;
     }
 
     @Override
     public void applyEffect(Player theTarget) {
-        theTarget.takeDamage(myDamage);
+        theTarget.setPoisoned(true,myDurationInTicks);
     }
 
     @Override

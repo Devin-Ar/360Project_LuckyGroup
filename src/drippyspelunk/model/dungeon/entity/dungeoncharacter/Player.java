@@ -48,6 +48,9 @@ public class Player extends GameObject {
     private boolean mySlowed;
     private int mySlowTickCounter;
 
+    private boolean myPoisoned;
+    private int myPoisonedTickCounter;
+
     private int myBaseVision;
     private boolean myVisionBoostActive;
     private int myVisionBoostTickCounter;
@@ -304,6 +307,27 @@ public class Player extends GameObject {
         return mySlowed;
     }
 
+    public void setPoisoned(boolean thePoisoned, int theDuration) {
+        myPoisoned = thePoisoned;
+        myPoisonedTickCounter = theDuration;
+    }
+
+    public void tickPoisoned() {
+        if (myPoisoned && myPoisonedTickCounter > 0) {
+            myPoisonedTickCounter--;
+            if(myPoisonedTickCounter % 100 >= 90)
+            this.takeDamage(1);
+            if (myPoisonedTickCounter == 0) {
+                setSlowed(false, 0);
+            }
+        }
+    }
+
+    public boolean isPoisoned() {
+        return myPoisoned;
+    }
+
+
     public void setMoveSpeed(int theSpeed) {
         mySpeed = theSpeed;
     }
@@ -322,6 +346,8 @@ public class Player extends GameObject {
         myVisionBoostActive = theActive;
         myVisionBoostTickCounter = theDuration;
     }
+
+
 
     public void tickVisionBoost() {
         if (myVisionBoostActive && myVisionBoostTickCounter > 0) {

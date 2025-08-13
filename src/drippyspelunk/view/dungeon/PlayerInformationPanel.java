@@ -33,7 +33,7 @@ public final class PlayerInformationPanel extends JPanel {
     private static final Color SLOT_BACKGROUND = Color.DARK_GRAY;
     private static final Color SLOT_BORDER = Color.GRAY;
     private static final Color SLOT_SELECTED = Color.YELLOW;
-    private static final int CONSUMABLE_SPRITE_SIZE = 16;
+    private static final int CONSUMABLE_SPRITE_SIZE = 22;
 
     private static final int Y_OFFSET_1 = 15;
     private static final int Y_OFFSET_2 = 18;

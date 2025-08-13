@@ -43,8 +43,10 @@ public class PotionFactory {
                 }
             }
             case TYPE_POISON -> {
-                if (theAdditionalParams.length == 1 && theAdditionalParams[0] instanceof Integer) {
-                    yield new PoisonPotion(theX, theY, theWidth, theHeight, (int) theAdditionalParams[0]);
+                if (theAdditionalParams.length == 1 &&
+                        theAdditionalParams[0] instanceof Integer)
+                        {
+                            yield new PoisonPotion(theX, theY, theWidth, theHeight,  (int) theAdditionalParams[0]);
                 } else {
                     throw new IllegalArgumentException("Poison Potion Spawn Failed, invalid parameters.");
                 }
@@ -78,7 +80,7 @@ public class PotionFactory {
 
         return switch (potionType) {
             case 0 -> createPotion(TYPE_HEALING, theX, theY, theWidth, theHeight, 50);
-            case 1 -> createPotion(TYPE_POISON, theX, theY, theWidth, theHeight, myRandom.nextInt(20) + 1);
+            case 1 -> createPotion(TYPE_POISON, theX, theY, theWidth, theHeight, myRandom.nextInt(110,600) + 1);
             case 2 -> createPotion(TYPE_SPEED, theX, theY, theWidth, theHeight, 600, 1.5);
             case 3 -> createPotion(TYPE_VISION, theX, theY, theWidth, theHeight, 600, 1.5);
             case 4 -> createPotion(TYPE_MYSTERY, theX, theY, theWidth, theHeight);
