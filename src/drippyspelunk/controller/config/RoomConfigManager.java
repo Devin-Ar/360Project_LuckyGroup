@@ -93,13 +93,11 @@ public final class RoomConfigManager {
     }
 
     private int getWallValueFromChar(final char theChar) {
-        if (theChar >= 'A' && theChar <= 'Z') {
-            return theChar - 'A' + 11;
+        int result = 0;
+        if (theChar >= 'A' && theChar <= 'U') {
+            result =  theChar - 'A' + 11;
         }
-        if (theChar >= 'a' && theChar <= 'f') {
-            return theChar - 'a' + 37;
-        }
-        return 0;
+        return result;
     }
 
     private int[][] parseTilesetGrid(final Section theSection) {

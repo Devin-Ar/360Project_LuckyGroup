@@ -230,10 +230,13 @@ public class DungeonCrawlerRoomConnectionsGenerator {
         Random random = new Random();
         String roomTemplate;
 
-        if (theRoomType >= 9 && theRoomType <= 16) {
-            roomTemplate = "RECTANGULAR_CENTER_ROOM";
-        }
-        else if (theRoomType >= 2 && theRoomType <= 6) {
+        if (theRoomType == 9) {
+            roomTemplate = "START_ROOM";
+        } else if (theRoomType == 10) {
+            roomTemplate = "END_ROOM";
+        } else if (theRoomType >= 11 && theRoomType <= 16) {
+            roomTemplate = "PILLAR_ROOM";
+        } else if (theRoomType >= 2 && theRoomType <= 6) {
             boolean hasNorth = theRowIndex - 2 >= 0 && theGrid[theRowIndex - 1][theColumnIndex] == HALLWAY;
             boolean hasSouth = theRowIndex + 2 < theGrid.length && theGrid[theRowIndex + 1][theColumnIndex] == HALLWAY;
             boolean hasEast = theColumnIndex + 2 < theGrid[theRowIndex].length && theGrid[theRowIndex][theColumnIndex + 1] == HALLWAY;
