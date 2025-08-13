@@ -9,13 +9,19 @@ import java.util.Random;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.1
+ * @author Mark Malyshev
+ * @version 1.2
  */
 public class MysteryPotion extends Potion {
     private static final Random myRandom = new Random();
 
     public MysteryPotion(int theX, int theY, int theWidth, int theHeight) {
         super(theX, theY, theWidth, theHeight, "A potion with a random, unknown effect.");
+    }
+
+    @Override
+    public String getName() {
+        return "mystery_potion";
     }
 
     @Override

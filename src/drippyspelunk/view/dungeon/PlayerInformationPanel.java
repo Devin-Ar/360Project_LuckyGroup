@@ -1,6 +1,7 @@
 package drippyspelunk.view.dungeon;
 
 import drippyspelunk.controller.input.DungeonCrawlerController;
+import drippyspelunk.controller.sprite.SpriteManager;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
 import drippyspelunk.model.dungeon.entity.asset.Bomb;
 import drippyspelunk.model.dungeon.entity.asset.Consumable;
@@ -19,7 +20,8 @@ import java.util.List;
  * @author Devin Arroyo
  * @author David Norman
  * @author Gemini
- * @version 2.6
+ * @author Mark Malyshev
+ * @version 2.7
  */
 public class PlayerInformationPanel extends JPanel {
 
@@ -30,11 +32,17 @@ public class PlayerInformationPanel extends JPanel {
     private static final int INVENTORY_COLS = 3;
     private static final int INVENTORY_ROWS = 3;
     private static final int SLOT_SIZE = 32;
+    private final int myGuiScale;
+
     private static final Color SLOT_BACKGROUND = Color.DARK_GRAY;
     private static final Color SLOT_BORDER = Color.GRAY;
     private static final Color SLOT_SELECTED = Color.YELLOW;
+    private static final int CONSUMABLE_SPRITE_SIZE = 16;
 
-    public PlayerInformationPanel(int theWidth, int theHeight, DungeonCrawlerLogic theDungeonLogic, DungeonCrawlerController theController) {
+
+    public PlayerInformationPanel(int theWidth, int theHeight, DungeonCrawlerLogic theDungeonLogic, DungeonCrawlerController theController, int theGuiScale) {
+        this.myGuiScale = theGuiScale;
+        System.out.println("the GUI scale is " + this.myGuiScale);
         this.myModel = theDungeonLogic;
         this.myController = theController;
         setPreferredSize(new Dimension(theWidth, theHeight));
@@ -75,6 +83,7 @@ public class PlayerInformationPanel extends JPanel {
                 List<Consumable> items = myModel.getInventory().getItems();
                 if (theSlotIndex < items.size()) {
                     Consumable item = items.get(theSlotIndex);
+
                     drawItem(g, item);
                 }
             }
@@ -129,29 +138,10 @@ public class PlayerInformationPanel extends JPanel {
     private void drawItem(Graphics g, Consumable theItem) {
         Graphics2D g2d = (Graphics2D) g.create();
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        renderConsumableSprite(g2d, 4, 4, theItem.getName());
 
-        Color itemColor = getItemColor(theItem);
-        g2d.setColor(itemColor);
-        g2d.fillOval(4, 4, SLOT_SIZE - 8, SLOT_SIZE - 8);
-        g2d.setColor(itemColor.brighter());
-        g2d.drawOval(4, 4, SLOT_SIZE - 8, SLOT_SIZE - 8);
-
-        g2d.setColor(Color.WHITE);
-        g2d.setFont(new Font("Arial", Font.BOLD, 8));
-        FontMetrics fm = g2d.getFontMetrics();
-        String abbrev = getItemAbbreviation(theItem);
-        int textWidth = fm.stringWidth(abbrev);
-        int textHeight = fm.getHeight();
-        int textX = (SLOT_SIZE - textWidth) / 2;
-        int textY = (SLOT_SIZE + textHeight / 2) / 2;
-
-        g2d.setColor(Color.BLACK);
-        g2d.drawString(abbrev, textX + 1, textY + 1);
-        g2d.setColor(Color.WHITE);
-        g2d.drawString(abbrev, textX, textY);
-
-        g2d.dispose();
     }
+
 
     // New helper methods to replace the PlayerInformationLogic class
     private String getItemTooltip(Consumable theItem) {
@@ -298,4 +288,30 @@ public class PlayerInformationPanel extends JPanel {
         theGraphics.setColor(Color.WHITE);
         theGraphics.drawRect(theX, theY, barWidth, barHeight);
     }
+
+    private void renderMatchingSprite(final Graphics2D theGraphics,
+                                      final int theRenderX,
+                                      final int theRenderY,
+                                      final int theRenderWidth,
+                                      final int theRenderHeight,
+                                      final String theSpriteIdentifier) {
+        if (theSpriteIdentifier != null) {
+            final ImageIcon spriteIcon = SpriteManager.getSprite(theSpriteIdentifier);
+            if (spriteIcon != null) {
+                final Image spriteImage = spriteIcon.getImage();
+                theGraphics.drawImage(spriteImage, theRenderX, theRenderY, theRenderWidth, theRenderHeight, this);
+            } else {
+                theGraphics.setColor(Color.PINK.darker());
+                theGraphics.fillRect(theRenderX, theRenderY, theRenderWidth, theRenderHeight);
+            }
+        } else {
+            theGraphics.setColor(Color.MAGENTA.darker());
+            theGraphics.fillRect(theRenderX, theRenderY, theRenderWidth, theRenderHeight);
+        }
+    }
+
+    private void renderConsumableSprite(final Graphics2D theGraphics, final int theRenderX, final int theRenderY, final String theSpriteIdentifier) {
+        renderMatchingSprite(theGraphics, theRenderX, theRenderY, CONSUMABLE_SPRITE_SIZE * myGuiScale, CONSUMABLE_SPRITE_SIZE * myGuiScale, theSpriteIdentifier);
+    }
+
 }

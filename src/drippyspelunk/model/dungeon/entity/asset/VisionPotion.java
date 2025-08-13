@@ -6,7 +6,8 @@ import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
  * A potion that gives the player a temporary vision boost.
  *
  * @author Devin Arroyo
- * @version 1.0
+ * @author Mark Malyshev
+ * @version 1.1
  */
 public class VisionPotion extends Potion {
     private final int myDurationInTicks;
@@ -23,4 +24,9 @@ public class VisionPotion extends Potion {
     public void applyEffect(Player theTarget) {
         theTarget.setVisionBoost(true, myVisionMultiplier, myDurationInTicks);
     }
+
+    public String getName() {
+        return "vision_potion";
+    }
+
 }

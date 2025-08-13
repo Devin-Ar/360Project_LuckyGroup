@@ -9,7 +9,7 @@ import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
  * @author Devin Arroyo
  * @author Mark Malyshev
  * @author David Norman
- * @version 1.2
+ * @version 1.3
  */
 public abstract class  Potion extends Consumable {
     protected String myEffectDescription;
@@ -29,4 +29,9 @@ public abstract class  Potion extends Consumable {
     public void update() {
 
     }
+
+    public String getName(){
+        return "potion";
+    }
+
 }

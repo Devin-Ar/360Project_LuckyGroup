@@ -18,4 +18,9 @@ public class Bomb extends Consumable {
     @Override
     public void applyEffect(final Player thePlayer) {
     }
+    @Override
+    public String getName() {
+        return "bomb_consumable";
+    }
+
 }

@@ -14,7 +14,8 @@ import java.beans.PropertyChangeListener;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.6
+ * @author Mark Malyshev
+ * @version 1.7
  */
 public class DungeonScreenPanel extends JPanel implements PropertyChangeListener {
 
@@ -50,7 +51,7 @@ public class DungeonScreenPanel extends JPanel implements PropertyChangeListener
 
         final int playerInfoScaledWidth = thePlayerInformationPanelWidth * theGuiScale;
         final int playerInfoScaledHeight = thePlayerInformationPanelHeight * theGuiScale;
-        leftPanel.add(new PlayerInformationPanel(playerInfoScaledWidth, playerInfoScaledHeight, theLogic, theController), BorderLayout.CENTER);
+        leftPanel.add(new PlayerInformationPanel(playerInfoScaledWidth, playerInfoScaledHeight, theLogic, theController, theGuiScale), BorderLayout.CENTER);
         add(leftPanel, BorderLayout.WEST);
 
         final int controlsScaledWidth = theControlsPanelWidth * theGuiScale;

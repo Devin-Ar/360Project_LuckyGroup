@@ -7,7 +7,8 @@ import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.1
+ * @author Mark Malyshev
+ * @version 1.3
  */
 public class HealthPotion extends Potion {
     private final int myHealAmount;
@@ -20,5 +21,10 @@ public class HealthPotion extends Potion {
     @Override
     public void applyEffect(Player theTarget) {
         theTarget.heal(myHealAmount);
+    }
+
+    @Override
+    public String getName(){
+        return "health_potion";
     }
 }

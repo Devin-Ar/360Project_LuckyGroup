@@ -7,7 +7,8 @@ import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.1
+ * @author Mark Malyshev
+ * @version 1.2
  */
 public class SpeedPotion extends Potion {
     private final int myDurationInTicks;
@@ -24,4 +25,9 @@ public class SpeedPotion extends Potion {
     public void applyEffect(Player theTarget) {
         theTarget.setSpeedBoost(true, mySpeedMultiplier, myDurationInTicks);
     }
+
+    public String getName() {
+        return "speed_potion";
+    }
+
 }

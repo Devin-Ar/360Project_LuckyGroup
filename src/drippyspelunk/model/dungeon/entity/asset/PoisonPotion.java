@@ -7,7 +7,8 @@ import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.2
+ * @author Mark Malyshev
+ * @version 1.3
  */
 public class PoisonPotion extends Potion {
     private final int myDamage;
@@ -20,5 +21,10 @@ public class PoisonPotion extends Potion {
     @Override
     public void applyEffect(Player theTarget) {
         theTarget.takeDamage(myDamage);
+    }
+
+    @Override
+    public String getName() {
+        return "poison_potion";
     }
 }

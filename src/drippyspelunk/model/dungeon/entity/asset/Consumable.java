@@ -8,7 +8,7 @@ import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
  *
  * @author Devin Arroyo
  * @author Mark Malyshev
- * @version 1.1
+ * @version 1.2
  */
 public abstract class Consumable extends GameObject {
 
@@ -21,6 +21,8 @@ public abstract class Consumable extends GameObject {
     public void update() {
 
     }
+
+    public abstract String getName();
 
     public abstract void applyEffect(final Player thePlayer);
 }

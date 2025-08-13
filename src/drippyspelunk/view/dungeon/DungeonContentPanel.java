@@ -134,6 +134,7 @@ public class DungeonContentPanel extends JPanel {
         renderMatchingSprite(theGraphics, theRenderX, theRenderY, CONSUMABLE_SPRITE_SIZE * myGuiScale, CONSUMABLE_SPRITE_SIZE * myGuiScale, theSpriteIdentifier);
     }
 
+    // need to work this into a real animation!
     private void renderActiveBombSprite(final Graphics2D theGraphics, final int theRenderX, final int theRenderY, final ActiveBomb theActiveBomb) {
         final int frame = myActiveBombAnimationFrames.getOrDefault(theActiveBomb, 0);
         final String spriteIdentifier;
