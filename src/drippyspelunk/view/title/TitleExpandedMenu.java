@@ -1,6 +1,7 @@
 package drippyspelunk.view.title;
 
 import drippyspelunk.model.menu.SettingsData;
+import drippyspelunk.model.menu.TitleScreenLogic;
 import drippyspelunk.view.GUIConstants;
 
 import javax.swing.*;
@@ -11,7 +12,7 @@ import java.awt.event.ActionListener;
  * A panel that uses a CardLayout to show different panels.
  *
  * @author Devin Arroyo
- * @version 1.1
+ * @version 1.2
  */
 public class TitleExpandedMenu extends JPanel {
 
@@ -47,7 +48,8 @@ public class TitleExpandedMenu extends JPanel {
     public TitleExpandedMenu(final int theLogicalWidth,
                              final int theLogicalHeight,
                              final int theGuiScale,
-                             final SettingsData theInitialSettings) {
+                             final SettingsData theInitialSettings,
+                             final TitleScreenLogic theLogic) {
 
         myGuiScale = theGuiScale;
         myCardLayout = new CardLayout();
@@ -63,7 +65,7 @@ public class TitleExpandedMenu extends JPanel {
 
         EmptyPanel myEmptyPanel = new EmptyPanel(theGuiScale);
         add(myEmptyPanel, EMPTY);
-        add(new NewGamePanel(theGuiScale, myNewGameStartButton), NEW_GAME);
+        add(new NewGamePanel(theGuiScale, theLogic, myNewGameStartButton), NEW_GAME);
         add(new LoadGamePanel(theGuiScale), LOAD_GAME);
         mySettingsPanel = new SettingsPanel(theInitialSettings, mySettingsApplyButton);
         add(mySettingsPanel, SETTINGS);

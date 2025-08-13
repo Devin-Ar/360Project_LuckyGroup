@@ -7,7 +7,6 @@ import drippyspelunk.controller.sprite.SpriteManager;
 import drippyspelunk.controller.states.*;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
 import drippyspelunk.controller.config.ConfigManager;
-import drippyspelunk.view.character.CharacterSelectionDialog;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Character;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic.GameEndingType;
 
@@ -18,7 +17,7 @@ import javax.swing.*;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.14
+ * @version 1.15
  */
 public class StateManager {
 
@@ -119,15 +118,12 @@ public class StateManager {
         System.out.println("Transitioned to Title Screen.");
     }
 
-    // This is not made with the ability to load existing states.
-    public void goToDungeonCrawler() {
+    public void goToDungeonCrawler(final Character theSelectedCharacter, final String thePlayerName) {
         if (myCurrentScene instanceof DungeonCrawlerState) {
             return;
         }
 
-        final java.awt.Window parent = getMainWindow();
-        final Character selectedCharacter = CharacterSelectionDialog.showCharacterSelection(parent);
-        DungeonCrawlerLogic gameLogic = new DungeonCrawlerLogic(selectedCharacter);
+        DungeonCrawlerLogic gameLogic = new DungeonCrawlerLogic(theSelectedCharacter, thePlayerName);
 
         transitionToState(new DungeonCrawlerState(gameLogic, myDriver.getGuiScale()));
         System.out.println("Transitioned to Dungeon Crawler.");

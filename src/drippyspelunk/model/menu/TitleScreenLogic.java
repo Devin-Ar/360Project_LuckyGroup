@@ -1,9 +1,13 @@
 package drippyspelunk.model.menu;
 
 import drippyspelunk.controller.config.ConfigManager;
+import drippyspelunk.controller.database.DatabaseManager;
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Character;
+
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.IOException;
+import java.util.List;
 
 /**
  * The logic for the title screen.
@@ -18,6 +22,7 @@ public class TitleScreenLogic {
 
     private final PropertyChangeSupport myPCS = new PropertyChangeSupport(this);
     private SettingsData myCurrentSettings;
+    private Character mySelectedCharacter;
 
     public TitleScreenLogic() {
         loadCurrentSettings();
@@ -53,6 +58,19 @@ public class TitleScreenLogic {
                 config.getFloat("Audio", "sfx", 0.8f),
                 config.getFloat("Audio", "ui", 0.8f)
         );
+    }
+
+    public List<Character> getAvailableCharacters() {
+        DatabaseManager dbManager = DatabaseManager.getMyInstance();
+        return dbManager.getCharactersByType(Character.CharacterType.PLAYER);
+    }
+
+    public void setSelectedCharacter(Character theCharacter) {
+        mySelectedCharacter = theCharacter;
+    }
+
+    public Character getSelectedCharacter() {
+        return mySelectedCharacter;
     }
 
     public void addPropertyChangeListener(final PropertyChangeListener theListener) {
