@@ -11,12 +11,13 @@ import java.awt.event.ActionListener;
  * The main view for the title screen.
  *
  * @author Devin Arroyo
- * @version 1.4
+ * @version 1.5
  */
 public class TitleScreenView extends JPanel {
 
     private final TitleButtonPanel myButtonPanel;
     private final TitleExpandedMenu myExpandedMenu;
+    private final NewGamePanel myNewGamePanel;
 
     private static final double BUTTON_PANEL_WIDTH_RATIO = 2.0 / 7.0;
     private static final double EXPANDED_MENU_WIDTH_RATIO = 5.0 / 7.0;
@@ -45,7 +46,10 @@ public class TitleScreenView extends JPanel {
         myExpandedMenu = new TitleExpandedMenu(expandedMenuWidth,
                 scaledHeight,
                 theGuiScale,
-                theLogic.getCurrentSettings());
+                theLogic.getCurrentSettings(),
+                theLogic);
+
+        myNewGamePanel = (NewGamePanel) myExpandedMenu.getComponent(1);
 
         mainContentPanel.add(myButtonPanel, BorderLayout.WEST);
         mainContentPanel.add(myExpandedMenu, BorderLayout.CENTER);
@@ -70,6 +74,9 @@ public class TitleScreenView extends JPanel {
         return myExpandedMenu;
     }
 
+    public NewGamePanel getNewGamePanel() {
+        return myNewGamePanel;
+    }
 
     public void setActionListener(final ActionListener theController) {
         myButtonPanel.setActionListener(theController);

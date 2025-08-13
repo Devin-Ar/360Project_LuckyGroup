@@ -37,7 +37,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
  * @author Devin Arroyo
  * @author Mark Malyshev
  * @author David Norman
- * @version 1.22
+ * @version 1.23
  */
 public class DungeonCrawlerLogic {
 
@@ -86,6 +86,7 @@ public class DungeonCrawlerLogic {
     private static final String ITEM_TYPE_MYSTERY_POTION = "MysteryPotion";
 
     private final Character mySelectedPlayerCharacter;
+    private final String myPlayerName;
 
     private final PropertyChangeSupport myPCS;
 
@@ -164,19 +165,13 @@ public class DungeonCrawlerLogic {
     /**
      * Constructor with character selection support
      */
-    public DungeonCrawlerLogic(final Character theSelectedPlayerCharacter) {
+    public DungeonCrawlerLogic(final Character theSelectedPlayerCharacter, final String thePlayerName) {
         myPCS = new PropertyChangeSupport(this);
         myRooms = new HashMap<>();
         mySelectedPlayerCharacter = theSelectedPlayerCharacter;
+        myPlayerName = thePlayerName;
         myEnemyAnimationFrames = new HashMap<>();
         myGameEndingQueue = new ConcurrentLinkedQueue<>();
-    }
-
-    /**
-     * Default constructor for backward compatibility
-     */
-    public DungeonCrawlerLogic() {
-        this(null);
     }
 
     public void init() {
