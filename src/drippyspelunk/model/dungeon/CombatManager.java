@@ -25,6 +25,7 @@ public class CombatManager {
 
 
 
+
     public static class CombatResult {
         public final boolean myHit;
         public final int myDamage;
@@ -183,6 +184,14 @@ public class CombatManager {
         String message = String.format("Used Health Potion! Healed %d HP.", actualHeal);
         return new CombatResult(true, actualHeal, message);
     }
+
+    public CombatResult usePoisonPotion(Enemy theEnemy) {
+        theEnemy.setPoisoned(true);
+        int harmAmount = 10; // Standard Harm amount per turn
+        String message = String.format("Used Poison potion! Enemy will take %d HP every turn.", harmAmount);
+        return new CombatResult(true, harmAmount, message);
+    }
+
 
     public CombatResult useBomb(Enemy theEnemy) {
         int harmAmount = 50; // Standard Harm amount

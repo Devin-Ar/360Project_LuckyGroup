@@ -31,6 +31,8 @@ public class CombatLogic {
     private static final int ENEMY_TURN_BASE_DELAY_MS = 1500;
     private static final int ENEMY_TURN_MIN_DELAY_MS = 500;
     private static final int ENEMY_SPEED_DELAY_MODIFIER_MS = 100;
+    private static final int ENEMY_POISON_DAMAGE = 10;
+
 
     // Off-screen positioning and health constants for defeated enemies
     private static final int DEFEATED_ENEMY_HEALTH = 0;
@@ -40,6 +42,7 @@ public class CombatLogic {
     private static final String COMBAT_MESSAGE_PROPERTY = "combatMessage";
     private static final String INVENTORY_CHANGED_PROPERTY = "inventoryChanged";
     private static final String ITEM_TYPE_HEALTH_POTION = "HealthPotion";
+    private static final String ITEM_TYPE_POISON_POTION = "PoisonPotion";
     private static final String ITEM_TYPE_BOMB = "Bomb";
     private static final String DIALOG_ITEM_SELECTION_TITLE = "Combat Inventory";
     private static final String DIALOG_ITEM_SELECTION_MESSAGE = "Choose an item to use:";
@@ -81,6 +84,7 @@ public class CombatLogic {
     private static final String MESSAGE_ENEMY_DISABLED_LOG_END = " has been disabled";
     private static final String MESSAGE_FLEE_FAIL_PART1 = "Failed to escape! ";
     private static final String MESSAGE_FLEE_FAIL_PART2 = " blocks your path!";
+
 
 
     // Combat state fields
@@ -306,6 +310,7 @@ public class CombatLogic {
         final int enemySpeed = myCurrentCombatEnemy.getAttackSpeed();
         final int adjustedDelay = Math.max(ENEMY_TURN_MIN_DELAY_MS, ENEMY_TURN_BASE_DELAY_MS - (enemySpeed * ENEMY_SPEED_DELAY_MODIFIER_MS));
 
+
         // Delay enemy attack for better game feel
         new Thread(() -> {
             try {
@@ -313,6 +318,12 @@ public class CombatLogic {
 
                 SwingUtilities.invokeLater(() -> {
                     CombatManager.CombatResult result;
+
+                    if(myCurrentCombatEnemy.isPoisoned()){
+                        myCurrentCombatEnemy.takeDamage(ENEMY_POISON_DAMAGE);
+                        myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, "Enemy poisoned, 10 HP damage");  //This line never activates, we likely need more delay somewhere.
+                        myPCS.firePropertyChange(DungeonCrawlerLogic.ENEMY_HEALTH_CHANGED_PROPERTY, null, myCurrentCombatEnemy.getHealth());
+                    }
 
                     if (!myCurrentCombatEnemy.isAlive() || myCurrentCombatEnemy == null) {
                         endCombat();
@@ -435,12 +446,16 @@ public class CombatLogic {
         // Use the item
         final String itemType = theSelectedItem.getClass().getSimpleName();
 
-        if (!(itemType.equals(ITEM_TYPE_HEALTH_POTION) || itemType.equals(ITEM_TYPE_BOMB))) {
+        if (!(itemType.equals(ITEM_TYPE_HEALTH_POTION) || itemType.equals(ITEM_TYPE_POISON_POTION) || itemType.equals(ITEM_TYPE_BOMB))) {
             System.out.println(MESSAGE_INVALID_ITEM_COMBAT);
             myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, MESSAGE_INVALID_ITEM_COMBAT);
         } else {
             if(itemType.equals(ITEM_TYPE_HEALTH_POTION)){
                 final CombatManager.CombatResult result = myCombatManager.useHealthPotion(myPlayer);
+                System.out.println(result.myMessage);
+                myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, result.myMessage);
+            } else if(itemType.equals(ITEM_TYPE_POISON_POTION)){
+                final CombatManager.CombatResult result = myCombatManager.usePoisonPotion(myCurrentCombatEnemy);
                 System.out.println(result.myMessage);
                 myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, result.myMessage);
             } else {

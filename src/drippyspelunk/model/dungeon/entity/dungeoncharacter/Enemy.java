@@ -9,10 +9,12 @@ import drippyspelunk.controller.database.DatabaseManager;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.5
+ * @author Mark Malyshev
+ * @version 1.6
  */
 public class Enemy extends GameObject {
 
+    private final int MAX_TURNS_TO_TAKE_POISON = 5;
     private final String myName;
     private final int mySpeed;
     private final Character myCharacterData; // Database character template
@@ -23,6 +25,8 @@ public class Enemy extends GameObject {
     private int myMinDamage;
     private int myMaxDamage;
     private double myHitChance;
+    private boolean myIsPoisoned;
+    private int myPoisonTurnCounter;
 
     public enum EnemyState {
         STANDING_NORTH,
@@ -34,6 +38,7 @@ public class Enemy extends GameObject {
         WALKING_SOUTH,
         WALKING_WEST
     }
+
     private EnemyState myCurrentState;
 
     /**
@@ -43,6 +48,8 @@ public class Enemy extends GameObject {
         super(theX, theY, theWidth, theHeight);
 
         myName = theName;
+        myIsPoisoned = false;
+        myPoisonTurnCounter = 0;
 
         // Load character data from database
         DatabaseManager dbManager = DatabaseManager.getMyInstance();
@@ -180,6 +187,19 @@ public class Enemy extends GameObject {
 
     public void setCurrentState(EnemyState theState) {
         myCurrentState = theState;
+    }
+
+    public boolean isPoisoned() {
+        myPoisonTurnCounter++;
+        if (myPoisonTurnCounter > MAX_TURNS_TO_TAKE_POISON) {
+            setPoisoned(false);
+            myPoisonTurnCounter = 0;
+        }
+        return myIsPoisoned;
+    }
+
+    public void setPoisoned(boolean poison) {
+        myIsPoisoned = poison;
     }
 
     @Override
