@@ -41,7 +41,7 @@ public class CombatLogic {
     private static final String COMBAT_MESSAGE_PROPERTY = "combatMessage";
     private static final String INVENTORY_CHANGED_PROPERTY = "inventoryChanged";
     private static final String ITEM_TYPE_HEALTH_POTION = "HealthPotion";
-    private static final String ITEM_TYPE_POTION = "Potion";
+    private static final String ITEM_TYPE_BOMB = "Bomb";
     private static final String DIALOG_ITEM_SELECTION_TITLE = "Combat Inventory";
     private static final String DIALOG_ITEM_SELECTION_MESSAGE = "Choose an item to use:";
 
@@ -355,65 +355,6 @@ public class CombatLogic {
         }).start();
     }
 
-    /**
-     * Opens the combat inventory dialog
-     */
-    public void openInventory() {
-        if (!myInCombat || !myIsPlayerTurn) {
-            if (myInCombat && !myIsPlayerTurn) {
-                System.out.println(MESSAGE_PLAYER_TURN_WAIT + myCurrentCombatEnemy.getName() + MESSAGE_PLAYER_TURN_WAIT_END);
-                myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, MESSAGE_PLAYER_TURN_WAIT_SHORT);
-            }
-            return;
-        }
-
-        // Check if inventory is empty
-        if (myInventory.isEmpty()) {
-            System.out.println(MESSAGE_INVENTORY_EMPTY);
-            myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, MESSAGE_INVENTORY_EMPTY);
-            return;
-        }
-
-        SwingUtilities.invokeLater(() -> {
-            final JFrame topFrame = findTopFrame();
-            if (topFrame == null) return;
-
-            // Create a simple selection dialog since we don't have the CombatInventoryDialog implementation
-            final List<Consumable> items = myInventory.getItems();
-            final String[] itemNames = new String[items.size()];
-            for (int i = 0; i < items.size(); i++) {
-                itemNames[i] = items.get(i).getClass().getSimpleName() + " (" + (i + 1) + ")";
-            }
-
-            final String selection = (String) JOptionPane.showInputDialog(
-                    topFrame,
-                    DIALOG_ITEM_SELECTION_MESSAGE,
-                    DIALOG_ITEM_SELECTION_TITLE,
-                    JOptionPane.QUESTION_MESSAGE,
-                    null,
-                    itemNames,
-                    itemNames[0]
-            );
-
-            if (selection != null) {
-                // Find the selected item index
-                int selectedIndex = -1;
-                for (int i = 0; i < itemNames.length; i++) {
-                    if (itemNames[i].equals(selection)) {
-                        selectedIndex = i;
-                        break;
-                    }
-                }
-
-                if (selectedIndex >= 0 && selectedIndex < items.size()) {
-                    final Consumable selectedItem = items.get(selectedIndex);
-
-                    // Call the dedicated method with the selected item
-                    useSpecificInventoryItem(selectedItem);
-                }
-            }
-        });
-    }
 
     /**
      * Performs a block action
@@ -477,6 +418,9 @@ public class CombatLogic {
     /**
      * Uses a specific inventory item (called from inventory grid)
      */
+    /**
+     * Uses a specific inventory item (called from inventory grid)
+     */
     public void useSpecificInventoryItem(final Consumable theSelectedItem) {
         if (!myInCombat || !myIsPlayerTurn) {
             if (myInCombat && !myIsPlayerTurn) {
@@ -493,12 +437,20 @@ public class CombatLogic {
         // Use the item
         final String itemType = theSelectedItem.getClass().getSimpleName();
 
-        if (itemType.equals(ITEM_TYPE_HEALTH_POTION) || itemType.equals(ITEM_TYPE_POTION)) {
-            final CombatManager.CombatResult result = myCombatManager.useHealthPotion(myPlayer);
-            System.out.println(result.myMessage);
-            myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, result.myMessage);
-            myPCS.firePropertyChange(DungeonCrawlerLogic.PLAYER_HEALTH_CHANGED_PROPERTY, null, myPlayer.getHealth());
+        if (!(itemType.equals(ITEM_TYPE_HEALTH_POTION) || itemType.equals(ITEM_TYPE_BOMB))) {
+            System.out.println(MESSAGE_BOMB_IN_COMBAT_ONLY);
+            myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, MESSAGE_BOMB_IN_COMBAT_ONLY);
+        } else {
+            if(itemType.equals(ITEM_TYPE_HEALTH_POTION)){
+                final CombatManager.CombatResult result = myCombatManager.useHealthPotion(myPlayer);
+                System.out.println(result.myMessage);
+                myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, result.myMessage);
+            } else {
 
+                final CombatManager.CombatResult result = myCombatManager.useBomb(myCurrentCombatEnemy);
+                System.out.println(result.myMessage);
+                myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, result.myMessage);
+            }
             // Remove item from inventory
             myInventory.remove(theSelectedItem);
             myMainLogic.getCurrentRoom().removeObject(theSelectedItem);
@@ -508,9 +460,8 @@ public class CombatLogic {
             // Enemy's turn
             myIsPlayerTurn = false;
             performEnemyTurn();
-        } else {
-            System.out.println(MESSAGE_BOMB_IN_COMBAT_ONLY);
-            myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, MESSAGE_BOMB_IN_COMBAT_ONLY);
+
+
         }
     }
 

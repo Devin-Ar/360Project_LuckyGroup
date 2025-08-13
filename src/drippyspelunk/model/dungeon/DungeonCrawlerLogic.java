@@ -607,10 +607,6 @@ public class DungeonCrawlerLogic {
         myCombatLogic.performAttack(theAttackType);
     }
 
-    public void openInventory() {
-        myCombatLogic.openInventory();
-    }
-
     public void performBlock() {
         myCombatLogic.performBlock();
     }
