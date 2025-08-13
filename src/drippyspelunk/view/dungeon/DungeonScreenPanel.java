@@ -50,7 +50,7 @@ public class DungeonScreenPanel extends JPanel implements PropertyChangeListener
 
         final int playerInfoScaledWidth = thePlayerInformationPanelWidth * theGuiScale;
         final int playerInfoScaledHeight = thePlayerInformationPanelHeight * theGuiScale;
-        leftPanel.add(new PlayerInformationPanel(playerInfoScaledWidth, playerInfoScaledHeight, theLogic, theController), BorderLayout.CENTER);
+        leftPanel.add(new PlayerInformationPanel(playerInfoScaledWidth, playerInfoScaledHeight, theLogic, theController, theGuiScale), BorderLayout.CENTER);
         add(leftPanel, BorderLayout.WEST);
 
         final int controlsScaledWidth = theControlsPanelWidth * theGuiScale;
