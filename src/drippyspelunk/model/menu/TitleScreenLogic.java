@@ -35,6 +35,7 @@ public class TitleScreenLogic {
             ConfigManager.getInstance().setValue("Audio", "music", String.valueOf(theNewSettings.getMusicVolume()));
             ConfigManager.getInstance().setValue("Audio", "sfx", String.valueOf(theNewSettings.getSfxVolume()));
             ConfigManager.getInstance().setValue("Audio", "ui", String.valueOf(theNewSettings.getUiVolume()));
+            ConfigManager.getInstance().setValue("Scene", "difficulty", String.valueOf(theNewSettings.getDifficulty()));
 
             final SettingsData oldSettings = myCurrentSettings;
             myCurrentSettings = theNewSettings;
@@ -56,7 +57,8 @@ public class TitleScreenLogic {
                 config.getBoolean("Scene", "undecorated", false),
                 config.getFloat("Audio", "music", 0.8f),
                 config.getFloat("Audio", "sfx", 0.8f),
-                config.getFloat("Audio", "ui", 0.8f)
+                config.getFloat("Audio", "ui", 0.8f),
+                config.getInt("Scene", "difficulty", 1)
         );
     }
 

@@ -95,7 +95,8 @@ public class TitleScreenController implements IController, ActionListener, Prope
                 myView.getExpandedMenu().getSettingsPanel().getUndecoratedValue(),
                 myView.getExpandedMenu().getSettingsPanel().getMusicSliderValue(),
                 myView.getExpandedMenu().getSettingsPanel().getSfxSliderValue(),
-                myView.getExpandedMenu().getSettingsPanel().getUiSliderValue()
+                myView.getExpandedMenu().getSettingsPanel().getUiSliderValue(),
+                myView.getExpandedMenu().getSettingsPanel().getDifficultySliderValue()
         );
         myLogic.applyAndSaveSettings(newSettings);
         myStateManager.reinitializeTitleScreen();

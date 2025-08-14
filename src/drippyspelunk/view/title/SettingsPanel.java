@@ -33,6 +33,9 @@ public class SettingsPanel extends JPanel {
     private static final int VOLUME_TICK_SPACING = 25;
     private static final int PERCENT_50 = 50;
     private static final int PERCENT_100 = 100;
+    private static final int DIFFICULTY_MIN = 1;
+    private static final int DIFFICULTY_MAX = 3;
+    private static final int DIFFICULTY_STEP = 1;
 
     private final JSpinner myGuiScaleSpinner;
     private final JCheckBox myUndecoratedCheckbox;
@@ -42,6 +45,8 @@ public class SettingsPanel extends JPanel {
     private final JSpinner mySfxSpinner;
     private final JSlider myUiSlider;
     private final JSpinner myUiSpinner;
+    private final JSlider myDifficultySlider;
+
 
     public SettingsPanel(final SettingsData theInitialSettings, final JButton theApplyButton) {
         final int guiScale = theInitialSettings.getGuiScale();
@@ -125,6 +130,17 @@ public class SettingsPanel extends JPanel {
         add(uiPanel, gbc);
 
         gbc.gridy++;
+        final JPanel difficultyPanel = new JPanel(new FlowLayout());
+        difficultyPanel.setOpaque(false);
+        final JLabel difficultyLabel = new JLabel("Difficulty:");
+        difficultyLabel.setForeground(Color.WHITE);
+        difficultyLabel.setFont(new Font(FONT_NAME, Font.PLAIN, SETTINGS_FONT_SIZE * guiScale));
+        myDifficultySlider = createDifficultySlider(theInitialSettings.getDifficulty());
+        difficultyPanel.add(difficultyLabel);
+        difficultyPanel.add(myDifficultySlider);
+        add(difficultyPanel, gbc);
+
+        gbc.gridy++;
         add(theApplyButton, gbc);
     }
 
@@ -154,6 +170,7 @@ public class SettingsPanel extends JPanel {
         return slider;
     }
 
+
     private JSpinner createVolumeSpinner(final int theInitialValue) {
         final SpinnerModel model = new SpinnerNumberModel(theInitialValue, VOLUME_SLIDER_MIN, VOLUME_SLIDER_MAX, VOLUME_SLIDER_STEP);
         final JSpinner spinner = new JSpinner(model);
@@ -166,6 +183,37 @@ public class SettingsPanel extends JPanel {
         textField.setEditable(true);
         return spinner;
     }
+
+    private JSlider createDifficultySlider(final int theInitialValue) {
+        // Ensure the initial value is within bounds
+        int initialValue = Math.max(DIFFICULTY_MIN, Math.min(DIFFICULTY_MAX, theInitialValue));
+
+        final JSlider slider = new JSlider(DIFFICULTY_MIN, DIFFICULTY_MAX, initialValue);
+        slider.setMajorTickSpacing(1);
+        slider.setPaintTicks(true);
+        slider.setPaintLabels(true);
+        slider.setSnapToTicks(true);
+        slider.setOpaque(false);
+        slider.setForeground(Color.WHITE);
+        final int guiScale = getGuiScaleValue();
+        slider.setPreferredSize(new Dimension(SLIDER_WIDTH * guiScale, SLIDER_HEIGHT * guiScale));
+
+        final Hashtable<Integer, JLabel> labelTable = new Hashtable<>();
+        final Font labelFont = new Font(FONT_NAME, Font.PLAIN, SETTINGS_FONT_SIZE * guiScale);
+        labelTable.put(DIFFICULTY_MIN, new JLabel("Easy"));
+        labelTable.put(2, new JLabel("Medium"));
+        labelTable.put(DIFFICULTY_MAX, new JLabel("Hard"));
+
+        for (final JLabel label : labelTable.values()) {
+            label.setFont(labelFont);
+            label.setForeground(Color.WHITE);
+        }
+
+        slider.setLabelTable(labelTable);
+
+        return slider;
+    }
+
 
     public int getGuiScaleValue() {
         return (Integer) myGuiScaleSpinner.getValue();
@@ -186,4 +234,9 @@ public class SettingsPanel extends JPanel {
     public float getUiSliderValue() {
         return myUiSlider.getValue() / VOLUME_SLIDER_MAX;
     }
+
+    public int getDifficultySliderValue() {
+        return myDifficultySlider.getValue();
+    }
+
 }

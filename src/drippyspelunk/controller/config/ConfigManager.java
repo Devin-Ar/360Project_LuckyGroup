@@ -69,6 +69,8 @@ public final class ConfigManager {
         defaultIni.put("Audio", "music", "0.8f");
         defaultIni.put("Audio", "sfx", "0.8f");
         defaultIni.put("Audio", "ui", "0.8f");
+        defaultIni.put("Scene", "difficulty", "1");
+
 
         try {
             final File parentDirectory = MY_CONFIG_FILE.getParentFile();

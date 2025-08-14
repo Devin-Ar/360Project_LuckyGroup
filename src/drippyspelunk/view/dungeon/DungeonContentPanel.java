@@ -23,7 +23,9 @@ import java.util.Map;
  */
 public class DungeonContentPanel extends JPanel {
 
-    private static final int BOMB_SPRITE_SIZE = 96;
+    private static final int BOMB_SPRITE_SIZE_Y = 96;
+    private static final int BOMB_SPRITE_SIZE_X = 128;
+
     private static final int CHARACTER_SPRITE_WIDTH = 32;
     private static final int CHARACTER_SPRITE_HEIGHT = 64;
     private static final int CONSUMABLE_SPRITE_SIZE = 32;
@@ -145,11 +147,14 @@ public class DungeonContentPanel extends JPanel {
             spriteIdentifier = "bomb_ticking_" + frame;
         }
 
-        final int spriteSize = BOMB_SPRITE_SIZE * myGuiScale;
-        final int adjustedRenderX = theRenderX - (spriteSize - (theActiveBomb.getWidth() * myGuiScale)) / 2;
-        final int adjustedRenderY = theRenderY - (spriteSize - (theActiveBomb.getHeight() * myGuiScale)) / 2;
+        final int spriteSizeY = BOMB_SPRITE_SIZE_Y * myGuiScale;
+        final int spriteSizeX = BOMB_SPRITE_SIZE_X * myGuiScale;
 
-        renderMatchingSprite(theGraphics, adjustedRenderX, adjustedRenderY, spriteSize, spriteSize, spriteIdentifier);
+
+        final int adjustedRenderX = theRenderX - (spriteSizeY - (theActiveBomb.getWidth() * myGuiScale)) / 2;
+        final int adjustedRenderY = theRenderY - (spriteSizeX - (theActiveBomb.getHeight() * myGuiScale)) / 2;
+
+        renderMatchingSprite(theGraphics, adjustedRenderX, adjustedRenderY, spriteSizeX, spriteSizeY, spriteIdentifier);
     }
 
 
