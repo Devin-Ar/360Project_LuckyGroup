@@ -123,7 +123,7 @@ public class StateManager {
             return;
         }
 
-        DungeonCrawlerLogic gameLogic = new DungeonCrawlerLogic(theSelectedCharacter, thePlayerName);
+        DungeonCrawlerLogic gameLogic = new DungeonCrawlerLogic(theSelectedCharacter, thePlayerName, myDriver.getDifficulty());
 
         transitionToState(new DungeonCrawlerState(gameLogic, myDriver.getGuiScale()));
         System.out.println("Transitioned to Dungeon Crawler.");

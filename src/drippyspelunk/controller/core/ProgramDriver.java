@@ -180,4 +180,7 @@ public class ProgramDriver implements Runnable {
     public boolean isPaused() { // New method to query pause state
         return myIsPaused.get();
     }
+
+    public int getDifficulty() {return ConfigManager.getInstance().getInt("Scene", "difficulty", 1);}
+
 }

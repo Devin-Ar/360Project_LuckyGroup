@@ -22,28 +22,27 @@ public class DungeonCrawlerLabyrinthGenerator {
 
     private final Random myRandom = new Random();
 
-    public int[][] generateGridPillars(int[][] theGrid, int theStartingPosX, int theStartingPosY, int thePillarAmount, int theBigSize) {
+    public int[][] generateGridPillars(int[][] theGrid, int theStartingPosX, int theStartingPosY, int thePillarAmount, int theBigSize, int theDifficulty) {
         int startI = theStartingPosX;
         int startJ = theStartingPosY;
-        int[] pillar_starts_I = {4,4, theBigSize - 4, theBigSize - 4};
-        int[] pillar_starts_J = {4, theBigSize - 4,4, theBigSize - 4};
+        int[] pillar_starts_I = {theStartingPosX, theStartingPosX, theBigSize - theStartingPosX, theBigSize - theStartingPosX};
+        int[] pillar_starts_J = {theStartingPosY, theBigSize - theStartingPosY, theStartingPosY, theBigSize - theStartingPosY};
 
-        generateGrid(theGrid, startI, startJ, -2,0);
+        generateGrid(theGrid, startI, startJ, -2, 0);
         theGrid = insertArray(theGrid, theBigSize);
+        asciiGrid(theGrid);
         for (int p = 0; p < thePillarAmount; p++) {
 
             startI = pillar_starts_I[p];
             startJ = pillar_starts_J[p];
 
-            theGrid[startI][startJ] = 13+p;
-            generateGrid(theGrid, startI, startJ, 2,p+3);
-            theGrid[startI][startJ] = 13+p;
+            theGrid[startI][startJ] = PILLAR_ROOM + p;
+            generateGrid(theGrid, startI, startJ, 2, p + 3);
+            theGrid[startI][startJ] = PILLAR_ROOM + p;
         }
-
 
         return theGrid;
     }
-    //Display the Dungeon as an array
 
     public void generateGrid(int[][] theGrid, int theStartingPosX, int theStartingPosY, int theGoalValue, int theBiome) {
 
@@ -57,7 +56,6 @@ public class DungeonCrawlerLabyrinthGenerator {
         while (true) {
 
             int direction = myRandom.nextInt(4) + 1; // 1-4
-
 
             switch (direction) {
                 case 1:
@@ -112,7 +110,7 @@ public class DungeonCrawlerLabyrinthGenerator {
                     theGrid[i][j] = 2;
                 }
             } else {
-                if (theGrid[i][j] >= theGoalValue && theGrid[i][j] != theBiome && theGrid[i][j] != theBiome +10) {
+                if (theGrid[i][j] >= theGoalValue && theGrid[i][j] != theBiome && theGrid[i][j] != theBiome + 10) {
                     theGrid[ii][jj] = 1;
                     break;
                 } else {
@@ -258,24 +256,27 @@ public class DungeonCrawlerLabyrinthGenerator {
         int sum = 1;
         for (int[] ints : theGrid) { // Outer loop for rows
             for (int anInt : ints) { // Inner loop for columns
-                if(anInt == 2) sum += anInt;
+                if (anInt == 2) sum += anInt;
             }
         }
         return sum;
     }
 
     public int[][] insertArray(int[][] theSmallGrid, int theBigSize) {
-        int[][] bigGrid = new int[theBigSize][theBigSize]; // 4x4 array initialized to 0
+        int[][] bigGrid = new int[theBigSize][theBigSize];
 
-        // Compute where to start inserting (centered)
-        int rowOffset = (bigGrid.length - theSmallGrid.length) / 2;
-        int colOffset = (bigGrid[0].length - theSmallGrid[0].length) / 2;
+        // Calculate total padding needed on each axis
+        int rowPadding = theBigSize - theSmallGrid.length;
+        int colPadding = theBigSize - theSmallGrid[0].length;
+
+        // Calculate offsets (14 on north/west, 16 on south/east when difference is 30)
+        int rowOffset = rowPadding / 2 - (rowPadding % 2 == 0 ? 0 : 1); // Round down
+        int colOffset = colPadding / 2 - (colPadding % 2 == 0 ? 0 : 1); // Round down
 
         // Insert smallGrid into bigGrid
         for (int i = 0; i < theSmallGrid.length; i++) {
             System.arraycopy(theSmallGrid[i], 0, bigGrid[rowOffset + i], colOffset, theSmallGrid[0].length);
         }
         return bigGrid;
-    }
-}
+    }}
 

@@ -146,7 +146,7 @@ class DungeonCrawlerLabyrinthGeneratorTest {
         int pillarAmount = 4;
         int bigSize = 16; // must be > smallSize and large enough for pillar positions
 
-        int[][] result = generator.generateGridPillars(small, startPos, startPos, pillarAmount, bigSize);
+        int[][] result = generator.generateGridPillars(small, startPos, startPos, pillarAmount, bigSize,1);
 
         // Pillar locations are fixed in the method:
         // pillar_starts_I = {4,4, bigSize-4, bigSize-4}

@@ -61,18 +61,14 @@ public class DungeonCrawlerLogic {
     public static final int LOGICAL_GAME_WIDTH = 480;
     public static final int LOGICAL_GAME_HEIGHT = 360;
 
-    private static final int SMALL_GRID_SIZE = 20;
-    private static final int BIG_GRID_SIZE = 40;
-    private static final int STARTING_POS_X = 4;
-    private static final int STARTING_POS_Y = 4;
-    private static final int ENDING_POS_X = 16;
-    private static final int ENDING_POS_Y = 16;
-    private static final double ROOM_PERCENT_INNER = 0.3;
-    private static final double ROOM_PERCENT = 0.4;
+    private static final int SMALL_GRID_SIZE = 8;
+    private static final int BIG_GRID_SIZE = 16;
+    private static final double ROOM_PERCENT_INNER = 0.8;
+    private static final double ROOM_PERCENT = 0.8;
     private static final int PILLAR_AMOUNT = 4;
     private static final int START_ROOM_ID = 9;
     private static final int END_ROOM_ID = 10;
-    private static final int PILLAR_ID = -2;
+    private static final int INIT_START_ROOM_ID = -2;
 
     private static final double DIAGONAL_SPEED_FACTOR = 0.707;
     private static final int TRAP_DAMAGE = 20;
@@ -90,6 +86,8 @@ public class DungeonCrawlerLogic {
 
     private final PropertyChangeSupport myPCS;
 
+    private final int myDifficulty;
+
     private Player myPlayer;
     private Inventory<Consumable> myInventory;
 
@@ -105,6 +103,8 @@ public class DungeonCrawlerLogic {
     private final Random myRandom = new Random();
 
     private int myPillarsToCollect = PILLAR_AMOUNT;
+
+
 
     private long gameTicks = 0;
 
@@ -165,35 +165,40 @@ public class DungeonCrawlerLogic {
     /**
      * Constructor with character selection support
      */
-    public DungeonCrawlerLogic(final Character theSelectedPlayerCharacter, final String thePlayerName) {
+    public DungeonCrawlerLogic(final Character theSelectedPlayerCharacter, final String thePlayerName, final int theDifficulty) {
         myPCS = new PropertyChangeSupport(this);
         myRooms = new HashMap<>();
         mySelectedPlayerCharacter = theSelectedPlayerCharacter;
         myPlayerName = thePlayerName;
         myEnemyAnimationFrames = new HashMap<>();
         myGameEndingQueue = new ConcurrentLinkedQueue<>();
+        myDifficulty = theDifficulty;
     }
 
     public void init() {
+        int smallGridSize = SMALL_GRID_SIZE * myDifficulty;
+        int bigGridSize = BIG_GRID_SIZE * myDifficulty;
+
+        final int startingPosX = myDifficulty * 2;
+        final int startingPosY = myDifficulty * 2;
+        final int endingPosX = smallGridSize - startingPosX;
+        final int endingPosY = smallGridSize - startingPosY;
         final DungeonCrawlerRoomConnectionsGenerator generator = new DungeonCrawlerRoomConnectionsGenerator();
         final DungeonCrawlerLabyrinthGenerator DT = new DungeonCrawlerLabyrinthGenerator();
 
-        final int[][] Grid = new int[SMALL_GRID_SIZE][SMALL_GRID_SIZE];
-        Grid[ENDING_POS_X][ENDING_POS_Y] = PILLAR_ID;
-
         do {
-            final int[][] tempGrid = new int[SMALL_GRID_SIZE][SMALL_GRID_SIZE];
-            tempGrid[ENDING_POS_X][ENDING_POS_Y] = PILLAR_ID;
-            myDungeonGrid = DT.generateGridPillars(tempGrid, STARTING_POS_X, STARTING_POS_Y, PILLAR_AMOUNT, BIG_GRID_SIZE);
-        } while (!(DT.innerSumGrid(myDungeonGrid) <= SMALL_GRID_SIZE * SMALL_GRID_SIZE * ROOM_PERCENT_INNER &&
-                DT.sumGrid(myDungeonGrid) <= BIG_GRID_SIZE * BIG_GRID_SIZE * ROOM_PERCENT));
+            final int[][] tempGrid = new int[smallGridSize][smallGridSize];
+            tempGrid[endingPosX][endingPosY] = INIT_START_ROOM_ID;
+            myDungeonGrid = DT.generateGridPillars(tempGrid, startingPosX, startingPosY, PILLAR_AMOUNT, bigGridSize, myDifficulty);
+        } while (!(DT.innerSumGrid(myDungeonGrid) <= smallGridSize * smallGridSize * ROOM_PERCENT_INNER / myDifficulty &&
+                DT.sumGrid(myDungeonGrid) <= bigGridSize * bigGridSize * ROOM_PERCENT / myDifficulty * 1.5));
 
-        myDungeonGrid[ENDING_POS_X + (BIG_GRID_SIZE - SMALL_GRID_SIZE) / 2][ENDING_POS_Y + (BIG_GRID_SIZE - SMALL_GRID_SIZE) / 2] = END_ROOM_ID;
-        myDungeonGrid[STARTING_POS_X + (BIG_GRID_SIZE - SMALL_GRID_SIZE) / 2][STARTING_POS_Y + (BIG_GRID_SIZE - SMALL_GRID_SIZE) / 2] = START_ROOM_ID;
+        myDungeonGrid[endingPosX + (bigGridSize - smallGridSize) / 2][endingPosY + (bigGridSize - smallGridSize) / 2] = END_ROOM_ID;
+        myDungeonGrid[startingPosX + (bigGridSize - smallGridSize) / 2][startingPosY + (bigGridSize - smallGridSize) / 2] = START_ROOM_ID;
         DT.asciiGrid(myDungeonGrid);
 
         myRooms = generator.createDungeonFromGrid(myDungeonGrid);
-        setCurrentRoom(myRooms.get((STARTING_POS_X + 10) * myDungeonGrid[1].length + STARTING_POS_Y + 10));
+        setCurrentRoom(myRooms.get((startingPosX + (bigGridSize - smallGridSize) / 2) * myDungeonGrid[1].length + startingPosY + (bigGridSize - smallGridSize) / 2));
 
         myEnemyAnimationFrames.clear();
         for (final Enemy enemy : myCurrentRoom.getEnemies()) {

@@ -21,6 +21,7 @@ public class TitleScreenState implements IState {
     private final StateManager myStateManager;
     private final int myGuiScale;
 
+
     private TitleScreenLogic myLogic;
     private TitleScreenView myView;
     private TitleScreenController myController;
