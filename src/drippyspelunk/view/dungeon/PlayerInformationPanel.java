@@ -177,7 +177,7 @@ public final class PlayerInformationPanel extends JPanel {
             if (myModel.isInCombat()) {
                 return "Bomb - Click to deal 50 damage to enemy";
             } else {
-                return "Bomb - Can only be used in combat";
+                return "Bomb - Can be used to break some walls";
             }
         }
         return theItem.getClass().getSimpleName() + " - Click to use";

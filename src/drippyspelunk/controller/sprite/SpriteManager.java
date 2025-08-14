@@ -66,7 +66,7 @@ public final class SpriteManager {
                 "ticking", "explosion"
         };
         new SpriteBuilder().setIdentifier("bomb").setPath(SPRITES_PATH + "bomb_animated_spritesheet.png")
-                .loadAnimatedSheet(96, 96, 4, 2, bombStates);
+                .loadAnimatedSheet(128, 96, 19, 2, bombStates);
 
         new SpriteBuilder().setIdentifier("health_potion").setPath(SPRITES_PATH + "health_potion.png").load();
         new SpriteBuilder().setIdentifier("poison_potion").setPath(SPRITES_PATH + "poison_potion.png").load();

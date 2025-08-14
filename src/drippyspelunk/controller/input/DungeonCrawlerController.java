@@ -39,10 +39,10 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
     private static final int ANIMATION_FRAME_COUNT = 5;
     private static final int CONTROLS_ANIMATION_UPDATE_RATE = 12;
     private static final int CONTROLS_ANIMATION_FRAME_COUNT = 3;
-    private static final int BOMB_TICKING_FRAME_COUNT = 4;
-    private static final int BOMB_TICKING_UPDATE_RATE = 6;
-    private static final int BOMB_EXPLOSION_FRAME_COUNT = 4;
-    private static final int BOMB_EXPLOSION_UPDATE_RATE = 8;
+    private static final int BOMB_TICKING_FRAME_COUNT = 19;
+    private static final int BOMB_TICKING_UPDATE_RATE = 38;
+    private static final int BOMB_EXPLOSION_FRAME_COUNT = 15;
+    private static final int BOMB_EXPLOSION_UPDATE_RATE = 9;
     private static final int OVERLAY_ANIMATION_FRAME_COUNT = 12;
     private static final int OVERLAY_ANIMATION_UPDATE_RATE = 17;
     private static final int IDLE_THRESHOLD = 1800;

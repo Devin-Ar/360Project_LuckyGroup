@@ -10,8 +10,8 @@ import java.awt.Rectangle;
  * @version 1.1
  */
 public class ActiveBomb extends GameObject {
-    private static final int FUSE_DURATION = 180;
-    private static final int EXPLOSION_DURATION =32;
+    private static final int FUSE_DURATION = 185;
+    private static final int EXPLOSION_DURATION = 32;
     private static final int EXPLOSION_RADIUS = 96;
 
     private int myFuseTimer;
