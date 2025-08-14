@@ -24,8 +24,11 @@ public final class RoomConfigManager {
     private final Map<String, RoomTemplate> myRoomTemplates;
     private static final int ROOM_GRID_HEIGHT = 13;
     private static final int ROOM_GRID_WIDTH = 15;
+    private static int myDifficulty;
 
-    private RoomConfigManager() {
+
+    private RoomConfigManager(int theDifficulty) {
+        myDifficulty = theDifficulty;
         this.myRoomTemplates = new HashMap<>();
         try {
             Ini ini = new Ini(ROOMS_CONFIG_FILE);
@@ -38,7 +41,7 @@ public final class RoomConfigManager {
 
     public static synchronized void initialize() {
         if (myInstance == null) {
-            myInstance = new RoomConfigManager();
+            myInstance = new RoomConfigManager(myDifficulty);
         }
     }
 
@@ -56,11 +59,11 @@ public final class RoomConfigManager {
             int[][] tileset = parseTilesetGrid(section);
             int[][] spawnsGrid = parseSpawnsGrid(section);
 
-            int enemyChance = parseSpawnChance(section, "enemyChance", 50);
-            int potionChance = parseSpawnChance(section, "potionChance", 75);
-            int chestChance = parseSpawnChance(section, "chestChance", 25);
-            int bombChance = parseSpawnChance(section, "bombChance", 25);
-            int trapChance = parseSpawnChance(section, "trapChance", 25);
+            int enemyChance = parseSpawnChance(section, "enemyChance", 50 - (20 * (3 - myDifficulty)));
+            int potionChance = parseSpawnChance(section, "potionChance", 75 + (8 * (3 - myDifficulty)) );
+            int chestChance = parseSpawnChance(section, "chestChance", 25 + (8 * (3 - myDifficulty)));
+            int bombChance = parseSpawnChance(section, "bombChance", 25 + (8 * (3 - myDifficulty)));
+            int trapChance = parseSpawnChance(section, "trapChance", 25 - (5 * (3 - myDifficulty)));
             int breakableWallChance = parseSpawnChance(section, "breakableWallChance", 50);
 
             myRoomTemplates.put(sectionName, new RoomTemplate(layout, tileset, spawnsGrid, enemyChance, potionChance, chestChance, bombChance, trapChance, breakableWallChance));
