@@ -183,7 +183,7 @@ public class DungeonCrawlerLogic {
         final int startingPosY = myDifficulty * 2;
         final int endingPosX = smallGridSize - startingPosX;
         final int endingPosY = smallGridSize - startingPosY;
-        final DungeonCrawlerRoomConnectionsGenerator generator = new DungeonCrawlerRoomConnectionsGenerator();
+        final DungeonCrawlerRoomConnectionsGenerator generator = new DungeonCrawlerRoomConnectionsGenerator(myDifficulty);
         final DungeonCrawlerLabyrinthGenerator DT = new DungeonCrawlerLabyrinthGenerator();
 
         do {

@@ -69,9 +69,9 @@ public class DungeonCrawlerRoomConnectionsGenerator {
     private static final int ROOM_GRID_HEIGHT = 13;
     private static final int ROOM_GRID_WIDTH = 15;
 
-    public DungeonCrawlerRoomConnectionsGenerator() {
+    public DungeonCrawlerRoomConnectionsGenerator(int theDifficulty) {
         myDBManager = DatabaseManager.getMyInstance();
-        myRoomConfigManager = RoomConfigManager.getInstance();
+        myRoomConfigManager = RoomConfigManager.getInstance(theDifficulty);
     }
 
     public Map<Integer, Room> createDungeonFromGrid(int[][] theGrid) {

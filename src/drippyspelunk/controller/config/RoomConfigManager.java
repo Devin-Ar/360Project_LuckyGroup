@@ -45,7 +45,8 @@ public final class RoomConfigManager {
         }
     }
 
-    public static RoomConfigManager getInstance() {
+    public static RoomConfigManager getInstance(int theDifficulty) {
+        myDifficulty = theDifficulty;
         if (myInstance == null) {
             throw new IllegalStateException("RoomConfigManager has not been initialized.");
         }
