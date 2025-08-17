@@ -7,11 +7,11 @@ import java.awt.*;
 import java.util.Hashtable;
 
 /**
- * A panel for the Settings menu options.
+ * A panel for the Settings menu options with scroll support.
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.1
+ * @version 1.2
  */
 public class SettingsPanel extends JPanel {
 
@@ -37,6 +37,10 @@ public class SettingsPanel extends JPanel {
     private static final int DIFFICULTY_MAX = 3;
     private static final int DIFFICULTY_STEP = 1;
 
+    // Scroll pane constants
+    private static final int SCROLL_UNIT_INCREMENT = 16;
+    private static final int CONTENT_PADDING = 20;
+
     private final JSpinner myGuiScaleSpinner;
     private final JCheckBox myUndecoratedCheckbox;
     private final JSlider myMusicSlider;
@@ -47,24 +51,30 @@ public class SettingsPanel extends JPanel {
     private final JSpinner myUiSpinner;
     private final JSlider myDifficultySlider;
 
-
     public SettingsPanel(final SettingsData theInitialSettings, final JButton theApplyButton) {
         final int guiScale = theInitialSettings.getGuiScale();
         setBackground(Color.ORANGE.darker());
-        setLayout(new GridBagLayout());
+        setLayout(new BorderLayout());
+
+        // Create the main content panel with GridBagLayout
+        final JPanel contentPanel = new JPanel(new GridBagLayout());
+        contentPanel.setBackground(Color.ORANGE.darker());
+
         final GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(INSET_SIZE * guiScale, 0, INSET_SIZE * guiScale, 0);
+        gbc.insets = new Insets(INSET_SIZE * guiScale, CONTENT_PADDING * guiScale, INSET_SIZE * guiScale, CONTENT_PADDING * guiScale);
         gbc.anchor = GridBagConstraints.CENTER;
         gbc.gridx = 0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
 
         final JLabel title = new JLabel("Settings");
         title.setForeground(Color.WHITE);
         title.setFont(new Font(FONT_NAME, Font.BOLD, TITLE_FONT_SIZE * guiScale));
+        title.setHorizontalAlignment(SwingConstants.CENTER);
         gbc.gridy = 0;
-        add(title, gbc);
+        contentPanel.add(title, gbc);
 
         gbc.gridy++;
-        final JPanel guiScalePanel = new JPanel(new FlowLayout());
+        final JPanel guiScalePanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         final JLabel guiScaleLabel = new JLabel("GUI Scale:");
         guiScaleLabel.setForeground(Color.WHITE);
         guiScaleLabel.setFont(new Font(FONT_NAME, Font.PLAIN, SETTINGS_FONT_SIZE * guiScale));
@@ -74,7 +84,7 @@ public class SettingsPanel extends JPanel {
         guiScalePanel.add(guiScaleLabel);
         guiScalePanel.add(myGuiScaleSpinner);
         guiScalePanel.setOpaque(false);
-        add(guiScalePanel, gbc);
+        contentPanel.add(guiScalePanel, gbc);
 
         gbc.gridy++;
         myUndecoratedCheckbox = new JCheckBox("Undecorated Window");
@@ -82,80 +92,101 @@ public class SettingsPanel extends JPanel {
         myUndecoratedCheckbox.setBackground(new Color(0, 0, 0, 0));
         myUndecoratedCheckbox.setSelected(theInitialSettings.isUndecorated());
         myUndecoratedCheckbox.setFont(new Font(FONT_NAME, Font.PLAIN, SETTINGS_FONT_SIZE * guiScale));
-        add(myUndecoratedCheckbox, gbc);
+        myUndecoratedCheckbox.setHorizontalAlignment(SwingConstants.CENTER);
+        contentPanel.add(myUndecoratedCheckbox, gbc);
 
         gbc.gridy++;
-        final JPanel musicPanel = new JPanel(new FlowLayout());
+        final JPanel musicPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         musicPanel.setOpaque(false);
         final JLabel musicLabel = new JLabel("Music:");
         musicLabel.setForeground(Color.WHITE);
         musicLabel.setFont(new Font(FONT_NAME, Font.PLAIN, SETTINGS_FONT_SIZE * guiScale));
-        myMusicSlider = createVolumeSlider(theInitialSettings.getMusicVolume());
-        myMusicSpinner = createVolumeSpinner(myMusicSlider.getValue());
+        myMusicSlider = createVolumeSlider(theInitialSettings.getMusicVolume(), guiScale);
+        myMusicSpinner = createVolumeSpinner(myMusicSlider.getValue(), guiScale);
         musicPanel.add(musicLabel);
         musicPanel.add(myMusicSlider);
         musicPanel.add(myMusicSpinner);
         myMusicSlider.addChangeListener(e -> myMusicSpinner.setValue(myMusicSlider.getValue()));
         myMusicSpinner.addChangeListener(e -> myMusicSlider.setValue((int) myMusicSpinner.getValue()));
-        add(musicPanel, gbc);
+        contentPanel.add(musicPanel, gbc);
 
         gbc.gridy++;
-        final JPanel sfxPanel = new JPanel(new FlowLayout());
+        final JPanel sfxPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         sfxPanel.setOpaque(false);
         final JLabel sfxLabel = new JLabel("SFX:");
         sfxLabel.setForeground(Color.WHITE);
         sfxLabel.setFont(new Font(FONT_NAME, Font.PLAIN, SETTINGS_FONT_SIZE * guiScale));
-        mySfxSlider = createVolumeSlider(theInitialSettings.getSfxVolume());
-        mySfxSpinner = createVolumeSpinner(mySfxSlider.getValue());
+        mySfxSlider = createVolumeSlider(theInitialSettings.getSfxVolume(), guiScale);
+        mySfxSpinner = createVolumeSpinner(mySfxSlider.getValue(), guiScale);
         sfxPanel.add(sfxLabel);
         sfxPanel.add(mySfxSlider);
         sfxPanel.add(mySfxSpinner);
         mySfxSlider.addChangeListener(e -> mySfxSpinner.setValue(mySfxSlider.getValue()));
         mySfxSpinner.addChangeListener(e -> mySfxSlider.setValue((int) mySfxSpinner.getValue()));
-        add(sfxPanel, gbc);
+        contentPanel.add(sfxPanel, gbc);
 
         gbc.gridy++;
-        final JPanel uiPanel = new JPanel(new FlowLayout());
+        final JPanel uiPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         uiPanel.setOpaque(false);
         final JLabel uiLabel = new JLabel("UI:");
         uiLabel.setForeground(Color.WHITE);
         uiLabel.setFont(new Font(FONT_NAME, Font.PLAIN, SETTINGS_FONT_SIZE * guiScale));
-        myUiSlider = createVolumeSlider(theInitialSettings.getUiVolume());
-        myUiSpinner = createVolumeSpinner(myUiSlider.getValue());
+        myUiSlider = createVolumeSlider(theInitialSettings.getUiVolume(), guiScale);
+        myUiSpinner = createVolumeSpinner(myUiSlider.getValue(), guiScale);
         uiPanel.add(uiLabel);
         uiPanel.add(myUiSlider);
         uiPanel.add(myUiSpinner);
         myUiSlider.addChangeListener(event -> myUiSpinner.setValue(myUiSlider.getValue()));
         myUiSpinner.addChangeListener(event -> myUiSlider.setValue((int) myUiSpinner.getValue()));
-        add(uiPanel, gbc);
+        contentPanel.add(uiPanel, gbc);
 
         gbc.gridy++;
-        final JPanel difficultyPanel = new JPanel(new FlowLayout());
+        final JPanel difficultyPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         difficultyPanel.setOpaque(false);
         final JLabel difficultyLabel = new JLabel("Difficulty:");
         difficultyLabel.setForeground(Color.WHITE);
         difficultyLabel.setFont(new Font(FONT_NAME, Font.PLAIN, SETTINGS_FONT_SIZE * guiScale));
-        myDifficultySlider = createDifficultySlider(theInitialSettings.getDifficulty());
+        myDifficultySlider = createDifficultySlider(theInitialSettings.getDifficulty(), guiScale);
         difficultyPanel.add(difficultyLabel);
         difficultyPanel.add(myDifficultySlider);
-        add(difficultyPanel, gbc);
+        contentPanel.add(difficultyPanel, gbc);
 
         gbc.gridy++;
-        add(theApplyButton, gbc);
+        gbc.insets = new Insets(CONTENT_PADDING * guiScale, CONTENT_PADDING * guiScale, CONTENT_PADDING * guiScale, CONTENT_PADDING * guiScale);
+        contentPanel.add(theApplyButton, gbc);
+
+        // Add some extra space at the bottom to ensure all content is accessible
+        gbc.gridy++;
+        gbc.weighty = 1.0;
+        contentPanel.add(Box.createVerticalGlue(), gbc);
+
+        // Create scroll pane and add content panel to it
+        final JScrollPane scrollPane = new JScrollPane(contentPanel);
+        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        scrollPane.setBorder(null);
+        scrollPane.getViewport().setBackground(Color.ORANGE.darker());
+        scrollPane.getVerticalScrollBar().setUnitIncrement(SCROLL_UNIT_INCREMENT * guiScale);
+        scrollPane.getVerticalScrollBar().setBlockIncrement(SCROLL_UNIT_INCREMENT * 4 * guiScale);
+
+        // Style the scroll bar
+        scrollPane.getVerticalScrollBar().setBackground(Color.ORANGE.darker().darker());
+        scrollPane.getVerticalScrollBar().setForeground(Color.WHITE);
+
+        add(scrollPane, BorderLayout.CENTER);
     }
 
-    private JSlider createVolumeSlider(final float theInitialValue) {
+    private JSlider createVolumeSlider(final float theInitialValue, final int theGuiScale) {
         final JSlider slider = new JSlider(VOLUME_SLIDER_MIN, (int) VOLUME_SLIDER_MAX, (int) (theInitialValue * VOLUME_SLIDER_MAX));
         slider.setMajorTickSpacing(VOLUME_TICK_SPACING);
         slider.setPaintTicks(true);
         slider.setPaintLabels(true);
         slider.setOpaque(false);
         slider.setForeground(Color.WHITE);
-        final int guiScale = getGuiScaleValue();
-        slider.setPreferredSize(new Dimension(SLIDER_WIDTH * guiScale, SLIDER_HEIGHT * guiScale));
+        slider.setPreferredSize(new Dimension(SLIDER_WIDTH * theGuiScale, SLIDER_HEIGHT * theGuiScale));
 
         final Hashtable<Integer, JLabel> labelTable = new Hashtable<>();
-        final Font labelFont = new Font(FONT_NAME, Font.PLAIN, SETTINGS_FONT_SIZE * guiScale);
+        final Font labelFont = new Font(FONT_NAME, Font.PLAIN, SETTINGS_FONT_SIZE * theGuiScale);
         labelTable.put(VOLUME_SLIDER_MIN, new JLabel("0%"));
         labelTable.put(PERCENT_50, new JLabel("50%"));
         labelTable.put(PERCENT_100, new JLabel("100%"));
@@ -166,26 +197,21 @@ public class SettingsPanel extends JPanel {
         }
 
         slider.setLabelTable(labelTable);
-
         return slider;
     }
 
-
-    private JSpinner createVolumeSpinner(final int theInitialValue) {
+    private JSpinner createVolumeSpinner(final int theInitialValue, final int theGuiScale) {
         final SpinnerModel model = new SpinnerNumberModel(theInitialValue, VOLUME_SLIDER_MIN, VOLUME_SLIDER_MAX, VOLUME_SLIDER_STEP);
         final JSpinner spinner = new JSpinner(model);
-        final int guiScale = getGuiScaleValue();
-
-        spinner.setFont(new Font(FONT_NAME, Font.PLAIN, SETTINGS_FONT_SIZE * guiScale));
-        spinner.setPreferredSize(new Dimension(SPINNER_WIDTH * guiScale, SPINNER_HEIGHT * guiScale));
+        spinner.setFont(new Font(FONT_NAME, Font.PLAIN, SETTINGS_FONT_SIZE * theGuiScale));
+        spinner.setPreferredSize(new Dimension(SPINNER_WIDTH * theGuiScale, SPINNER_HEIGHT * theGuiScale));
 
         final JFormattedTextField textField = ((JSpinner.DefaultEditor) spinner.getEditor()).getTextField();
         textField.setEditable(true);
         return spinner;
     }
 
-    private JSlider createDifficultySlider(final int theInitialValue) {
-        // Ensure the initial value is within bounds
+    private JSlider createDifficultySlider(final int theInitialValue, final int theGuiScale) {
         int initialValue = Math.max(DIFFICULTY_MIN, Math.min(DIFFICULTY_MAX, theInitialValue));
 
         final JSlider slider = new JSlider(DIFFICULTY_MIN, DIFFICULTY_MAX, initialValue);
@@ -195,11 +221,10 @@ public class SettingsPanel extends JPanel {
         slider.setSnapToTicks(true);
         slider.setOpaque(false);
         slider.setForeground(Color.WHITE);
-        final int guiScale = getGuiScaleValue();
-        slider.setPreferredSize(new Dimension(SLIDER_WIDTH * guiScale, SLIDER_HEIGHT * guiScale));
+        slider.setPreferredSize(new Dimension(SLIDER_WIDTH * theGuiScale, SLIDER_HEIGHT * theGuiScale));
 
         final Hashtable<Integer, JLabel> labelTable = new Hashtable<>();
-        final Font labelFont = new Font(FONT_NAME, Font.PLAIN, SETTINGS_FONT_SIZE * guiScale);
+        final Font labelFont = new Font(FONT_NAME, Font.PLAIN, SETTINGS_FONT_SIZE * theGuiScale);
         labelTable.put(DIFFICULTY_MIN, new JLabel("Easy"));
         labelTable.put(2, new JLabel("Medium"));
         labelTable.put(DIFFICULTY_MAX, new JLabel("Hard"));
@@ -210,10 +235,8 @@ public class SettingsPanel extends JPanel {
         }
 
         slider.setLabelTable(labelTable);
-
         return slider;
     }
-
 
     public int getGuiScaleValue() {
         return (Integer) myGuiScaleSpinner.getValue();
@@ -238,5 +261,4 @@ public class SettingsPanel extends JPanel {
     public int getDifficultySliderValue() {
         return myDifficultySlider.getValue();
     }
-
 }
