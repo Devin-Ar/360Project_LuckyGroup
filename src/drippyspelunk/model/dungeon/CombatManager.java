@@ -12,19 +12,24 @@ import java.util.Random;
  *
  * @author David Norman
  * @author Devin Arroyo
- * @version 1.3
+ * @version 1.4
  */
 public class CombatManager {
 
-    private static final Random myRandom = new Random();
+    private final Random myRandom;
 
     private int myBlockUseCount = 0;
     private static final int INITIAL_BLOCK_CHANCE = 90;
     private static final int MIN_BLOCK_CHANCE = 30;
     private static final int BLOCK_CHANCE_REDUCTION = 20;
 
+    public CombatManager() {
+        myRandom = new Random();
+    }
 
-
+    public CombatManager(final Random theRandom) {
+        myRandom = theRandom;
+    }
 
     public static class CombatResult {
         public final boolean myHit;
@@ -197,7 +202,7 @@ public class CombatManager {
         int harmAmount = 50; // Standard Harm amount
         int oldHealth = theEnemy.getHealth();
         theEnemy.takeDamage(harmAmount);
-        int actualHarm =  oldHealth - theEnemy.getHealth();
+        int actualHarm = oldHealth - theEnemy.getHealth();
 
         String message = String.format("Used Bomb! Enemy took %d HP.", actualHarm);
         return new CombatResult(true, actualHarm, message);
