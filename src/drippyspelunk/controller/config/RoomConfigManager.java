@@ -60,11 +60,11 @@ public final class RoomConfigManager {
             int[][] tileset = parseTilesetGrid(section);
             int[][] spawnsGrid = parseSpawnsGrid(section);
 
-            int enemyChance = parseSpawnChance(section, "enemyChance", 50 - (20 * (3 - myDifficulty)));
-            int potionChance = parseSpawnChance(section, "potionChance", 75 + (8 * (3 - myDifficulty)) );
-            int chestChance = parseSpawnChance(section, "chestChance", 25 + (8 * (3 - myDifficulty)));
-            int bombChance = parseSpawnChance(section, "bombChance", 25 + (8 * (3 - myDifficulty)));
-            int trapChance = parseSpawnChance(section, "trapChance", 25 - (5 * (3 - myDifficulty)));
+            int enemyChance = parseSpawnChance(section, "enemyChance", 50) - (20 * (3 - myDifficulty));
+            int potionChance = parseSpawnChance(section, "potionChance", 75) + (8 * (3 - myDifficulty));
+            int chestChance = parseSpawnChance(section, "chestChance", 25) + (8 * (3 - myDifficulty));
+            int bombChance = parseSpawnChance(section, "bombChance", 25) + (8 * (3 - myDifficulty));
+            int trapChance = parseSpawnChance(section, "trapChance", 25) - (5 * (3 - myDifficulty));
             int breakableWallChance = parseSpawnChance(section, "breakableWallChance", 50);
 
             myRoomTemplates.put(sectionName, new RoomTemplate(layout, tileset, spawnsGrid, enemyChance, potionChance, chestChance, bombChance, trapChance, breakableWallChance));
