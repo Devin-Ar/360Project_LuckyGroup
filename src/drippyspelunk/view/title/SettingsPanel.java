@@ -11,7 +11,7 @@ import java.util.Hashtable;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.4
+ * @version 1.5
  */
 public class SettingsPanel extends JPanel {
 
@@ -22,6 +22,8 @@ public class SettingsPanel extends JPanel {
     private static final int SLIDER_HEIGHT = 50;
     private static final int VALUE_LABEL_WIDTH = 40;
     private static final int VALUE_LABEL_HEIGHT = 25;
+    private static final int BUTTON_WIDTH = 30;
+    private static final int BUTTON_HEIGHT = 25;
     private static final int INSET_SIZE = 5;
 
     private static final int GUI_SCALE_MIN = 1;
@@ -40,7 +42,6 @@ public class SettingsPanel extends JPanel {
     private static final int SCROLL_UNIT_INCREMENT = 16;
     private static final int CONTENT_PADDING = 20;
 
-    private final JLabel myGuiScaleLabel;
     private final JCheckBox myUndecoratedCheckbox;
     private final JSlider myMusicSlider;
     private final JLabel myMusicLabelValue;
@@ -50,8 +51,11 @@ public class SettingsPanel extends JPanel {
     private final JLabel myUiLabelValue;
     private final JSlider myDifficultySlider;
 
+    private int myCurrentGuiScale;
+
     public SettingsPanel(final SettingsData theInitialSettings, final JButton theApplyButton) {
         final int guiScale = theInitialSettings.getGuiScale();
+        myCurrentGuiScale = guiScale;
         setBackground(Color.ORANGE.darker());
         setLayout(new BorderLayout());
 
@@ -80,12 +84,34 @@ public class SettingsPanel extends JPanel {
         final JLabel guiScaleText = new JLabel("GUI Scale:");
         guiScaleText.setForeground(Color.WHITE);
         guiScaleText.setFont(new Font(FONT_NAME, Font.PLAIN, SETTINGS_FONT_SIZE * guiScale));
-        myGuiScaleLabel = new JLabel(String.valueOf(theInitialSettings.getGuiScale()));
-        myGuiScaleLabel.setForeground(Color.WHITE);
-        myGuiScaleLabel.setFont(new Font(FONT_NAME, Font.PLAIN, SETTINGS_FONT_SIZE * guiScale));
-        myGuiScaleLabel.setPreferredSize(new Dimension(VALUE_LABEL_WIDTH, VALUE_LABEL_HEIGHT));
+
+// 🔹 Slider instead of +/–
+        myCurrentGuiScale = Math.max(GUI_SCALE_MIN, Math.min(GUI_SCALE_MAX, guiScale));
+
+        final JSlider guiScaleSlider = new JSlider(GUI_SCALE_MIN, GUI_SCALE_MAX, myCurrentGuiScale);
+        guiScaleSlider.setMajorTickSpacing(1);
+        guiScaleSlider.setPaintTicks(true);
+        guiScaleSlider.setPaintLabels(true);
+        guiScaleSlider.setSnapToTicks(true);
+        guiScaleSlider.setOpaque(false);
+        guiScaleSlider.setForeground(Color.WHITE);
+        guiScaleSlider.setPreferredSize(new Dimension(SLIDER_WIDTH * guiScale, SLIDER_HEIGHT * guiScale));
+
+// Label table: 1x – 6x
+        final Hashtable<Integer, JLabel> guiLabelTable = new Hashtable<>();
+        final Font labelFont = new Font(FONT_NAME, Font.PLAIN, SETTINGS_FONT_SIZE * guiScale);
+        for (int i = GUI_SCALE_MIN; i <= GUI_SCALE_MAX; i++) {
+            JLabel lbl = new JLabel(i + "x");
+            lbl.setFont(labelFont);
+            lbl.setForeground(Color.WHITE);
+            guiLabelTable.put(i, lbl);
+        }
+        guiScaleSlider.setLabelTable(guiLabelTable);
+
+        guiScaleSlider.addChangeListener(e -> myCurrentGuiScale = guiScaleSlider.getValue());
+
         guiScalePanel.add(guiScaleText);
-        guiScalePanel.add(myGuiScaleLabel);
+        guiScalePanel.add(guiScaleSlider);
         contentPanel.add(guiScalePanel, gbc);
 
         // Undecorated Window
@@ -242,7 +268,7 @@ public class SettingsPanel extends JPanel {
     }
 
     public int getGuiScaleValue() {
-        return Integer.parseInt(myGuiScaleLabel.getText());
+        return myCurrentGuiScale;
     }
 
     public boolean getUndecoratedValue() {

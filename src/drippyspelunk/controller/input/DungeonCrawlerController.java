@@ -30,7 +30,7 @@ import java.util.Random;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.12
+ * @version 1.13
  */
 public class DungeonCrawlerController implements IController, PropertyChangeListener, ActionListener {
 
@@ -58,6 +58,7 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
     private static final String COMBAT_LIGHT_ATTACK_COMMAND = "LIGHT_ATTACK";
     private static final String COMBAT_HEAVY_ATTACK_COMMAND = "HEAVY_ATTACK";
     private static final String COMBAT_HAIL_MARY_COMMAND = "HAIL_MARY";
+    private static final String COMBAT_CLASS_ATTACK_COMMAND = "CLASS_ATTACK";
 
     private static final String DIALOG_QUICK_SAVE_PRESSED = "Quick Save button pressed";
     private static final String DIALOG_SAVE_GAME_PRESSED = "Save Game button pressed";
@@ -109,6 +110,7 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
             myCombatOverlay.getLightAttackButton().setActionCommand(COMBAT_LIGHT_ATTACK_COMMAND);
             myCombatOverlay.getHeavyAttackButton().setActionCommand(COMBAT_HEAVY_ATTACK_COMMAND);
             myCombatOverlay.getHailMaryButton().setActionCommand(COMBAT_HAIL_MARY_COMMAND);
+            myCombatOverlay.getClassAttackButton().setActionCommand(COMBAT_CLASS_ATTACK_COMMAND);
             myCombatOverlay.addActionListener(this);
         }
 
@@ -134,6 +136,7 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
         myCombatOverlay.getLightAttackButton().setActionCommand(COMBAT_LIGHT_ATTACK_COMMAND);
         myCombatOverlay.getHeavyAttackButton().setActionCommand(COMBAT_HEAVY_ATTACK_COMMAND);
         myCombatOverlay.getHailMaryButton().setActionCommand(COMBAT_HAIL_MARY_COMMAND);
+        myCombatOverlay.getClassAttackButton().setActionCommand(COMBAT_CLASS_ATTACK_COMMAND);
         myCombatOverlay.addActionListener(this);
     }
 
@@ -180,11 +183,15 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
                 AudioManager.dispatch(AudioEvent.MENU_SELECT);
                 myLogic.performAttack(AttackType.HAIL_MARY);
             }
-            case KeyEvent.VK_B, KeyEvent.VK_4 -> {
+            case KeyEvent.VK_4 -> {
+                AudioManager.dispatch(AudioEvent.MENU_SELECT);
+                myLogic.performAttack(AttackType.CLASS_ATTACK);
+            }
+            case KeyEvent.VK_B, KeyEvent.VK_5 -> {
                 AudioManager.dispatch(AudioEvent.MENU_SELECT);
                 myLogic.performBlock();
             }
-            case KeyEvent.VK_R, KeyEvent.VK_5 -> {
+            case KeyEvent.VK_R, KeyEvent.VK_6 -> {
                 AudioManager.dispatch(AudioEvent.MENU_SELECT);
                 myLogic.runFromCombat();
             }
@@ -253,6 +260,7 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
                 case COMBAT_LIGHT_ATTACK_COMMAND -> myLogic.performAttack(AttackType.LIGHT);
                 case COMBAT_HEAVY_ATTACK_COMMAND -> myLogic.performAttack(AttackType.HEAVY);
                 case COMBAT_HAIL_MARY_COMMAND -> myLogic.performAttack(AttackType.HAIL_MARY);
+                case COMBAT_CLASS_ATTACK_COMMAND -> myLogic.performAttack(AttackType.CLASS_ATTACK);
                 default -> System.out.println(DIALOG_UNKNOWN_BUTTON + actionCommand);
             }
         }
@@ -406,14 +414,16 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
                 myCombatOverlay.displayMessage("Combat Started!");
                 Player player = myLogic.getPlayer();
                 Enemy enemy = myLogic.getCurrentCombatEnemy();
-                myCombatOverlay.setPlayerHealth(myLogic.getSelectedCharacterName(), player.getHealth(), player.getMaxHealth());
+                // Use player's username instead of character name
+                myCombatOverlay.setPlayerHealth(myLogic.getPlayerName(), player.getHealth(), player.getMaxHealth());
                 myCombatOverlay.setEnemyHealth(enemy.getName(), enemy.getHealth(), enemy.getMaxHealth());
             }
         } else if (DungeonCrawlerLogic.COMBAT_MESSAGE_PROPERTY.equals(propertyName)) {
             myCombatOverlay.displayMessage((String) theEvent.getNewValue());
         } else if (DungeonCrawlerLogic.PLAYER_HEALTH_CHANGED_PROPERTY.equals(propertyName)) {
             Player player = myLogic.getPlayer();
-            myCombatOverlay.setPlayerHealth(myLogic.getSelectedCharacterName(), player.getHealth(), player.getMaxHealth());
+            // Use player's username instead of character name
+            myCombatOverlay.setPlayerHealth(myLogic.getPlayerName(), player.getHealth(), player.getMaxHealth());
         } else if (DungeonCrawlerLogic.ENEMY_HEALTH_CHANGED_PROPERTY.equals(propertyName)) {
             Enemy enemy = myLogic.getCurrentCombatEnemy();
             if (enemy != null) {

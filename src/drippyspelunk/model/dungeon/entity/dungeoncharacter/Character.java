@@ -4,7 +4,7 @@ package drippyspelunk.model.dungeon.entity.dungeoncharacter;
  * Base character data model representing database character stats
  *
  * @author David Norman
- * @version 1.2
+ * @version 1.3
  */
 public class Character {
     private int myID;
@@ -19,6 +19,7 @@ public class Character {
     private int myMoveSpeed;
     private int myVisionStat;
     private int myLevel;
+    private int myPreferredBiome;
 
     // Constructors
     public Character() {}
@@ -38,6 +39,7 @@ public class Character {
         myMoveSpeed = theMoveSpeed;
         myVisionStat = theVisionStat;
         myLevel = theLevel;
+        myPreferredBiome = 0; // Default to no biome preference
     }
 
     // Getters and Setters
@@ -55,9 +57,7 @@ public class Character {
     public void setCharacterClass(String theCharacterClass) { myCharacterClass = theCharacterClass; }
 
     public int getBaseHP() { return myBaseHP; }
-    public void setBaseHP(int theBaseHP) {
-        myBaseHP = theBaseHP;
-    }
+    public void setBaseHP(int theBaseHP) { myBaseHP = theBaseHP; }
 
     public int getBaseAttackSpeed() { return myBaseAttackSpeed; }
     public void setBaseAttackSpeed(int theBaseAttackSpeed) { myBaseAttackSpeed = theBaseAttackSpeed; }
@@ -80,13 +80,16 @@ public class Character {
     public int getLevel() { return myLevel; }
     public void setLevel(int theLevel) { myLevel = theLevel; }
 
+    public int getPreferredBiome() { return myPreferredBiome; }
+    public void setPreferredBiome(int thePreferredBiome) { myPreferredBiome = thePreferredBiome; }
+
     public enum CharacterType {
         PLAYER, ENEMY
     }
 
     @Override
     public String toString() {
-        return String.format("Character{id=%d, name='%s', type=%s, class='%s', level=%d}",
-                myID, myName, myCharacterType, myCharacterClass, myLevel);
+        return String.format("Character{id=%d, name='%s', type=%s, class='%s', level=%d, biome=%d}",
+                myID, myName, myCharacterType, myCharacterClass, myLevel, myPreferredBiome);
     }
 }
