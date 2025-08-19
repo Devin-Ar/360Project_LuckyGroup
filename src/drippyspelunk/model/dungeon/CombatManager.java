@@ -12,7 +12,7 @@ import java.util.Random;
  *
  * @author David Norman
  * @author Devin Arroyo
- * @version 1.3
+ * @version 1.5
  */
 public class CombatManager {
 
@@ -23,41 +23,62 @@ public class CombatManager {
     private static final int MIN_BLOCK_CHANCE = 30;
     private static final int BLOCK_CHANCE_REDUCTION = 20;
 
-
-
-
     public static class CombatResult {
         public final boolean myHit;
         public final int myDamage;
         public final String myMessage;
+        public final boolean myIsClassAttackMiss;
 
         public CombatResult(boolean theHit, int theDamage, String theMessage) {
             myHit = theHit;
             myDamage = theDamage;
             myMessage = theMessage;
+            myIsClassAttackMiss = false;
+        }
+
+        public CombatResult(boolean theHit, int theDamage, String theMessage, boolean theIsClassAttackMiss) {
+            myHit = theHit;
+            myDamage = theDamage;
+            myMessage = theMessage;
+            myIsClassAttackMiss = theIsClassAttackMiss;
         }
     }
 
     /**
      * Performs a player attack on an enemy.
      */
-    public CombatResult performPlayerAttack(AttackType theAttackType, Enemy theTarget) {
-        // Calculate hit chance
-        int hitChance = myRandom.nextInt(theAttackType.getMaxHitChance() - theAttackType.getMyMinHitChance() + 1)
-                + theAttackType.getMyMinHitChance();
+    public CombatResult performPlayerAttack(AttackType theAttackType, Enemy theTarget, Player thePlayer) {
+        int hitChance;
+        int minDamage;
+        int maxDamage;
+
+        if (theAttackType == AttackType.CLASS_ATTACK) {
+            // Use player's database stats for class attack
+            hitChance = (int) (thePlayer.getBaseHitChance() * 100);
+            minDamage = thePlayer.getBaseMinDamage();
+            maxDamage = thePlayer.getBaseMaxDamage();
+        } else {
+            // Use attack type's predefined stats
+            hitChance = myRandom.nextInt(theAttackType.getMaxHitChance() - theAttackType.getMyMinHitChance() + 1)
+                    + theAttackType.getMyMinHitChance();
+            minDamage = theAttackType.getMyMinDamage();
+            maxDamage = theAttackType.getMyMaxDamage();
+        }
 
         boolean hits = myRandom.nextInt(100) < hitChance;
 
         if (hits) {
             // Calculate damage
-            int damage = myRandom.nextInt(theAttackType.getMyMaxDamage() - theAttackType.getMyMinDamage() + 1)
-                    + theAttackType.getMyMinDamage();
+            int damage = myRandom.nextInt(maxDamage - minDamage + 1) + minDamage;
 
             // Apply damage
             theTarget.takeDamage(damage);
 
+            String attackName = theAttackType == AttackType.CLASS_ATTACK ?
+                    thePlayer.getCharacterClass() + " Attack" : theAttackType.getMyName();
+
             String message = String.format("%s hits %s for %d damage!",
-                    theAttackType.getMyName(), theTarget.getName(), damage);
+                    attackName, theTarget.getName(), damage);
 
             if (!theTarget.isAlive()) {
                 message += " " + theTarget.getName() + " is defeated!";
@@ -65,7 +86,15 @@ public class CombatManager {
 
             return new CombatResult(true, damage, message);
         } else {
-            String message = String.format("%s missed!", theAttackType.getMyName());
+            String attackName = theAttackType == AttackType.CLASS_ATTACK ?
+                    thePlayer.getCharacterClass() + " Attack" : theAttackType.getMyName();
+            String message = String.format("%s missed!", attackName);
+
+            // Create special result for class attack misses to trigger popup
+            if (theAttackType == AttackType.CLASS_ATTACK) {
+                return new CombatResult(false, 0, message, true); // true indicates class attack miss
+            }
+
             return new CombatResult(false, 0, message);
         }
     }
@@ -86,8 +115,8 @@ public class CombatManager {
 
             theTarget.takeDamage(damage);
 
-            String message = String.format("%s (%s) attacks for %d damage!",
-                    theAttacker.getName(), theAttacker.getCharacterClass(), damage);
+            String message = String.format("%s attacks for %d damage!",
+                    theAttacker.getName(), damage);
 
             if (!theTarget.isAlive()) {
                 message += " You have been defeated!";
@@ -192,7 +221,6 @@ public class CombatManager {
         return new CombatResult(true, harmAmount, message);
     }
 
-
     public CombatResult useBomb(Enemy theEnemy) {
         int harmAmount = 50; // Standard Harm amount
         int oldHealth = theEnemy.getHealth();
@@ -201,7 +229,6 @@ public class CombatManager {
 
         String message = String.format("Used Bomb! Enemy took %d HP.", actualHarm);
         return new CombatResult(true, actualHarm, message);
-
     }
 
     /**

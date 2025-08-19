@@ -128,7 +128,7 @@ public class TitleScreenController implements IController, ActionListener, Prope
     }
 
     @Override
-    public void propertyChange(PropertyChangeEvent evt) {
-        String propertyName = evt.getPropertyName();
+    public void propertyChange(PropertyChangeEvent theE) {
+        String propertyName = theE.getPropertyName();
     }
 }

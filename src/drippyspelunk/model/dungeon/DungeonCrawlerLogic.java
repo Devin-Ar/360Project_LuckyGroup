@@ -37,7 +37,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
  * @author Devin Arroyo
  * @author Mark Malyshev
  * @author David Norman
- * @version 1.23
+ * @version 1.24
  */
 public class DungeonCrawlerLogic {
 
@@ -124,7 +124,9 @@ public class DungeonCrawlerLogic {
     public enum AttackType {
         LIGHT("Light Attack", 15, 30, 90, 100),
         HEAVY("Heavy Attack", 40, 65, 40, 60),
-        HAIL_MARY("Hail Mary", 80, 100, 20, 30);
+        HAIL_MARY("Hail Mary", 80, 100, 20, 30),
+        // Values will be set dynamically from player stats
+        CLASS_ATTACK("Class Attack", 0, 0, 0, 0);
 
         private final String myName;
         private final int myMinDamage;
@@ -347,6 +349,7 @@ public class DungeonCrawlerLogic {
                 }
             }
         }
+
 
         if (!myCombatLogic.isInCombat()) {
             handlePlayerCollision();
@@ -694,6 +697,16 @@ public class DungeonCrawlerLogic {
         return myDungeonGrid;
     }
 
+    /**
+     * Gets the player's chosen username instead of character name
+     */
+    public String getPlayerName() {
+        return myPlayerName;
+    }
+
+    /**
+     * Gets the selected character name (for character class info)
+     */
     public String getSelectedCharacterName() {
         if (mySelectedPlayerCharacter != null) {
             return mySelectedPlayerCharacter.getMyName();

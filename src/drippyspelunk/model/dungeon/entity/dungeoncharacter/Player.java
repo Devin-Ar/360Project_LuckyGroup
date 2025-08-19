@@ -318,7 +318,7 @@ public class Player extends GameObject {
             if(myPoisonedTickCounter % 100 >= 90)
             this.takeDamage(1);
             if (myPoisonedTickCounter == 0) {
-                setSlowed(false, 0);
+                myPoisoned = false;
             }
         }
     }

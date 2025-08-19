@@ -22,7 +22,7 @@ import java.util.Random;
  * @author Devin Arroyo
  * @author Mark Malyshev
  * @author David Norman
- * @version 1.8
+ * @version 1.9
  */
 public class DungeonCrawlerRoomConnectionsGenerator {
 
@@ -99,7 +99,7 @@ public class DungeonCrawlerRoomConnectionsGenerator {
 
                     createAndAddDoors(temp_room, theGrid, rowIndex, columnIndex);
 
-                    spawnObjectsFromGrid(temp_room, template);
+                    spawnObjectsFromGrid(temp_room, template, biome);
 
                     if (roomType == BREAKABLE_WALL_ROOM) {
                         temp_room.addObject(GameObjectFactory.createGameObject(GameObjectFactory.TYPE_BREAKABLE_WALL, Room.TILE_SIZE * 5, Room.TILE_SIZE * 6, 32, 32));
@@ -155,7 +155,7 @@ public class DungeonCrawlerRoomConnectionsGenerator {
         }
     }
 
-    private void spawnObjectsFromGrid(final Room theRoom, final RoomTemplate theRoomTemplate) {
+    private void spawnObjectsFromGrid(final Room theRoom, final RoomTemplate theRoomTemplate, final int theBiome) {
         int[][] spawns = theRoomTemplate.getSpawns();
         if (spawns.length == 0 || spawns[0].length == 0) {
             return;
@@ -170,7 +170,8 @@ public class DungeonCrawlerRoomConnectionsGenerator {
                 GameObject objectToAdd = switch (spawnType) {
                     case GUARANTEED_POTION -> PotionFactory.createRandomPotion(x, y, Room.TILE_SIZE, Room.TILE_SIZE);
                     case GUARANTEED_ENEMY -> {
-                        Character enemyTemplate = myDBManager.getRandomEnemy();
+                        // Use biome-based enemy spawning
+                        Character enemyTemplate = myDBManager.getRandomEnemyForBiome(theBiome);
                         yield (enemyTemplate != null) ? new Enemy(x, y, ENEMY_WIDTH, ENEMY_HEIGHT, enemyTemplate) : null;
                     }
                     case GUARANTEED_CHEST -> GameObjectFactory.createGameObject(GameObjectFactory.TYPE_CHEST, x, y, 32, 32);
@@ -182,7 +183,8 @@ public class DungeonCrawlerRoomConnectionsGenerator {
                     }
                     case RANDOM_ENEMY -> {
                         if (myRandom.nextInt(100) < theRoomTemplate.getEnemyChance()) {
-                            Character randomEnemyTemplate = myDBManager.getRandomEnemy();
+                            // Use biome-based enemy spawning
+                            Character randomEnemyTemplate = myDBManager.getRandomEnemyForBiome(theBiome);
                             yield (randomEnemyTemplate != null) ? new Enemy(x, y, ENEMY_WIDTH, ENEMY_HEIGHT, randomEnemyTemplate) : null;
                         }
                         yield null;

@@ -11,7 +11,7 @@ import java.awt.event.ActionListener;
  *
  * @author David Norman
  * @author Devin Arroyo
- * @version 1.4
+ * @version 1.5
  */
 public class CombatOverlay extends JPanel {
 
@@ -23,6 +23,7 @@ public class CombatOverlay extends JPanel {
     private JButton myLightAttackButton;
     private JButton myHeavyAttackButton;
     private JButton myHailMaryButton;
+    private JButton myClassAttackButton;
 
     private JLabel myCombatMessageLabel;
 
@@ -49,8 +50,6 @@ public class CombatOverlay extends JPanel {
     private static final int COMBAT_ENEMY_X = 310;   // moved further right to be under Impostor health bar
     private static final int COMBAT_ENEMY_Y = 160;   // moved down to be visible under health bar
     private static final int CHARACTER_WIDTH = 50;   // Update to actual sprite width if different
-
-    // The AttackType enum has been removed from this file.
 
     public CombatOverlay(final int theGuiScale) {
         myGuiScale = theGuiScale;
@@ -82,12 +81,17 @@ public class CombatOverlay extends JPanel {
         return myHailMaryButton;
     }
 
+    public JButton getClassAttackButton() {
+        return myClassAttackButton;
+    }
+
     public void addActionListener(final ActionListener theListener) {
         myBlockButton.addActionListener(theListener);
         myRunButton.addActionListener(theListener);
         myLightAttackButton.addActionListener(theListener);
         myHeavyAttackButton.addActionListener(theListener);
         myHailMaryButton.addActionListener(theListener);
+        myClassAttackButton.addActionListener(theListener);
     }
 
     public void displayMessage(final String theMessage) {
@@ -114,6 +118,7 @@ public class CombatOverlay extends JPanel {
         myLightAttackButton = new JButton("Light Attack");
         myHeavyAttackButton = new JButton("Heavy Attack");
         myHailMaryButton = new JButton("Hail Mary");
+        myClassAttackButton = new JButton("Class Attack");
 
         final Dimension buttonSize = new Dimension(90 * myGuiScale, 30 * myGuiScale);
         myBlockButton.setPreferredSize(buttonSize);
@@ -121,13 +126,15 @@ public class CombatOverlay extends JPanel {
         myLightAttackButton.setPreferredSize(buttonSize);
         myHeavyAttackButton.setPreferredSize(buttonSize);
         myHailMaryButton.setPreferredSize(buttonSize);
+        myClassAttackButton.setPreferredSize(buttonSize);
 
         // Styling the buttons
         styleButton(myBlockButton, new Color(100, 100, 255));
-        styleButton(myRunButton, Color.ORANGE);
-        styleButton(myLightAttackButton, new Color(200, 50, 50));
-        styleButton(myHeavyAttackButton, new Color(150, 30, 30));
-        styleButton(myHailMaryButton, new Color(100, 10, 10));
+        styleButton(myRunButton, new Color(120, 80, 200));
+        styleButton(myLightAttackButton, Color.RED);
+        styleButton(myHeavyAttackButton, new Color(200, 50, 50));
+        styleButton(myHailMaryButton, new Color(150, 30, 30));
+        styleButton(myClassAttackButton, new Color(100, 10, 10));
 
         myCombatMessageLabel = new JLabel("", SwingConstants.CENTER);
         myCombatMessageLabel.setFont(new Font("Arial", Font.BOLD, 12 * myGuiScale));
@@ -150,16 +157,35 @@ public class CombatOverlay extends JPanel {
         // Add combat message at the top
         add(myCombatMessageLabel, BorderLayout.NORTH);
 
-        final JPanel buttonPanel = new JPanel(new GridLayout(1, 5, 8 * myGuiScale, 5 * myGuiScale));
-        buttonPanel.setOpaque(false);
+        // Create main panel to hold both attack square and action buttons
+        final JPanel mainButtonPanel = new JPanel(new BorderLayout(10 * myGuiScale, 5 * myGuiScale));
+        mainButtonPanel.setOpaque(false);
 
-        buttonPanel.add(myLightAttackButton);
-        buttonPanel.add(myHeavyAttackButton);
-        buttonPanel.add(myHailMaryButton);
-        buttonPanel.add(myBlockButton);
-        buttonPanel.add(myRunButton);
+        // Create 2x2 grid for the 4 attack buttons (square formation)
+        final JPanel attackSquarePanel = new JPanel(new GridLayout(2, 2, 5 * myGuiScale, 5 * myGuiScale));
+        attackSquarePanel.setOpaque(false);
 
-        add(buttonPanel, BorderLayout.SOUTH);
+        // Add attacks in square formation
+        // Top row: Light Attack, Heavy Attack
+        attackSquarePanel.add(myLightAttackButton);
+        attackSquarePanel.add(myHeavyAttackButton);
+
+        // Bottom row: Hail Mary, Class Attack
+        attackSquarePanel.add(myHailMaryButton);
+        attackSquarePanel.add(myClassAttackButton);
+
+        // Create panel for Block and Run buttons (grouped together)
+        final JPanel actionPanel = new JPanel(new GridLayout(2, 1, 5 * myGuiScale, 8 * myGuiScale));
+        actionPanel.setOpaque(false);
+
+        actionPanel.add(myBlockButton);
+        actionPanel.add(myRunButton);
+
+        // Add both panels to main panel
+        mainButtonPanel.add(attackSquarePanel, BorderLayout.CENTER);
+        mainButtonPanel.add(actionPanel, BorderLayout.EAST);
+
+        add(mainButtonPanel, BorderLayout.SOUTH);
     }
 
     @Override

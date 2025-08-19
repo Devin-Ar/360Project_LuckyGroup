@@ -15,7 +15,7 @@ import java.beans.PropertyChangeSupport;
  *
  * @author David Norman
  * @author Devin Arroyo
- * @version 1.4
+ * @version 1.5
  */
 public class CombatLogic {
 
@@ -32,7 +32,6 @@ public class CombatLogic {
     private static final int ENEMY_TURN_MIN_DELAY_MS = 500;
     private static final int ENEMY_SPEED_DELAY_MODIFIER_MS = 100;
     private static final int ENEMY_POISON_DAMAGE = 10;
-
 
     // Off-screen positioning and health constants for defeated enemies
     private static final int DEFEATED_ENEMY_HEALTH = 0;
@@ -85,14 +84,13 @@ public class CombatLogic {
     private static final String MESSAGE_FLEE_FAIL_PART1 = "Failed to escape! ";
     private static final String MESSAGE_FLEE_FAIL_PART2 = " blocks your path!";
 
-
-
     // Combat state fields
     private boolean myInCombat = false;
     private Enemy myCurrentCombatEnemy = null;
     private Point myPlayerPreCombatPosition = null;
     private Point myEnemyPreCombatPosition = null;
     private Room myPreCombatRoom = null; // Store the room before combat
+    private boolean myPlayerRanFromCombat = false; // Track if player fled
 
     // Combat system fields
     private final CombatManager myCombatManager;
@@ -131,7 +129,6 @@ public class CombatLogic {
         return myIsPlayerTurn;
     }
 
-
     /**
      * Starts combat with the given enemy
      */
@@ -139,6 +136,7 @@ public class CombatLogic {
         myInCombat = true;
         myCurrentCombatEnemy = theEnemy;
         myIsBlocking = false;
+        myPlayerRanFromCombat = false; // Reset flee flag
         myCombatManager.resetCombat();
         myIsPlayerTurn = determineFirstTurn(myPlayer, theEnemy);
 
@@ -197,8 +195,8 @@ public class CombatLogic {
     public void endCombat() {
         if (!myInCombat) return;
 
-        // If enemy was defeated, award experience
-        if (myCurrentCombatEnemy != null && !myCurrentCombatEnemy.isAlive()) {
+        // Only award experience if enemy was defeated AND player didn't run
+        if (myCurrentCombatEnemy != null && !myCurrentCombatEnemy.isAlive() && !myPlayerRanFromCombat) {
             awardExperienceForVictory(myCurrentCombatEnemy);
         }
 
@@ -289,15 +287,19 @@ public class CombatLogic {
             return;
         }
 
-        final CombatManager.CombatResult result = myCombatManager.performPlayerAttack(theAttackType, myCurrentCombatEnemy);
+        final CombatManager.CombatResult result = myCombatManager.performPlayerAttack(theAttackType, myCurrentCombatEnemy, myPlayer);
         System.out.println(result.myMessage);
 
         myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, result.myMessage);
         myPCS.firePropertyChange(DungeonCrawlerLogic.ENEMY_HEALTH_CHANGED_PROPERTY, null, myCurrentCombatEnemy.getHealth());
 
+        // Check if this was a class attack miss and trigger popup
+        if (result.myIsClassAttackMiss) {
+            myPCS.firePropertyChange("classAttackMiss", null, true);
+        }
+
         myIsPlayerTurn = false;
         performEnemyTurn();
-
     }
 
     /**
@@ -309,7 +311,6 @@ public class CombatLogic {
         // Determine delay based on enemy attack speed (faster enemies act quicker)
         final int enemySpeed = myCurrentCombatEnemy.getAttackSpeed();
         final int adjustedDelay = Math.max(ENEMY_TURN_MIN_DELAY_MS, ENEMY_TURN_BASE_DELAY_MS - (enemySpeed * ENEMY_SPEED_DELAY_MODIFIER_MS));
-
 
         // Delay enemy attack for better game feel
         new Thread(() -> {
@@ -367,7 +368,6 @@ public class CombatLogic {
         }).start();
     }
 
-
     /**
      * Performs a block action
      */
@@ -400,6 +400,7 @@ public class CombatLogic {
         final boolean canEscape = myCombatManager.canRunFromCombat(myCurrentCombatEnemy);
 
         if (canEscape) {
+            myPlayerRanFromCombat = true; // Mark that player fled
             System.out.println(MESSAGE_FLEE_SUCCESS);
             myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, MESSAGE_FLEE_SUCCESS_UI);
 
@@ -454,6 +455,7 @@ public class CombatLogic {
                 final CombatManager.CombatResult result = myCombatManager.useHealthPotion(myPlayer);
                 System.out.println(result.myMessage);
                 myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, result.myMessage);
+                myPCS.firePropertyChange(DungeonCrawlerLogic.PLAYER_HEALTH_CHANGED_PROPERTY, null, myPlayer.getHealth());
             } else if(itemType.equals(ITEM_TYPE_POISON_POTION)){
                 final CombatManager.CombatResult result = myCombatManager.usePoisonPotion(myCurrentCombatEnemy);
                 System.out.println(result.myMessage);
@@ -473,8 +475,6 @@ public class CombatLogic {
             // Enemy's turn
             myIsPlayerTurn = false;
             performEnemyTurn();
-
-
         }
     }
 

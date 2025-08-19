@@ -14,7 +14,7 @@ import java.util.List;
  * @author David Norman
  * @author Devin Arroyo
  * @author Mark Malyshev
- * @version 1.3
+ * @version 1.4
  */
 public class Inventory<T extends Consumable> {  // T must be Consumable or subclass
     private final List<T> myItems;
@@ -44,12 +44,7 @@ public class Inventory<T extends Consumable> {  // T must be Consumable or subcl
     }
 
     public boolean remove(T theObj){
-        if(myItems.isEmpty()) {
-            return false;
-        } else {
-            myItems.remove(theObj);
-            return true;
-        }
+        return myItems.remove(theObj);
     }
 
     /**
