@@ -1,6 +1,7 @@
 package drippyspelunk.view.title;
 
 import drippyspelunk.model.menu.SettingsData;
+import drippyspelunk.controller.audio.AudioManager;
 
 import javax.swing.*;
 import java.awt.*;
@@ -8,10 +9,11 @@ import java.util.Hashtable;
 
 /**
  * A panel for the Settings menu options with scroll support.
+ * Follows MVC pattern - only handles UI presentation and user input.
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.5
+ * @version 1.6
  */
 public class SettingsPanel extends JPanel {
 
@@ -50,14 +52,19 @@ public class SettingsPanel extends JPanel {
     private final JSlider myUiSlider;
     private final JLabel myUiLabelValue;
     private final JSlider myDifficultySlider;
+    private final JButton myApplyButton;
 
     private int myCurrentGuiScale;
 
     public SettingsPanel(final SettingsData theInitialSettings, final JButton theApplyButton) {
         final int guiScale = theInitialSettings.getGuiScale();
         myCurrentGuiScale = guiScale;
+        myApplyButton = theApplyButton;
         setBackground(Color.ORANGE.darker());
         setLayout(new BorderLayout());
+
+        // Set up Apply button to handle audio changes
+        myApplyButton.addActionListener(e -> applyAudioSettings());
 
         // Create the main content panel with GridBagLayout
         final JPanel contentPanel = new JPanel(new GridBagLayout());
@@ -85,7 +92,6 @@ public class SettingsPanel extends JPanel {
         guiScaleText.setForeground(Color.WHITE);
         guiScaleText.setFont(new Font(FONT_NAME, Font.PLAIN, SETTINGS_FONT_SIZE * guiScale));
 
-// 🔹 Slider instead of +/–
         myCurrentGuiScale = Math.max(GUI_SCALE_MIN, Math.min(GUI_SCALE_MAX, guiScale));
 
         final JSlider guiScaleSlider = new JSlider(GUI_SCALE_MIN, GUI_SCALE_MAX, myCurrentGuiScale);
@@ -97,7 +103,6 @@ public class SettingsPanel extends JPanel {
         guiScaleSlider.setForeground(Color.WHITE);
         guiScaleSlider.setPreferredSize(new Dimension(SLIDER_WIDTH * guiScale, SLIDER_HEIGHT * guiScale));
 
-// Label table: 1x – 6x
         final Hashtable<Integer, JLabel> guiLabelTable = new Hashtable<>();
         final Font labelFont = new Font(FONT_NAME, Font.PLAIN, SETTINGS_FONT_SIZE * guiScale);
         for (int i = GUI_SCALE_MIN; i <= GUI_SCALE_MAX; i++) {
@@ -265,6 +270,17 @@ public class SettingsPanel extends JPanel {
 
         slider.setLabelTable(labelTable);
         return slider;
+    }
+
+    /**
+     * Applies the current audio settings to the AudioManager.
+     * Called when the Apply button is clicked.
+     */
+    private void applyAudioSettings() {
+        AudioManager.setMusicVolume(getMusicSliderValue());
+        AudioManager.setSfxVolume(getSfxSliderValue());
+        AudioManager.setUiVolume(getUiSliderValue());
+        System.out.println("Audio settings applied!");
     }
 
     public int getGuiScaleValue() {
