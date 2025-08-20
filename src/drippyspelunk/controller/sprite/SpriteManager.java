@@ -35,30 +35,34 @@ public final class SpriteManager {
         new SpriteBuilder().setIdentifier("wall_sprite_biome4").setPath(SPRITES_PATH + "wall_sprite_biome4.png").loadFromSheetWithCharacters(32, 32, 21, 'A');
         new SpriteBuilder().setIdentifier("wall_sprite_biome5").setPath(SPRITES_PATH + "wall_sprite_biome5.png").loadFromSheetWithCharacters(32, 32, 21, 'A');
 
-        new SpriteBuilder().setIdentifier("player").setPath(SPRITES_PATH + "player_animated_spritesheet.png")
-                .loadAnimatedSheet(32, 64, 5, 10,
-                        "standing_north", "standing_east", "standing_south", "standing_west",
-                        "walking_north", "walking_east", "walking_south", "walking_west",
-                        "idle_1", "idle_2");
-
-        final String[] enemyStates = new String[]{
-                "standing_north", "standing_east", "standing_south", "standing_west",
-                "walking_north", "walking_east", "walking_south", "walking_west"
+        // Player sprite configuration (4 directions, 9 frames: 1 standing + 8 walking)
+        final String[] playerStates = new String[]{
+                "standing_north", "standing_west", "standing_south", "standing_east",
+                "walking_north", "walking_west", "walking_south", "walking_east"
         };
-        final int enemyStateCount = enemyStates.length;
-        final int enemyFrameCount = 5;
+        final int playerFrameCount = 9; // Standing frame + 8 walking frames
+
+        new SpriteBuilder().setIdentifier("player").setPath(SPRITES_PATH + "player_animated_spritesheet.png")
+                .loadEnemyAnimatedSheet(32, 64, playerFrameCount, playerStates);
+
+        // Enemy sprite configuration (4 directions, 9 frames: 1 standing + 8 walking)
+        final String[] enemyStates = new String[]{
+                "standing_north", "standing_west", "standing_south", "standing_east",
+                "walking_north", "walking_west", "walking_south", "walking_east"
+        };
+        final int enemyFrameCount = 9; // Standing frame + 8 walking frames
 
         new SpriteBuilder().setIdentifier("skeleton").setPath(SPRITES_PATH + "skeleton_animated_spritesheet.png")
-                .loadAnimatedSheet(32, 64, enemyFrameCount, enemyStateCount, enemyStates);
+                .loadEnemyAnimatedSheet(32, 64, enemyFrameCount, enemyStates);
 
         new SpriteBuilder().setIdentifier("goblin").setPath(SPRITES_PATH + "goblin_animated_spritesheet.png")
-                .loadAnimatedSheet(32, 64, enemyFrameCount, enemyStateCount, enemyStates);
+                .loadEnemyAnimatedSheet(32, 64, enemyFrameCount, enemyStates);
 
         new SpriteBuilder().setIdentifier("orc").setPath(SPRITES_PATH + "orc_animated_spritesheet.png")
-                .loadAnimatedSheet(32, 64, enemyFrameCount, enemyStateCount, enemyStates);
+                .loadEnemyAnimatedSheet(32, 64, enemyFrameCount, enemyStates);
 
-        new SpriteBuilder().setIdentifier("dragon").setPath(SPRITES_PATH + "dragon_animated_spritesheet.png")
-                .loadAnimatedSheet(32, 64, enemyFrameCount, enemyStateCount, enemyStates);
+        new SpriteBuilder().setIdentifier("dragon").setPath(SPRITES_PATH + "orc_animated_spritesheet.png")
+                .loadEnemyAnimatedSheet(32, 64, enemyFrameCount, enemyStates);
 
         new SpriteBuilder().setIdentifier("bomb_consumable").setPath(SPRITES_PATH + "bomb_consumable.png").load();
 
@@ -140,6 +144,7 @@ public final class SpriteManager {
             Sprite.preloadSprite(myIdentifier, myPath);
         }
 
+
         public void loadFromSheetWithCharacters(final int theSpriteWidth, final int theSpriteHeight, final int theSpriteCount, final char theStartChar) {
             try (InputStream inputStream = getClass().getResourceAsStream(myPath)) {
                 if (inputStream == null) {
@@ -185,6 +190,37 @@ public final class SpriteManager {
             } catch (IOException exception) {
                 System.err.println("Error loading animated spritesheet " + myPath);
                 throw new RuntimeException("Failed to initialize animated spritesheet " + myPath, exception);
+            }
+        }
+
+        public void loadEnemyAnimatedSheet(final int theSpriteWidth, final int theSpriteHeight, final int theFrameCount, final String... theStateIdentifiers) {
+            try (InputStream inputStream = getClass().getResourceAsStream(myPath)) {
+                if (inputStream == null) {
+                    throw new IOException("Resource not found " + myPath);
+                }
+                BufferedImage sheet = ImageIO.read(inputStream);
+
+                // Debug: Print sheet dimensions
+                System.out.println("Loading " + myPath + ": " + sheet.getWidth() + "x" + sheet.getHeight() +
+                        " (expecting " + (theFrameCount * theSpriteWidth) + "x" + (4 * theSpriteHeight) + ")");
+
+                // 4 directions: north, west, south, east (rows 0, 1, 2, 3)
+                for (int direction = 0; direction < 4; direction++) {
+                    // Standing frame (frame 0) for each direction
+                    BufferedImage standingFrame = sheet.getSubimage(0, direction * theSpriteHeight, theSpriteWidth, theSpriteHeight);
+                    String standingSpriteId = myIdentifier + "_" + theStateIdentifiers[direction] + "_0";
+                    Sprite.preloadSpriteFromImage(standingSpriteId, standingFrame);
+
+                    // Walking frames (frames 1-8) for each direction
+                    for (int frame = 1; frame < theFrameCount; frame++) {
+                        BufferedImage walkingFrame = sheet.getSubimage(frame * theSpriteWidth, direction * theSpriteHeight, theSpriteWidth, theSpriteHeight);
+                        String walkingSpriteId = myIdentifier + "_" + theStateIdentifiers[direction + 4] + "_" + (frame - 1);
+                        Sprite.preloadSpriteFromImage(walkingSpriteId, walkingFrame);
+                    }
+                }
+            } catch (IOException exception) {
+                System.err.println("Error loading enemy animated spritesheet " + myPath);
+                throw new RuntimeException("Failed to initialize enemy animated spritesheet " + myPath, exception);
             }
         }
     }

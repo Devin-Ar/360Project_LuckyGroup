@@ -166,12 +166,11 @@ public class DungeonContentPanel extends JPanel {
             case WALKING_SOUTH -> "player_walking_south_" + myPlayerAnimationFrame;
             case WALKING_EAST -> "player_walking_east_" + myPlayerAnimationFrame;
             case WALKING_WEST -> "player_walking_west_" + myPlayerAnimationFrame;
-            case STANDING_NORTH -> "player_standing_north_" + myPlayerAnimationFrame;
-            case STANDING_SOUTH -> "player_standing_south_" + myPlayerAnimationFrame;
-            case STANDING_EAST -> "player_standing_east_" + myPlayerAnimationFrame;
-            case STANDING_WEST -> "player_standing_west_" + myPlayerAnimationFrame;
-            case IDLE_1 -> "player_idle_1_" + myPlayerAnimationFrame;
-            case IDLE_2 -> "player_idle_2_" + myPlayerAnimationFrame;
+            case STANDING_NORTH -> "player_standing_north_0";
+            case STANDING_SOUTH -> "player_standing_south_0";
+            case STANDING_EAST -> "player_standing_east_0";
+            case STANDING_WEST -> "player_standing_west_0";
+            case IDLE_1, IDLE_2 -> "player_standing_south_0"; // Default to standing south for idle states
         };
 
         final int visualSpriteHeight = CHARACTER_SPRITE_HEIGHT * myGuiScale;
@@ -181,7 +180,6 @@ public class DungeonContentPanel extends JPanel {
 
         renderMatchingSprite(theGraphics, theRenderX, adjustedRenderY, CHARACTER_SPRITE_WIDTH * myGuiScale, visualSpriteHeight, spriteIdentifier);
     }
-
     private void renderEnemySprite(final Graphics2D theGraphics, final int theRenderX, final int theRenderY, final Enemy theEnemy) {
         final String spriteIdentifier;
         final String enemyClass = theEnemy.getCharacterClass();
