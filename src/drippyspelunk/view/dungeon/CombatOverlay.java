@@ -45,10 +45,10 @@ public class CombatOverlay extends JPanel {
     private static final int HEALTH_BAR_OFFSET_Y = -35; // Moved higher above characters
 
     // Combat positioning constants - these should match DungeonCrawlerLogic
-    private static final int COMBAT_PLAYER_X = 130;  // centered under player health bar
-    private static final int COMBAT_PLAYER_Y = 200;  // moved down to be under health bar
-    private static final int COMBAT_ENEMY_X = 310;   // moved further right to be under Impostor health bar
-    private static final int COMBAT_ENEMY_Y = 160;   // moved down to be visible under health bar
+    private static final int COMBAT_PLAYER_X = 170;  // centered under player health bar
+    private static final int COMBAT_PLAYER_Y = 160;  // moved down to be under health bar
+    private static final int COMBAT_ENEMY_X = 330;   // moved further right to be under Impostor health bar
+    private static final int COMBAT_ENEMY_Y = 120;   // moved down to be visible under health bar
     private static final int CHARACTER_WIDTH = 50;   // Update to actual sprite width if different
 
     public CombatOverlay(final int theGuiScale) {
