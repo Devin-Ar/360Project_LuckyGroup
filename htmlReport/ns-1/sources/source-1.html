@@ -1,0 +1,384 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > DungeonCrawlerLabyrinthGenerator</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">drippyspelunk.model.dungeon</a>
+</div>
+
+<h1>Coverage Summary for Class: DungeonCrawlerLabyrinthGenerator (drippyspelunk.model.dungeon)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">DungeonCrawlerLabyrinthGenerator</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (7/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    85.4%
+  </span>
+  <span class="absValue">
+    (135/158)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package drippyspelunk.model.dungeon;
+&nbsp;
+&nbsp;import java.util.Random;
+&nbsp;
+&nbsp;/**
+&nbsp; * Generation logic for the dungeon&#39;s room layout.
+&nbsp; *
+&nbsp; * @author Devin Arroyo
+&nbsp; * @author Mark Malyshev
+&nbsp; * @author David Norman
+&nbsp; * @version 1.5
+&nbsp; */
+<b class="fc">&nbsp;public class DungeonCrawlerLabyrinthGenerator {</b>
+&nbsp;
+&nbsp;    private static final int EMPTY_CELL = 0;
+&nbsp;    private static final int HALLWAY = 1;
+&nbsp;    private static final int BLANK_ROOM = 2;
+&nbsp;    private static final int BLANK_ROOM_TO_PILLAR = 3; //4,5,6
+&nbsp;    private static final int PILLAR_ROOM = 13; // 14,15,16
+&nbsp;    private static final int STARTING_ROOM = 9;
+&nbsp;    private static final int ENDING_ROOM = 10;
+&nbsp;
+<b class="fc">&nbsp;    private final Random myRandom = new Random();</b>
+&nbsp;
+&nbsp;    public int[][] generateGridPillars(int[][] theGrid, int theStartingPosX, int theStartingPosY, int thePillarAmount, int theBigSize) {
+<b class="fc">&nbsp;        int startI = theStartingPosX;</b>
+<b class="fc">&nbsp;        int startJ = theStartingPosY;</b>
+<b class="fc">&nbsp;        int[] pillar_starts_I = {4,4, theBigSize - 4, theBigSize - 4};</b>
+<b class="fc">&nbsp;        int[] pillar_starts_J = {4, theBigSize - 4,4, theBigSize - 4};</b>
+&nbsp;
+<b class="fc">&nbsp;        generateGrid(theGrid, startI, startJ, -2,0);</b>
+<b class="fc">&nbsp;        theGrid = insertArray(theGrid, theBigSize);</b>
+<b class="fc">&nbsp;        for (int p = 0; p &lt; thePillarAmount; p++) {</b>
+&nbsp;
+<b class="fc">&nbsp;            startI = pillar_starts_I[p];</b>
+<b class="fc">&nbsp;            startJ = pillar_starts_J[p];</b>
+&nbsp;
+<b class="fc">&nbsp;            theGrid[startI][startJ] = 13+p;</b>
+<b class="fc">&nbsp;            generateGrid(theGrid, startI, startJ, 2,p+3);</b>
+<b class="fc">&nbsp;            theGrid[startI][startJ] = 13+p;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;
+<b class="fc">&nbsp;        return theGrid;</b>
+&nbsp;    }
+&nbsp;    //Display the Dungeon as an array
+&nbsp;
+&nbsp;    public void generateGrid(int[][] theGrid, int theStartingPosX, int theStartingPosY, int theGoalValue, int theBiome) {
+&nbsp;
+<b class="fc">&nbsp;        int i = theStartingPosX;</b>
+<b class="fc">&nbsp;        int j = theStartingPosY;</b>
+<b class="fc">&nbsp;        int ii = theStartingPosX;</b>
+<b class="fc">&nbsp;        int jj = theStartingPosY;</b>
+<b class="fc">&nbsp;        int prevI = i;</b>
+<b class="fc">&nbsp;        int prevJ = j;</b>
+&nbsp;
+&nbsp;        while (true) {
+&nbsp;
+<b class="fc">&nbsp;            int direction = myRandom.nextInt(4) + 1; // 1-4</b>
+&nbsp;
+&nbsp;
+<b class="fc">&nbsp;            switch (direction) {</b>
+&nbsp;                case 1:
+<b class="fc">&nbsp;                    ii = i + 1;</b>
+<b class="fc">&nbsp;                    i = ii + 1;</b>
+<b class="fc">&nbsp;                    break;</b>
+&nbsp;                case 2:
+<b class="fc">&nbsp;                    jj = j + 1;</b>
+<b class="fc">&nbsp;                    j = jj + 1;</b>
+<b class="fc">&nbsp;                    break;</b>
+&nbsp;                case 3:
+<b class="fc">&nbsp;                    ii = i - 1;</b>
+<b class="fc">&nbsp;                    i = ii - 1;</b>
+<b class="fc">&nbsp;                    break;</b>
+&nbsp;                case 4:
+<b class="fc">&nbsp;                    jj = j - 1;</b>
+<b class="fc">&nbsp;                    j = jj - 1;</b>
+&nbsp;                    break;
+&nbsp;            }
+&nbsp;
+&nbsp;            // Check boundaries
+<b class="fc">&nbsp;            if (i &lt; 0 || i &gt;= theGrid.length || j &lt; 0 || j &gt;= theGrid[0].length) { //Returns the iterator somewhere back to the path</b>
+&nbsp;                while (true) {
+<b class="fc">&nbsp;                    if (theGoalValue == -2) {</b>
+<b class="fc">&nbsp;                        int backTrackI = myRandom.nextInt(theGrid.length / 2) * 2;</b>
+<b class="fc">&nbsp;                        int backTrackJ = myRandom.nextInt(theGrid.length / 2) * 2;</b>
+&nbsp;
+<b class="fc">&nbsp;                        i = backTrackI;</b>
+<b class="fc">&nbsp;                        ii = backTrackI;</b>
+<b class="fc">&nbsp;                        j = backTrackJ;</b>
+<b class="fc">&nbsp;                        jj = backTrackJ;</b>
+<b class="fc">&nbsp;                        if (theGrid[i][j] == 2) {</b>
+<b class="fc">&nbsp;                            break;</b>
+&nbsp;                        }
+<b class="fc">&nbsp;                    } else {</b>
+<b class="fc">&nbsp;                        i = prevI;</b>
+<b class="fc">&nbsp;                        ii = prevI;</b>
+<b class="fc">&nbsp;                        j = prevJ;</b>
+<b class="fc">&nbsp;                        jj = prevJ;</b>
+<b class="fc">&nbsp;                        break;</b>
+&nbsp;                    }
+&nbsp;                }
+&nbsp;                continue; // Try another direction
+&nbsp;            }
+&nbsp;
+<b class="fc">&nbsp;            if (theGoalValue == -2) {</b>
+<b class="fc">&nbsp;                if (theGrid[i][j] == theGoalValue) {</b>
+<b class="fc">&nbsp;                    theGrid[ii][jj] = 1;</b>
+<b class="fc">&nbsp;                    break;</b>
+&nbsp;                } else {
+<b class="fc">&nbsp;                    theGrid[ii][jj] = 1;</b>
+<b class="fc">&nbsp;                    theGrid[i][j] = 2;</b>
+&nbsp;                }
+&nbsp;            } else {
+<b class="fc">&nbsp;                if (theGrid[i][j] &gt;= theGoalValue &amp;&amp; theGrid[i][j] != theBiome &amp;&amp; theGrid[i][j] != theBiome +10) {</b>
+<b class="fc">&nbsp;                    theGrid[ii][jj] = 1;</b>
+<b class="fc">&nbsp;                    break;</b>
+&nbsp;                } else {
+<b class="fc">&nbsp;                    theGrid[ii][jj] = 1;</b>
+<b class="fc">&nbsp;                    theGrid[i][j] = theBiome;</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;
+<b class="fc">&nbsp;            ii = i;</b>
+<b class="fc">&nbsp;            jj = j;</b>
+&nbsp;
+<b class="fc">&nbsp;            prevI = i;</b>
+<b class="fc">&nbsp;            prevJ = j;</b>
+<b class="fc">&nbsp;        }</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    //Display the Dungeon as ASCII art
+&nbsp;    public void asciiGrid(int[][] theGrid) {
+<b class="fc">&nbsp;        StringBuilder line1 = new StringBuilder();</b>
+<b class="fc">&nbsp;        StringBuilder line2 = new StringBuilder();</b>
+<b class="fc">&nbsp;        StringBuilder line3 = new StringBuilder();</b>
+&nbsp;
+&nbsp;
+<b class="fc">&nbsp;        String Horizontal_Hallway = &quot;???&quot;;</b>
+<b class="fc">&nbsp;        String Vertical_Hallway = &quot;  ?  &quot;;</b>
+<b class="fc">&nbsp;        String Empty_Room = &quot;     &quot;;</b>
+<b class="fc">&nbsp;        String Empty_Hallway = &quot;   &quot;;</b>
+&nbsp;
+<b class="fc">&nbsp;        for (int i = 0; i &lt; theGrid.length; i++) { // Outer loop for rows</b>
+&nbsp;
+&nbsp;            //first row, rooms
+<b class="fc">&nbsp;            if (i % 2 == 0) {</b>
+<b class="fc">&nbsp;                for (int j = 0; j &lt; theGrid[i].length; j++) { // Inner loop for columns</b>
+&nbsp;                    // even j means rooms
+<b class="fc">&nbsp;                    if (j % 2 == 0) {</b>
+<b class="fc">&nbsp;                        if (theGrid[i][j] == EMPTY_CELL) {</b>
+<b class="fc">&nbsp;                            line1.append(Empty_Room);</b>
+<b class="fc">&nbsp;                            line2.append(Empty_Room);</b>
+<b class="fc">&nbsp;                            line3.append(Empty_Room);</b>
+&nbsp;                        }
+<b class="fc">&nbsp;                        if (theGrid[i][j] == BLANK_ROOM) {</b>
+<b class="nc">&nbsp;                            line1.append(&quot;?????&quot;);</b>
+<b class="nc">&nbsp;                            line2.append(&quot;?   ?&quot;);</b>
+<b class="nc">&nbsp;                            line3.append(&quot;?????&quot;);</b>
+&nbsp;                        }
+<b class="fc">&nbsp;                        if (theGrid[i][j] == BLANK_ROOM_TO_PILLAR) {</b>
+<b class="nc">&nbsp;                            line1.append(&quot;?????&quot;);</b>
+<b class="nc">&nbsp;                            line2.append(&quot;? 3 ?&quot;);</b>
+<b class="nc">&nbsp;                            line3.append(&quot;?????&quot;);</b>
+&nbsp;                        }
+<b class="fc">&nbsp;                        if (theGrid[i][j] == 4) {</b>
+<b class="nc">&nbsp;                            line1.append(&quot;?????&quot;);</b>
+<b class="nc">&nbsp;                            line2.append(&quot;? 4 ?&quot;);</b>
+<b class="nc">&nbsp;                            line3.append(&quot;?????&quot;);</b>
+&nbsp;                        }
+<b class="fc">&nbsp;                        if (theGrid[i][j] == 5) {</b>
+<b class="nc">&nbsp;                            line1.append(&quot;?????&quot;);</b>
+<b class="nc">&nbsp;                            line2.append(&quot;? 5 ?&quot;);</b>
+<b class="nc">&nbsp;                            line3.append(&quot;?????&quot;);</b>
+&nbsp;                        }
+<b class="fc">&nbsp;                        if (theGrid[i][j] == 6) {</b>
+<b class="nc">&nbsp;                            line1.append(&quot;?????&quot;);</b>
+<b class="nc">&nbsp;                            line2.append(&quot;? 6 ?&quot;);</b>
+<b class="nc">&nbsp;                            line3.append(&quot;?????&quot;);</b>
+&nbsp;                        }
+<b class="fc">&nbsp;                        if (theGrid[i][j] &gt;= PILLAR_ROOM &amp;&amp; theGrid[i][j] &lt; PILLAR_ROOM + 4) {</b>
+<b class="nc">&nbsp;                            line1.append(&quot;?????&quot;);</b>
+<b class="nc">&nbsp;                            line2.append(&quot;? P ?&quot;);</b>
+<b class="nc">&nbsp;                            line3.append(&quot;?????&quot;);</b>
+&nbsp;                        }
+<b class="fc">&nbsp;                        if (theGrid[i][j] == STARTING_ROOM) {</b>
+<b class="fc">&nbsp;                            line1.append(&quot;?????&quot;);</b>
+<b class="fc">&nbsp;                            line2.append(&quot;? S ?&quot;);</b>
+<b class="fc">&nbsp;                            line3.append(&quot;?????&quot;);</b>
+&nbsp;                        }
+<b class="fc">&nbsp;                        if (theGrid[i][j] == ENDING_ROOM) {</b>
+<b class="fc">&nbsp;                            line1.append(&quot;?????&quot;);</b>
+<b class="fc">&nbsp;                            line2.append(&quot;? E ?&quot;);</b>
+<b class="fc">&nbsp;                            line3.append(&quot;?????&quot;);</b>
+&nbsp;                        }
+&nbsp;                    } else { //odd j means hallways
+<b class="fc">&nbsp;                        if (theGrid[i][j] == 0) {</b>
+<b class="fc">&nbsp;                            line1.append(Empty_Hallway);</b>
+<b class="fc">&nbsp;                            line2.append(Empty_Hallway);</b>
+<b class="fc">&nbsp;                            line3.append(Empty_Hallway);</b>
+&nbsp;                        } else {
+<b class="nc">&nbsp;                            line1.append(Empty_Hallway);</b>
+<b class="nc">&nbsp;                            line2.append(Horizontal_Hallway);</b>
+<b class="nc">&nbsp;                            line3.append(Empty_Hallway);</b>
+&nbsp;                        }
+&nbsp;                    }
+&nbsp;                }
+<b class="fc">&nbsp;                System.out.println(line1); // 3 lines in each row</b>
+<b class="fc">&nbsp;                System.out.println(line2);</b>
+<b class="fc">&nbsp;                System.out.println(line3);</b>
+<b class="fc">&nbsp;                line1 = new StringBuilder();</b>
+<b class="fc">&nbsp;                line2 = new StringBuilder();</b>
+<b class="fc">&nbsp;                line3 = new StringBuilder();</b>
+&nbsp;
+&nbsp;            } else { // odd i - vertical will be empty room or a vertical hallway
+<b class="fc">&nbsp;                for (int j = 0; j &lt; theGrid[i].length; j++) { // Inner loop for columns</b>
+<b class="fc">&nbsp;                    if (j % 2 == 1) { //room</b>
+<b class="fc">&nbsp;                        line1.append(Empty_Hallway);</b>
+<b class="fc">&nbsp;                        line2.append(Empty_Hallway);</b>
+&nbsp;                    } else { //hallway
+&nbsp;
+<b class="fc">&nbsp;                        if (theGrid[i][j] == 1) {</b>
+<b class="nc">&nbsp;                            line1.append(Vertical_Hallway);</b>
+<b class="nc">&nbsp;                            line2.append(Vertical_Hallway);</b>
+&nbsp;                        } else {
+<b class="fc">&nbsp;                            line1.append(Empty_Room);</b>
+<b class="fc">&nbsp;                            line2.append(Empty_Room);</b>
+&nbsp;                        }
+&nbsp;                    }
+&nbsp;                }
+&nbsp;
+&nbsp;
+<b class="fc">&nbsp;                System.out.println(line1);</b>
+<b class="fc">&nbsp;                System.out.println(line2);</b>
+<b class="fc">&nbsp;                line1 = new StringBuilder();</b>
+<b class="fc">&nbsp;                line2 = new StringBuilder();</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;
+<b class="fc">&nbsp;        System.out.println(line1); // 3 lines in each row</b>
+<b class="fc">&nbsp;        System.out.println(line2);</b>
+<b class="fc">&nbsp;        System.out.println(line3);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    public int sumGrid(int[][] theGrid) {
+<b class="fc">&nbsp;        int sum = 1;</b>
+<b class="fc">&nbsp;        for (int[] ints : theGrid) { // Outer loop for rows</b>
+<b class="fc">&nbsp;            for (int anInt : ints) { // Inner loop for columns</b>
+<b class="fc">&nbsp;                sum += anInt;</b>
+&nbsp;            }
+&nbsp;        }
+<b class="fc">&nbsp;        return sum;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public int innerSumGrid(int[][] theGrid) {
+<b class="fc">&nbsp;        int sum = 1;</b>
+<b class="fc">&nbsp;        for (int[] ints : theGrid) { // Outer loop for rows</b>
+<b class="fc">&nbsp;            for (int anInt : ints) { // Inner loop for columns</b>
+<b class="fc">&nbsp;                if(anInt == 2) sum += anInt;</b>
+&nbsp;            }
+&nbsp;        }
+<b class="fc">&nbsp;        return sum;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public int[][] insertArray(int[][] theSmallGrid, int theBigSize) {
+<b class="fc">&nbsp;        int[][] bigGrid = new int[theBigSize][theBigSize]; // 4x4 array initialized to 0</b>
+&nbsp;
+&nbsp;        // Compute where to start inserting (centered)
+<b class="fc">&nbsp;        int rowOffset = (bigGrid.length - theSmallGrid.length) / 2;</b>
+<b class="fc">&nbsp;        int colOffset = (bigGrid[0].length - theSmallGrid[0].length) / 2;</b>
+&nbsp;
+&nbsp;        // Insert smallGrid into bigGrid
+<b class="fc">&nbsp;        for (int i = 0; i &lt; theSmallGrid.length; i++) {</b>
+<b class="fc">&nbsp;            System.arraycopy(theSmallGrid[i], 0, bigGrid[rowOffset + i], colOffset, theSmallGrid[0].length);</b>
+&nbsp;        }
+<b class="fc">&nbsp;        return bigGrid;</b>
+&nbsp;    }
+&nbsp;}
+&nbsp;
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-08-12 13:42</div>
+</div>
+</body>
+</html>

@@ -186,11 +186,19 @@ public class DungeonContentPanel extends JPanel {
 
         final int enemyAnimationFrame = myEnemyAnimationFrames.getOrDefault(theEnemy, 0);
 
+        // Special handling for dragon's stationary mode
+        final boolean isDragonStationary = "dragon".equals(enemyClass) &&
+                (myModel.getGameTicks() % 400 <= 200); // Stationary during first 200 ticks of 400-tick cycle
+
         spriteIdentifier = switch (theEnemy.getCurrentState()) {
-            case WALKING_NORTH, STANDING_NORTH -> enemyClass + "_walking_north_" + (theEnemy.getCurrentState() == Enemy.EnemyState.STANDING_NORTH ? "0" : enemyAnimationFrame);
-            case WALKING_SOUTH, STANDING_SOUTH -> enemyClass + "_walking_south_" + (theEnemy.getCurrentState() == Enemy.EnemyState.STANDING_SOUTH ? "0" : enemyAnimationFrame);
-            case WALKING_EAST, STANDING_EAST -> enemyClass + "_walking_east_" + (theEnemy.getCurrentState() == Enemy.EnemyState.STANDING_EAST ? "0" : enemyAnimationFrame);
-            case WALKING_WEST, STANDING_WEST -> enemyClass + "_walking_west_" + (theEnemy.getCurrentState() == Enemy.EnemyState.STANDING_WEST ? "0" : enemyAnimationFrame);
+            case WALKING_NORTH -> enemyClass + "_walking_north_" + (isDragonStationary ? "0" : enemyAnimationFrame);
+            case WALKING_SOUTH -> enemyClass + "_walking_south_" + (isDragonStationary ? "0" : enemyAnimationFrame);
+            case WALKING_EAST -> enemyClass + "_walking_east_" + (isDragonStationary ? "0" : enemyAnimationFrame);
+            case WALKING_WEST -> enemyClass + "_walking_west_" + (isDragonStationary ? "0" : enemyAnimationFrame);
+            case STANDING_NORTH -> enemyClass + "_standing_north_0";
+            case STANDING_SOUTH -> enemyClass + "_standing_south_0";
+            case STANDING_EAST -> enemyClass + "_standing_east_0";
+            case STANDING_WEST -> enemyClass + "_standing_west_0";
         };
 
         // Determine sprite dimensions based on enemy type
@@ -216,7 +224,6 @@ public class DungeonContentPanel extends JPanel {
 
         renderMatchingSprite(theGraphics, adjustedRenderX, adjustedRenderY, visualSpriteWidth, visualSpriteHeight, spriteIdentifier);
     }
-
     private void renderMatchingSprite(final Graphics2D theGraphics,
                                       final int theRenderX,
                                       final int theRenderY,

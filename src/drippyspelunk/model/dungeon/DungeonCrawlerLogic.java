@@ -104,12 +104,12 @@ public class DungeonCrawlerLogic {
 
     private int myPillarsToCollect = PILLAR_AMOUNT;
 
-
-
     private long gameTicks = 0;
 
     private boolean myGameOverTriggered = false;
     private final Queue<GameEndingType> myGameEndingQueue;
+
+
 
     public enum GameEndingType {
         WIN,
@@ -529,6 +529,10 @@ public class DungeonCrawlerLogic {
                 }
             }
         }
+    }
+
+    public long getGameTicks() {  // I would redo this to directly take a state from the dragon
+        return gameTicks;
     }
 
     private Point calculateNewPlayerPosition(final Door theEnteredDoor, final Room theTargetRoom) {
