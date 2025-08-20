@@ -187,22 +187,34 @@ public class DungeonContentPanel extends JPanel {
         final int enemyAnimationFrame = myEnemyAnimationFrames.getOrDefault(theEnemy, 0);
 
         spriteIdentifier = switch (theEnemy.getCurrentState()) {
-            case WALKING_NORTH -> enemyClass + "_walking_north_" + enemyAnimationFrame;
-            case WALKING_SOUTH -> enemyClass + "_walking_south_" + enemyAnimationFrame;
-            case WALKING_EAST -> enemyClass + "_walking_east_" + enemyAnimationFrame;
-            case WALKING_WEST -> enemyClass + "_walking_west_" + enemyAnimationFrame;
-            case STANDING_NORTH -> enemyClass + "_standing_north_" + enemyAnimationFrame;
-            case STANDING_SOUTH -> enemyClass + "_standing_south_" + enemyAnimationFrame;
-            case STANDING_EAST -> enemyClass + "_standing_east_" + enemyAnimationFrame;
-            case STANDING_WEST -> enemyClass + "_standing_west_" + enemyAnimationFrame;
+            case WALKING_NORTH, STANDING_NORTH -> enemyClass + "_walking_north_" + (theEnemy.getCurrentState() == Enemy.EnemyState.STANDING_NORTH ? "0" : enemyAnimationFrame);
+            case WALKING_SOUTH, STANDING_SOUTH -> enemyClass + "_walking_south_" + (theEnemy.getCurrentState() == Enemy.EnemyState.STANDING_SOUTH ? "0" : enemyAnimationFrame);
+            case WALKING_EAST, STANDING_EAST -> enemyClass + "_walking_east_" + (theEnemy.getCurrentState() == Enemy.EnemyState.STANDING_EAST ? "0" : enemyAnimationFrame);
+            case WALKING_WEST, STANDING_WEST -> enemyClass + "_walking_west_" + (theEnemy.getCurrentState() == Enemy.EnemyState.STANDING_WEST ? "0" : enemyAnimationFrame);
         };
 
-        final int visualSpriteHeight = CHARACTER_SPRITE_HEIGHT * myGuiScale;
+        // Determine sprite dimensions based on enemy type
+        final int spriteWidth, spriteHeight;
+        if ("dragon".equals(enemyClass)) {
+            spriteWidth = 64;
+            spriteHeight = 64;
+        } else {
+            spriteWidth = CHARACTER_SPRITE_WIDTH;
+            spriteHeight = CHARACTER_SPRITE_HEIGHT;
+        }
+
+        final int visualSpriteWidth = spriteWidth * myGuiScale;
+        final int visualSpriteHeight = spriteHeight * myGuiScale;
+        final int hitboxWidth = theEnemy.getWidth() * myGuiScale;
         final int hitboxHeight = theEnemy.getHeight() * myGuiScale;
+
+        // Center the sprite over the hitbox
+        final int horizontalOffset = (visualSpriteWidth - hitboxWidth) / 2;
         final int verticalOffset = visualSpriteHeight - hitboxHeight;
+        final int adjustedRenderX = theRenderX - horizontalOffset;
         final int adjustedRenderY = theRenderY - verticalOffset;
 
-        renderMatchingSprite(theGraphics, theRenderX, adjustedRenderY, CHARACTER_SPRITE_WIDTH * myGuiScale, visualSpriteHeight, spriteIdentifier);
+        renderMatchingSprite(theGraphics, adjustedRenderX, adjustedRenderY, visualSpriteWidth, visualSpriteHeight, spriteIdentifier);
     }
 
     private void renderMatchingSprite(final Graphics2D theGraphics,

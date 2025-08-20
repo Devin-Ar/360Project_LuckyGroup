@@ -61,8 +61,8 @@ public final class SpriteManager {
         new SpriteBuilder().setIdentifier("orc").setPath(SPRITES_PATH + "orc_animated_spritesheet.png")
                 .loadEnemyAnimatedSheet(32, 64, enemyFrameCount, enemyStates);
 
-        new SpriteBuilder().setIdentifier("dragon").setPath(SPRITES_PATH + "orc_animated_spritesheet.png")
-                .loadEnemyAnimatedSheet(32, 64, enemyFrameCount, enemyStates);
+        new SpriteBuilder().setIdentifier("dragon").setPath(SPRITES_PATH + "dragon_animated_spritesheet.png")
+                .loadEnemyAnimatedSheet(64, 64, enemyFrameCount, enemyStates);
 
         new SpriteBuilder().setIdentifier("bomb_consumable").setPath(SPRITES_PATH + "bomb_consumable.png").load();
 
