@@ -25,11 +25,33 @@ import java.util.List;
  */
 public class TitleScreenController implements IController, ActionListener, PropertyChangeListener {
 
+    /**
+     * The state manager for handling game state transitions.
+     */
     private final StateManager myStateManager;
+
+    /**
+     * The model for the title screen logic.
+     */
     private final TitleScreenLogic myLogic;
+
+    /**
+     * The view for the title screen.
+     */
     private final TitleScreenView myView;
+
+    /**
+     * The current panel type displayed in the expanded menu.
+     */
     private TitleExpandedMenu.PanelType myCurrentPanelType;
 
+    /**
+     * Constructs a TitleScreenController.
+     *
+     * @param theStateManager The state manager for game state transitions.
+     * @param theLogic        The title screen logic model.
+     * @param theView         The title screen view.
+     */
     public TitleScreenController(final StateManager theStateManager, final TitleScreenLogic theLogic, final TitleScreenView theView) {
         myStateManager = theStateManager;
         myLogic = theLogic;
@@ -39,6 +61,11 @@ public class TitleScreenController implements IController, ActionListener, Prope
         myView.setActionListener(this);
     }
 
+    /**
+     * Handles action events from the view's components.
+     *
+     * @param theEvent The action event.
+     */
     @Override
     public void actionPerformed(final ActionEvent theEvent) {
         final String actionCommand = theEvent.getActionCommand();
@@ -76,6 +103,12 @@ public class TitleScreenController implements IController, ActionListener, Prope
         myView.showPanel(myCurrentPanelType);
     }
 
+    /**
+     * Finds a character based on the action command string.
+     *
+     * @param theActionCommand The action command string.
+     * @return The character object if found, otherwise null.
+     */
     private Character findCharacterForAction(final String theActionCommand) {
         if (theActionCommand.startsWith("Select ")) {
             String characterName = theActionCommand.substring("Select ".length());
@@ -89,6 +122,9 @@ public class TitleScreenController implements IController, ActionListener, Prope
         return null;
     }
 
+    /**
+     * Applies the settings from the view to the model and saves them.
+     */
     private void applySettings() {
         final SettingsData newSettings = new SettingsData(
                 myView.getExpandedMenu().getSettingsPanel().getGuiScaleValue(),
@@ -110,25 +146,25 @@ public class TitleScreenController implements IController, ActionListener, Prope
     }
 
     @Override
-    public void keyTyped(final KeyEvent theE) {
+    public void keyTyped(final KeyEvent theEvent) {
         // Not implemented for the title screen
     }
 
     @Override
-    public void keyPressed(final KeyEvent theE) {
-        if (theE.getKeyCode() == KeyEvent.VK_ESCAPE) {
+    public void keyPressed(final KeyEvent theEvent) {
+        if (theEvent.getKeyCode() == KeyEvent.VK_ESCAPE) {
             myCurrentPanelType = TitleExpandedMenu.PanelType.CLOSE_APPLICATION;
             myView.showPanel(myCurrentPanelType);
         }
     }
 
     @Override
-    public void keyReleased(final KeyEvent theE) {
+    public void keyReleased(final KeyEvent theEvent) {
         // Not implemented for the title screen
     }
 
     @Override
-    public void propertyChange(PropertyChangeEvent theE) {
-        String propertyName = theE.getPropertyName();
+    public void propertyChange(PropertyChangeEvent theEvent) {
+        String propertyName = theEvent.getPropertyName();
     }
 }

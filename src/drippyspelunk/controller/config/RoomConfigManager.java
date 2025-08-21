@@ -17,34 +17,63 @@ import java.util.Map;
  */
 public final class RoomConfigManager {
 
+    /**
+     * The path to the configuration file for room layouts.
+     */
     private static final File ROOMS_CONFIG_FILE = new File(
             System.getProperty("user.dir") + "/res/layout/rooms.ini");
-
-    private static RoomConfigManager myInstance;
-    private final Map<String, RoomTemplate> myRoomTemplates;
+    /**
+     * The height of the room grid in tiles.
+     */
     private static final int ROOM_GRID_HEIGHT = 13;
+    /**
+     * The width of the room grid in tiles.
+     */
     private static final int ROOM_GRID_WIDTH = 15;
+    /**
+     * The single instance of the RoomConfigManager.
+     */
+    private static RoomConfigManager myInstance;
+    /**
+     * The current difficulty level of the game.
+     */
     private static int myDifficulty;
+    /**
+     * A map to store and access room templates by their name.
+     */
+    private final Map<String, RoomTemplate> myRoomTemplates;
 
-
+    /**
+     * Private constructor to enforce the singleton pattern.
+     *
+     * @param theDifficulty The current game difficulty level.
+     */
     private RoomConfigManager(int theDifficulty) {
         myDifficulty = theDifficulty;
-        this.myRoomTemplates = new HashMap<>();
+        myRoomTemplates = new HashMap<>();
         try {
             Ini ini = new Ini(ROOMS_CONFIG_FILE);
             parseRoomTemplates(ini);
-        } catch (IOException e) {
-            System.err.println("Failed to load room templates from file: " + ROOMS_CONFIG_FILE.getPath());
-            e.printStackTrace();
+        } catch (IOException ignored) {
         }
     }
 
+    /**
+     * Initializes the singleton instance of the RoomConfigManager.
+     */
     public static synchronized void initialize() {
         if (myInstance == null) {
             myInstance = new RoomConfigManager(myDifficulty);
         }
     }
 
+    /**
+     * Gets the singleton instance of the RoomConfigManager.
+     *
+     * @param theDifficulty The current game difficulty level.
+     * @return The singleton RoomConfigManager instance.
+     * @throws IllegalStateException if the manager has not been initialized.
+     */
     public static RoomConfigManager getInstance(int theDifficulty) {
         myDifficulty = theDifficulty;
         if (myInstance == null) {
@@ -53,6 +82,11 @@ public final class RoomConfigManager {
         return myInstance;
     }
 
+    /**
+     * Parses all room templates from the INI file and populates the map.
+     *
+     * @param theIni The Ini object containing room template data.
+     */
     private void parseRoomTemplates(final Ini theIni) {
         for (String sectionName : theIni.keySet()) {
             Section section = theIni.get(sectionName);
@@ -71,6 +105,14 @@ public final class RoomConfigManager {
         }
     }
 
+    /**
+     * Parses a spawn chance value from a section of the INI file.
+     *
+     * @param theSection The INI section to parse.
+     * @param theKey     The key for the spawn chance value.
+     * @param theDefault The default value if the key is not found or is invalid.
+     * @return The parsed spawn chance value.
+     */
     private int parseSpawnChance(final Section theSection, final String theKey, final int theDefault) {
         if (theSection != null) {
             try {
@@ -81,10 +123,16 @@ public final class RoomConfigManager {
         return theDefault;
     }
 
+    /**
+     * Parses the room layout grid from an INI section.
+     *
+     * @param theSection The INI section containing the layout data.
+     * @return A 2D integer array representing the room's layout.
+     */
     private int[][] parseLayoutGrid(final Section theSection) {
         int[][] grid = new int[ROOM_GRID_HEIGHT][ROOM_GRID_WIDTH];
         for (int i = 0; i < ROOM_GRID_HEIGHT; i++) {
-            String key = "layout" + "-" + (char)('A' + i);
+            String key = "layout" + "-" + (char) ('A' + i);
             String line = theSection.get(key);
             if (line != null && line.length() == ROOM_GRID_WIDTH) {
                 for (int j = 0; j < line.length(); j++) {
@@ -96,18 +144,30 @@ public final class RoomConfigManager {
         return grid;
     }
 
+    /**
+     * Converts a character from the INI file to an integer wall value.
+     *
+     * @param theChar The character to convert.
+     * @return The integer representation of the wall type.
+     */
     private int getWallValueFromChar(final char theChar) {
         int result = 0;
         if (theChar >= 'A' && theChar <= 'U') {
-            result =  theChar - 'A' + 11;
+            result = theChar - 'A' + 11;
         }
         return result;
     }
 
+    /**
+     * Parses the room tileset grid from an INI section.
+     *
+     * @param theSection The INI section containing the tileset data.
+     * @return A 2D integer array representing the room's tileset.
+     */
     private int[][] parseTilesetGrid(final Section theSection) {
         int[][] grid = new int[ROOM_GRID_HEIGHT][ROOM_GRID_WIDTH];
         for (int i = 0; i < ROOM_GRID_HEIGHT; i++) {
-            String key = "tileset" + "-" + (char)('A' + i);
+            String key = "tileset" + "-" + (char) ('A' + i);
             String line = theSection.get(key);
             if (line != null && line.length() == ROOM_GRID_WIDTH) {
                 for (int j = 0; j < line.length(); j++) {
@@ -131,10 +191,16 @@ public final class RoomConfigManager {
         return grid;
     }
 
+    /**
+     * Parses the spawn grid from an INI section.
+     *
+     * @param theSection The INI section containing the spawn data.
+     * @return A 2D integer array representing the room's spawns.
+     */
     private int[][] parseSpawnsGrid(final Section theSection) {
         int[][] grid = new int[ROOM_GRID_HEIGHT][ROOM_GRID_WIDTH];
         for (int i = 0; i < ROOM_GRID_HEIGHT; i++) {
-            String key = "spawns" + "-" + (char)('A' + i);
+            String key = "spawns" + "-" + (char) ('A' + i);
             String line = theSection.get(key);
             if (line != null && line.length() == ROOM_GRID_WIDTH) {
                 for (int j = 0; j < line.length(); j++) {
@@ -163,6 +229,12 @@ public final class RoomConfigManager {
         return grid;
     }
 
+    /**
+     * Gets a room template by its name.
+     *
+     * @param theRoomName The name of the room template to retrieve.
+     * @return The RoomTemplate object, or null if not found.
+     */
     public RoomTemplate getRoomTemplate(final String theRoomName) {
         return myRoomTemplates.get(theRoomName);
     }

@@ -1,7 +1,7 @@
 package drippyspelunk.controller.audio;
 
-import drippyspelunk.controller.states.GameState;
 import drippyspelunk.controller.config.ConfigManager;
+import drippyspelunk.controller.states.GameState;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -17,26 +17,94 @@ import java.util.Map;
  */
 public class AudioManager implements AudioEventListener {
 
+    /**
+     * The file path for sound effects.
+     */
     private static final String SFX_PATH = "audio/sfx/";
+
+    /**
+     * The file path for music tracks.
+     */
     private static final String MUSIC_PATH = "audio/music/";
+
+    /**
+     * The file path for user interface sounds.
+     */
     private static final String UI_PATH = "audio/ui/";
+
+    /**
+     * The unique identifier for the footstep sound effect.
+     */
     private static final String SFX_FOOTSTEP_ID = "footstep";
+
+    /**
+     * The full file path to the footstep sound effect.
+     */
     private static final String SFX_FOOTSTEP_PATH = SFX_PATH + "footstep.wav";
+
+    /**
+     * The full file path to the door opening sound effect.
+     */
     private static final String DOOR_SFX = SFX_PATH + "door_open.wav";
+
+    /**
+     * The full file path to the menu select sound effect.
+     */
     private static final String MENU_SELECT_SFX = UI_PATH + "menu_select.wav";
+
+    /**
+     * The default volume for all audio, ranging from 0.0 to 1.0.
+     */
     private static final float DEFAULT_VOLUME = 0.8f;
+
+    /**
+     * The singleton instance of the AudioManager.
+     */
     private static final AudioManager INSTANCE = new AudioManager();
+
+    /**
+     * A map of currently active looping sound effects, with their unique ID as the key.
+     */
     private static final Map<String, AudioPlayer> myActiveLoopingSFX = new HashMap<>();
+
+    /**
+     * A list of registered listeners for audio events.
+     */
     private static final List<AudioEventListener> myListeners = new ArrayList<>();
 
+    /**
+     * The current volume for music.
+     */
     private static float myCurrentMusicVolume;
+
+    /**
+     * The current volume for sound effects.
+     */
     private static float myCurrentSfxVolume;
+
+    /**
+     * The current volume for user interface sounds.
+     */
     private static float myCurrentUiVolume;
+
+    /**
+     * The currently playing music track.
+     */
     private static AudioPlayer myCurrentMusic;
+
+    /**
+     * The current game state, used to determine which music to play.
+     */
     private static GameState myCurrentState;
+
+    /**
+     * The game state before entering the pause menu, used to resume the correct music.
+     */
     private static GameState myPreviousMusicState = null;
 
-
+    /**
+     * Private constructor to prevent instantiation.
+     */
     private AudioManager() {
         // Private constructor
     }
@@ -56,8 +124,6 @@ public class AudioManager implements AudioEventListener {
         AudioPlayer.preloadMusic("gameOver", MUSIC_PATH + "gameover.wav");
 
         addListener(INSTANCE);
-
-        System.out.println("AudioManager initialized.");
     }
 
     /**
@@ -78,25 +144,6 @@ public class AudioManager implements AudioEventListener {
     public static void dispatch(final AudioEvent theEvent) {
         for (AudioEventListener listener : myListeners) {
             listener.onAudioEvent(theEvent);
-        }
-    }
-
-    /**
-     * Handles incoming audio events and plays the corresponding sound effects.
-     * This is the central point for all SFX playback logic.
-     *
-     * @param theEvent The audio event that occurred.
-     */
-    @Override
-    public void onAudioEvent(final AudioEvent theEvent) {
-        switch (theEvent) {
-            case MENU_SELECT -> new AudioBuilder().setPath(MENU_SELECT_SFX).setVolume(myCurrentUiVolume).playOnce();
-            case PLAYER_DOOR_OPEN -> new AudioBuilder().setPath(DOOR_SFX).setVolume(myCurrentSfxVolume).playOnce();
-            case PLAYER_FOOTSTEP_START -> new AudioBuilder().setPath(SFX_FOOTSTEP_PATH).setSfxId(SFX_FOOTSTEP_ID).setVolume(myCurrentSfxVolume).startLoop();
-            case PLAYER_FOOTSTEP_STOP -> stopLoopingSFX(SFX_FOOTSTEP_ID);
-            default -> {
-                // Do nothing for unhandled events
-            }
         }
     }
 
@@ -179,7 +226,6 @@ public class AudioManager implements AudioEventListener {
             case VICTORY -> myCurrentMusic = AudioPlayer.getMusicPlayer("victory");
             case GAME_OVER -> myCurrentMusic = AudioPlayer.getMusicPlayer("gameOver");
             default -> {
-                System.out.println("No music defined for state: " + theState);
                 myCurrentMusic = null;
                 return;
             }
@@ -238,23 +284,72 @@ public class AudioManager implements AudioEventListener {
     }
 
     /**
+     * Handles incoming audio events and plays the corresponding sound effects.
+     * This is the central point for all SFX playback logic.
+     *
+     * @param theEvent The audio event that occurred.
+     */
+    @Override
+    public void onAudioEvent(final AudioEvent theEvent) {
+        switch (theEvent) {
+            case MENU_SELECT -> new AudioBuilder().setPath(MENU_SELECT_SFX).setVolume(myCurrentUiVolume).playOnce();
+            case PLAYER_DOOR_OPEN -> new AudioBuilder().setPath(DOOR_SFX).setVolume(myCurrentSfxVolume).playOnce();
+            case PLAYER_FOOTSTEP_START ->
+                    new AudioBuilder().setPath(SFX_FOOTSTEP_PATH).setSfxId(SFX_FOOTSTEP_ID).setVolume(myCurrentSfxVolume).startLoop();
+            case PLAYER_FOOTSTEP_STOP -> stopLoopingSFX(SFX_FOOTSTEP_ID);
+            default -> {
+                // Do nothing for unhandled events
+            }
+        }
+    }
+
+    /**
      * A builder class for playing sound effects.
      */
     public static class AudioBuilder {
+        /**
+         * The unique identifier for the sound effect.
+         */
         private String mySfxId;
+
+        /**
+         * The path to the audio file.
+         */
         private String myPath;
+
+        /**
+         * The volume for the audio, from 0.0 to 1.0.
+         */
         private float myVolume = DEFAULT_VOLUME;
 
+        /**
+         * Sets the sound effect ID.
+         *
+         * @param theId The sound effect ID.
+         * @return This AudioBuilder instance for method chaining.
+         */
         public AudioBuilder setSfxId(final String theId) {
             mySfxId = theId;
             return this;
         }
 
+        /**
+         * Sets the audio file path.
+         *
+         * @param thePath The path to the audio file.
+         * @return This AudioBuilder instance for method chaining.
+         */
         public AudioBuilder setPath(final String thePath) {
             myPath = thePath;
             return this;
         }
 
+        /**
+         * Sets the volume for the audio.
+         *
+         * @param theVolume The volume, from 0.0 to 1.0.
+         * @return This AudioBuilder instance for method chaining.
+         */
         public AudioBuilder setVolume(final float theVolume) {
             myVolume = theVolume;
             return this;
@@ -265,7 +360,6 @@ public class AudioManager implements AudioEventListener {
          */
         public void playOnce() {
             if (myPath == null) {
-                System.err.println("Failed to play sound once");
                 return;
             }
             AudioPlayer.playSoundEffect(myPath, myVolume);
@@ -276,7 +370,6 @@ public class AudioManager implements AudioEventListener {
          */
         public void startLoop() {
             if (mySfxId == null || myPath == null) {
-                System.err.println("Failed to play looped sound");
                 return;
             }
             if (myActiveLoopingSFX.containsKey(mySfxId)) {

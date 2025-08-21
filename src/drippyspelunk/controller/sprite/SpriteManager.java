@@ -1,10 +1,10 @@
 package drippyspelunk.controller.sprite;
 
-import javax.swing.ImageIcon;
+import javax.imageio.ImageIO;
+import javax.swing.*;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
-import javax.imageio.ImageIO;
 
 /**
  * Manages all sprite loadings for the application.
@@ -14,12 +14,26 @@ import javax.imageio.ImageIO;
  */
 public final class SpriteManager {
 
+    /**
+     * The base path for all sprite resources.
+     */
     private static final String SPRITES_PATH = "/sprite/";
+
+    /**
+     * The singleton instance of the SpriteManager.
+     */
     private static final SpriteManager INSTANCE = new SpriteManager();
 
+    /**
+     * Private constructor to enforce a singleton pattern.
+     */
     private SpriteManager() {
     }
 
+    /**
+     * Initializes the SpriteManager by loading all necessary sprites and sprite sheets from the resources.
+     * This method should be called once at the start of the application.
+     */
     public static synchronized void initialize() {
         new SpriteBuilder().setIdentifier("exampleSheet").setPath(SPRITES_PATH + "example.png").load();
 
@@ -106,14 +120,24 @@ public final class SpriteManager {
         new SpriteBuilder().setIdentifier("ending_death_poison").setPath(SPRITES_PATH + "ending_death_poison.png").load();
         new SpriteBuilder().setIdentifier("ending_death_mystery").setPath(SPRITES_PATH + "ending_death_mystery.png").load();
         new SpriteBuilder().setIdentifier("ending_death_enemy").setPath(SPRITES_PATH + "ending_death_enemy.png").load();
-
-        System.out.println("SpriteManager initialized with all sprites.");
     }
 
+    /**
+     * Gets the singleton instance of the SpriteManager.
+     *
+     * @return The singleton SpriteManager instance.
+     */
     public static SpriteManager getInstance() {
         return INSTANCE;
     }
 
+    /**
+     * Gets an ImageIcon for the sprite with the given identifier.
+     *
+     * @param theIdentifier The unique identifier of the sprite.
+     * @return An ImageIcon for the requested sprite.
+     * @throws IllegalArgumentException if the sprite is not found.
+     */
     public static ImageIcon getSprite(final String theIdentifier) {
         final Sprite sprite = Sprite.getSprite(theIdentifier);
         if (sprite == null) {
@@ -122,29 +146,61 @@ public final class SpriteManager {
         return sprite.getImageIcon();
     }
 
+    /**
+     * A helper class for building and loading sprites.
+     */
     public static class SpriteBuilder {
+        /**
+         * The unique identifier for the sprite being built.
+         */
         private String myIdentifier;
+
+        /**
+         * The file path of the sprite or sprite sheet.
+         */
         private String myPath;
 
+        /**
+         * Sets the unique identifier for the sprite.
+         *
+         * @param theIdentifier The identifier.
+         * @return This SpriteBuilder instance for chaining.
+         */
         public SpriteBuilder setIdentifier(final String theIdentifier) {
             myIdentifier = theIdentifier;
             return this;
         }
 
+        /**
+         * Sets the file path of the sprite or sprite sheet.
+         *
+         * @param thePath The file path relative to the resources' directory.
+         * @return This SpriteBuilder instance for chaining.
+         */
         public SpriteBuilder setPath(final String thePath) {
             myPath = thePath;
             return this;
         }
 
+        /**
+         * Loads a single static sprite image.
+         */
         public void load() {
             if (myIdentifier == null || myPath == null) {
-                System.err.println("Failed to load sprite");
                 return;
             }
             Sprite.preloadSprite(myIdentifier, myPath);
         }
 
-
+        /**
+         * Loads a series of sprites from a single sheet, identifying them with a base identifier
+         * and a character suffix (e.g., "sprite_a", "sprite_b").
+         *
+         * @param theSpriteWidth  The width of each sprite.
+         * @param theSpriteHeight The height of each sprite.
+         * @param theSpriteCount  The number of sprites to load.
+         * @param theStartChar    The starting character for the identifier suffix.
+         */
         public void loadFromSheetWithCharacters(final int theSpriteWidth, final int theSpriteHeight, final int theSpriteCount, final char theStartChar) {
             try (InputStream inputStream = getClass().getResourceAsStream(myPath)) {
                 if (inputStream == null) {
@@ -165,11 +221,19 @@ public final class SpriteManager {
                     Sprite.preloadSpriteFromImage(spriteIdentifier, subImage);
                 }
             } catch (IOException exception) {
-                System.err.println("Error loading spritesheet " + myPath);
                 throw new RuntimeException("Failed to initialize spritesheet " + myPath, exception);
             }
         }
 
+        /**
+         * Loads an animated sprite sheet with multiple states and frames per state.
+         *
+         * @param theSpriteWidth      The width of each sprite frame.
+         * @param theSpriteHeight     The height of each sprite frame.
+         * @param theFrameCount       The number of frames in each animation state.
+         * @param theStateCount       The number of animation states.
+         * @param theStateIdentifiers An array of identifiers for each state.
+         */
         public void loadAnimatedSheet(final int theSpriteWidth, final int theSpriteHeight, final int theFrameCount, final int theStateCount, final String... theStateIdentifiers) {
             if (theStateIdentifiers.length != theStateCount) {
                 throw new IllegalArgumentException("Number of state identifiers must match state count");
@@ -188,21 +252,25 @@ public final class SpriteManager {
                     }
                 }
             } catch (IOException exception) {
-                System.err.println("Error loading animated spritesheet " + myPath);
                 throw new RuntimeException("Failed to initialize animated spritesheet " + myPath, exception);
             }
         }
 
+        /**
+         * Loads an animated sprite sheet specifically for a character (player or enemy).
+         * This handles the specific layout of standing frames and walking frames.
+         *
+         * @param theSpriteWidth      The width of each sprite frame.
+         * @param theSpriteHeight     The height of each sprite frame.
+         * @param theFrameCount       The number of frames per walking animation.
+         * @param theStateIdentifiers An array of identifiers for each state (standing and walking).
+         */
         public void loadEnemyAnimatedSheet(final int theSpriteWidth, final int theSpriteHeight, final int theFrameCount, final String... theStateIdentifiers) {
             try (InputStream inputStream = getClass().getResourceAsStream(myPath)) {
                 if (inputStream == null) {
                     throw new IOException("Resource not found " + myPath);
                 }
                 BufferedImage sheet = ImageIO.read(inputStream);
-
-                // Debug: Print sheet dimensions
-                System.out.println("Loading " + myPath + ": " + sheet.getWidth() + "x" + sheet.getHeight() +
-                        " (expecting " + (theFrameCount * theSpriteWidth) + "x" + (4 * theSpriteHeight) + ")");
 
                 // 4 directions: north, west, south, east (rows 0, 1, 2, 3)
                 for (int direction = 0; direction < 4; direction++) {
@@ -219,7 +287,6 @@ public final class SpriteManager {
                     }
                 }
             } catch (IOException exception) {
-                System.err.println("Error loading enemy animated spritesheet " + myPath);
                 throw new RuntimeException("Failed to initialize enemy animated spritesheet " + myPath, exception);
             }
         }

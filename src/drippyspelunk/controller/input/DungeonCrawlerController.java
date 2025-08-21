@@ -4,6 +4,7 @@ import drippyspelunk.controller.audio.AudioEvent;
 import drippyspelunk.controller.audio.AudioManager;
 import drippyspelunk.controller.core.StateManager;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
+import drippyspelunk.model.dungeon.DungeonCrawlerLogic.AttackType;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic.GameEndingType;
 import drippyspelunk.model.dungeon.entity.GameObject;
 import drippyspelunk.model.dungeon.entity.asset.ActiveBomb;
@@ -13,9 +14,8 @@ import drippyspelunk.view.dungeon.CombatOverlay;
 import drippyspelunk.view.dungeon.DungeonContentPanel;
 import drippyspelunk.view.dungeon.DungeonOverlayPanel;
 import drippyspelunk.view.dungeon.DungeonScreenPanel;
-import drippyspelunk.model.dungeon.DungeonCrawlerLogic.AttackType;
 
-import javax.swing.Timer;
+import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
@@ -34,64 +34,233 @@ import java.util.Random;
  */
 public class DungeonCrawlerController implements IController, PropertyChangeListener, ActionListener {
 
+    /**
+     * Default value for render timestamp.
+     */
     private static final int RENDER_TIMESTAMP_DEFAULT = 0;
+
+    /**
+     * Animation update rate for general sprites.
+     */
     private static final int ANIMATION_UPDATE_RATE = 10;
+
+    /**
+     * Number of frames in a general animation cycle.
+     */
     private static final int ANIMATION_FRAME_COUNT = 5;
+
+    /**
+     * Animation update rate for UI controls.
+     */
     private static final int CONTROLS_ANIMATION_UPDATE_RATE = 12;
+
+    /**
+     * Number of frames for controls animation.
+     */
     private static final int CONTROLS_ANIMATION_FRAME_COUNT = 3;
+
+    /**
+     * Number of frames for bomb ticking animation.
+     */
     private static final int BOMB_TICKING_FRAME_COUNT = 19;
+
+    /**
+     * Animation update rate for bomb ticking.
+     */
     private static final int BOMB_TICKING_UPDATE_RATE = 38;
+
+    /**
+     * Number of frames for bomb explosion animation.
+     */
     private static final int BOMB_EXPLOSION_FRAME_COUNT = 15;
+
+    /**
+     * Animation update rate for bomb explosion.
+     */
     private static final int BOMB_EXPLOSION_UPDATE_RATE = 9;
+
+    /**
+     * Number of frames for overlay animation.
+     */
     private static final int OVERLAY_ANIMATION_FRAME_COUNT = 12;
+
+    /**
+     * Animation update rate for overlay.
+     */
     private static final int OVERLAY_ANIMATION_UPDATE_RATE = 17;
+
+    /**
+     * The number of game ticks before a player is considered "idle".
+     */
     private static final int IDLE_THRESHOLD = 1800;
 
+    /**
+     * Action command for resuming the game.
+     */
     private static final String RESUME_GAME_COMMAND = "RESUME_GAME";
+
+    /**
+     * Action command for quick saving.
+     */
     private static final String QUICK_SAVE_COMMAND = "QUICK_SAVE";
+
+    /**
+     * Action command for saving the game.
+     */
     private static final String SAVE_GAME_COMMAND = "SAVE_GAME";
+
+    /**
+     * Action command for returning to the title screen.
+     */
     private static final String TITLE_COMMAND = "TITLE";
+
+    /**
+     * Action command for quitting the game.
+     */
     private static final String QUIT_COMMAND = "QUIT";
 
+    /**
+     * Action command for combat: block.
+     */
     private static final String COMBAT_BLOCK_COMMAND = "BLOCK";
+
+    /**
+     * Action command for combat: run.
+     */
     private static final String COMBAT_RUN_COMMAND = "RUN";
+
+    /**
+     * Action command for combat: light attack.
+     */
     private static final String COMBAT_LIGHT_ATTACK_COMMAND = "LIGHT_ATTACK";
+
+    /**
+     * Action command for combat: heavy attack.
+     */
     private static final String COMBAT_HEAVY_ATTACK_COMMAND = "HEAVY_ATTACK";
+
+    /**
+     * Action command for combat: Hail Mary attack.
+     */
     private static final String COMBAT_HAIL_MARY_COMMAND = "HAIL_MARY";
+
+    /**
+     * Action command for combat: class attack.
+     */
     private static final String COMBAT_CLASS_ATTACK_COMMAND = "CLASS_ATTACK";
 
+    /**
+     * Dialog message for quick save.
+     */
     private static final String DIALOG_QUICK_SAVE_PRESSED = "Quick Save button pressed";
+
+    /**
+     * Dialog message for saving the game.
+     */
     private static final String DIALOG_SAVE_GAME_PRESSED = "Save Game button pressed";
+
+    /**
+     * Dialog message for an unknown button.
+     */
     private static final String DIALOG_UNKNOWN_BUTTON = "Unknown button pressed: ";
 
+    /**
+     * The state of a bomb when it is ticking.
+     */
     private static final String BOMB_STATE_TICKING = "ticking";
+
+    /**
+     * The state of a bomb when it is exploding.
+     */
     private static final String BOMB_STATE_EXPLOSION = "explosion";
 
+    /**
+     * Starting frame index for animations.
+     */
     private static final int STARTING_FRAME_INDEX = 0;
+
+    /**
+     * Step for incrementing animation frames.
+     */
     private static final int INCREMENT_STEP = 1;
 
+    /**
+     * The main game logic instance.
+     */
     private final DungeonCrawlerLogic myLogic;
-    private final StateManager myStateManager;
-    private DungeonScreenPanel myView;
-    private DungeonContentPanel myContentPanel;
-    private DungeonOverlayPanel myOverlayPanel;
-    private CombatOverlay myCombatOverlay;
 
+    /**
+     * Manages application state transitions.
+     */
+    private final StateManager myStateManager;
+    /**
+     * Maps active bombs to their animation tick counters.
+     */
+    private final Map<ActiveBomb, Integer> myBombAnimationTickCounters = new HashMap<>();
+    /**
+     * Maps active bombs to their current animation frames.
+     */
+    private final Map<ActiveBomb, Integer> myBombAnimationFrames = new HashMap<>();
+    /**
+     * Timer for the overlay animation.
+     */
+    private final Timer myOverlayAnimationTimer;
+    /**
+     * Random number generator for idle animations.
+     */
+    private final Random myRandom = new Random();
+    /**
+     * The main view for the dungeon screen.
+     */
+    private DungeonScreenPanel myView;
+    /**
+     * The panel that displays the dungeon content.
+     */
+    private DungeonContentPanel myContentPanel;
+    /**
+     * The panel that displays the pause/menu overlay.
+     */
+    private DungeonOverlayPanel myOverlayPanel;
+    /**
+     * The overlay for combat-related UI.
+     */
+    private CombatOverlay myCombatOverlay;
+    /**
+     * Counter for player animation ticks.
+     */
     private int myPlayerAnimationTickCounter = 0;
+    /**
+     * Index of the current player animation frame.
+     */
     private int myPlayerAnimationFrameIndex = 0;
+    /**
+     * Counter for enemy animation ticks.
+     */
     private int myEnemyAnimationTickCounter = 0;
+    /**
+     * Counter for controls animation ticks.
+     */
     private int myControlsAnimationTickCounter = 0;
+    /**
+     * Index of the current controls animation frame.
+     */
     private int myControlsAnimationFrameIndex = 0;
+    /**
+     * Counter for player idle ticks.
+     */
     private int myIdleTickCounter = 0;
+    /**
+     * Index of the current overlay animation frame.
+     */
     private int myOverlayAnimationFrame = 0;
 
-    private final Map<ActiveBomb, Integer> myBombAnimationTickCounters = new HashMap<>();
-    private final Map<ActiveBomb, Integer> myBombAnimationFrames = new HashMap<>();
-
-    private final Timer myOverlayAnimationTimer;
-
-    private final Random myRandom = new Random();
-
+    /**
+     * Constructs a DungeonCrawlerController.
+     *
+     * @param theLogic        The game logic instance.
+     * @param theView         The dungeon screen panel view.
+     * @param theStateManager The state manager for game state transitions.
+     */
     public DungeonCrawlerController(final DungeonCrawlerLogic theLogic,
                                     final DungeonScreenPanel theView,
                                     final StateManager theStateManager) {
@@ -124,6 +293,11 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
         myOverlayAnimationTimer.setInitialDelay(RENDER_TIMESTAMP_DEFAULT);
     }
 
+    /**
+     * Sets the view for this controller.
+     *
+     * @param theView The dungeon screen panel view.
+     */
     public void setMyView(final DungeonScreenPanel theView) {
         myView = theView;
         myContentPanel = theView.getDungeonScreen().getDungeonContentPanel();
@@ -158,6 +332,11 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
         }
     }
 
+    /**
+     * Handles keyboard input when the game is paused.
+     *
+     * @param theKey The key code of the pressed key.
+     */
     private void handlePausedInput(final int theKey) {
         switch (theKey) {
             case KeyEvent.VK_P, KeyEvent.VK_ESCAPE -> {
@@ -169,6 +348,11 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
         }
     }
 
+    /**
+     * Handles keyboard input during combat.
+     *
+     * @param theKey The key code of the pressed key.
+     */
     private void handleCombatInput(final int theKey) {
         switch (theKey) {
             case KeyEvent.VK_1 -> {
@@ -204,6 +388,11 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
         }
     }
 
+    /**
+     * Handles keyboard input during normal gameplay (not paused or in combat).
+     *
+     * @param theKey The key code of the pressed key.
+     */
     private void handleNormalInput(final int theKey) {
         switch (theKey) {
             case KeyEvent.VK_A, KeyEvent.VK_LEFT -> myLogic.playerMoveLeft(true);
@@ -233,6 +422,11 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
         }
     }
 
+    /**
+     * Handles a click on an inventory item.
+     *
+     * @param theSlotIndex The index of the inventory slot.
+     */
     public void handleInventoryItemClick(final int theSlotIndex) {
         myLogic.useInventoryItem(theSlotIndex);
     }
@@ -247,8 +441,6 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
                     myStateManager.unpauseGame();
                     myOverlayAnimationTimer.stop();
                 }
-                case QUICK_SAVE_COMMAND -> System.out.println(DIALOG_QUICK_SAVE_PRESSED);
-                case SAVE_GAME_COMMAND -> System.out.println(DIALOG_SAVE_GAME_PRESSED);
                 case TITLE_COMMAND -> {
                     myStateManager.unpauseGame();
                     myStateManager.goToTitleScreen();
@@ -261,11 +453,16 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
                 case COMBAT_HEAVY_ATTACK_COMMAND -> myLogic.performAttack(AttackType.HEAVY);
                 case COMBAT_HAIL_MARY_COMMAND -> myLogic.performAttack(AttackType.HAIL_MARY);
                 case COMBAT_CLASS_ATTACK_COMMAND -> myLogic.performAttack(AttackType.CLASS_ATTACK);
-                default -> System.out.println(DIALOG_UNKNOWN_BUTTON + actionCommand);
+                default -> {
+
+                }
             }
         }
     }
 
+    /**
+     * Updates the player's animation state and frame.
+     */
     private void updatePlayerAnimation() {
         Player player = myLogic.getPlayer();
         Player.PlayerState oldState = player.getCurrentState();
@@ -333,6 +530,9 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
         }
     }
 
+    /**
+     * Updates the animation frames for all enemies in the current room.
+     */
     private void updateEnemyAnimations() {
         myEnemyAnimationTickCounter++;
         if (myEnemyAnimationTickCounter >= ANIMATION_UPDATE_RATE) {
@@ -348,6 +548,9 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
         }
     }
 
+    /**
+     * Updates the animation frame for the player controls panel.
+     */
     private void updateControlsAnimation() {
         myControlsAnimationTickCounter++;
         if (myControlsAnimationTickCounter >= CONTROLS_ANIMATION_UPDATE_RATE) {
@@ -357,6 +560,9 @@ public class DungeonCrawlerController implements IController, PropertyChangeList
         }
     }
 
+    /**
+     * Updates the animation frames for all active bombs.
+     */
     private void updateActiveBombAnimations() {
         for (final GameObject obj : myLogic.getAllObjects()) {
             if (obj instanceof ActiveBomb activeBomb) {

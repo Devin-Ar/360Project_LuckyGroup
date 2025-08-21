@@ -1,9 +1,9 @@
 package drippyspelunk.controller.core;
 
+import drippyspelunk.controller.config.ConfigManager;
 import drippyspelunk.controller.input.IController;
 import drippyspelunk.controller.states.IState;
 import drippyspelunk.view.ApplicationWindow;
-import drippyspelunk.controller.config.ConfigManager;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -32,42 +32,33 @@ public class ProgramDriver implements Runnable {
      * The application window of the program. Holds all visual elements.
      */
     private final ApplicationWindow myApplicationWindow;
-
+    /**
+     * A variable that represents if the game is paused.
+     */
+    private final AtomicBoolean myIsPaused = new AtomicBoolean(false);
     /**
      * The current controller of the program.
      */
     private IController myCurrentController;
-
     /**
      * The thread that runs the game logic.
      */
     private Thread myLogicThread;
-
     /**
      * A variable that represents if the game thread is running.
      */
     private volatile boolean myIsRunning = false;
-
     /**
      * The current state of the program.
      */
     private volatile IState myCurrentState;
 
-    /**
-     * A variable that represents if the game is paused.
-     */
-    private final AtomicBoolean myIsPaused = new AtomicBoolean(false);
-
-    /**
-     * A temporary variable that represents if the game window should be decorated.
-     */
-    boolean myIsUndecorated = false;
 
     /**
      * The constructor for the program driver. Creates a new application window.
      */
     public ProgramDriver() {
-        myApplicationWindow = new ApplicationWindow(myIsUndecorated);
+        myApplicationWindow = new ApplicationWindow(false);
     }
 
     /**
@@ -76,7 +67,7 @@ public class ProgramDriver implements Runnable {
      *
      * @param theNewState      The new state to transition to.
      * @param theNewController The controller for the new state.
-     * @param theIsUndecorated  The undecorated state to apply.
+     * @param theIsUndecorated The undecorated state to apply.
      */
     public void updateWindowContent(final IState theNewState, final IController theNewController, final boolean theIsUndecorated) {
         synchronized (this) { // Synchronize to prevent race conditions
@@ -99,6 +90,10 @@ public class ProgramDriver implements Runnable {
 
         }
     }
+
+    /**
+     * Starts the game loop thread.
+     */
     public synchronized void start() {
         if (myIsRunning) return;
 
@@ -109,6 +104,9 @@ public class ProgramDriver implements Runnable {
         System.out.println("ProgramDriver started.");
     }
 
+    /**
+     * Stops the game loop thread.
+     */
     public synchronized void stop() {
         if (!myIsRunning) return;
 
@@ -128,6 +126,9 @@ public class ProgramDriver implements Runnable {
         System.out.println("ProgramDriver stopped.");
     }
 
+    /**
+     * The main game loop logic, responsible for updating and rendering the game state at a fixed rate.
+     */
     @Override
     public void run() {
 
@@ -169,18 +170,37 @@ public class ProgramDriver implements Runnable {
         }
     }
 
+    /**
+     * Gets the GUI scale from the configuration.
+     *
+     * @return The GUI scale as an integer.
+     */
     public int getGuiScale() {
         return ConfigManager.getInstance().getInt("Scene", "gui_scale", 1);
     }
 
+    /**
+     * Toggles the pause state of the game.
+     */
     public void togglePause() {
         myIsPaused.set(!myIsPaused.get());
     }
 
+    /**
+     * Checks if the game is currently paused.
+     *
+     * @return True if the game is paused, false otherwise.
+     */
     public boolean isPaused() { // New method to query pause state
         return myIsPaused.get();
     }
 
-    public int getDifficulty() {return ConfigManager.getInstance().getInt("Scene", "difficulty", 1);}
-
+    /**
+     * Gets the current difficulty from the configuration.
+     *
+     * @return The difficulty level as an integer.
+     */
+    public int getDifficulty() {
+        return ConfigManager.getInstance().getInt("Scene", "difficulty", 1);
+    }
 }

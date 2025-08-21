@@ -1,22 +1,37 @@
 package drippyspelunk.controller.database;
 
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Character;
+
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-import drippyspelunk.model.dungeon.entity.dungeoncharacter.Character;
-
 /**
- * Manages SQLite database connections and character data operations
+ * Manages SQLite database connections and character data operations.
  *
  * @author David Norman
  * @version 1.2
  */
 public class DatabaseManager {
+
+    /**
+     * The URL for the SQLite database file.
+     */
     private static final String DB_URL = "jdbc:sqlite:res/userdata/database/gamedata.db";
+
+    /**
+     * The singleton instance of the DatabaseManager.
+     */
     private static DatabaseManager myInstance;
+
+    /**
+     * The active connection to the SQLite database.
+     */
     private Connection myConnection;
 
+    /**
+     * Private constructor to enforce singleton pattern.
+     */
     private DatabaseManager() {
         try {
             // Create database directory if it doesn't exist
@@ -27,12 +42,15 @@ public class DatabaseManager {
 
             myConnection = DriverManager.getConnection(DB_URL);
             initializeDatabase();
-            System.out.println("Database connection established successfully.");
-        } catch (SQLException e) {
-            System.err.println("Failed to connect to database: " + e.getMessage());
+        } catch (SQLException ignored) {
         }
     }
 
+    /**
+     * Gets the singleton instance of the DatabaseManager.
+     *
+     * @return The singleton DatabaseManager instance.
+     */
     public static synchronized DatabaseManager getMyInstance() {
         if (myInstance == null) {
             myInstance = new DatabaseManager();
@@ -40,24 +58,29 @@ public class DatabaseManager {
         return myInstance;
     }
 
+    /**
+     * Initializes the database by creating the 'Characters' table if it doesn't exist and populating it with default data.
+     *
+     * @throws SQLException If a database access error occurs.
+     */
     private void initializeDatabase() throws SQLException {
         String createTableSQL = """
-            CREATE TABLE IF NOT EXISTS Characters (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL,
-                characterType TEXT NOT NULL CHECK (characterType IN ('PLAYER', 'ENEMY')),
-                characterClass TEXT NOT NULL,
-                baseHP INTEGER NOT NULL,
-                baseAttackSpeed INTEGER NOT NULL,
-                baseChanceToHit REAL NOT NULL,
-                baseMinDamage INTEGER NOT NULL,
-                baseMaxDamage INTEGER NOT NULL,
-                moveSpeed INTEGER NOT NULL,
-                visionStat INTEGER NOT NULL,
-                level INTEGER NOT NULL DEFAULT 1,
-                preferredBiome INTEGER DEFAULT 0
-            )
-            """;
+                CREATE TABLE IF NOT EXISTS Characters (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name TEXT NOT NULL,
+                    characterType TEXT NOT NULL CHECK (characterType IN ('PLAYER', 'ENEMY')),
+                    characterClass TEXT NOT NULL,
+                    baseHP INTEGER NOT NULL,
+                    baseAttackSpeed INTEGER NOT NULL,
+                    baseChanceToHit REAL NOT NULL,
+                    baseMinDamage INTEGER NOT NULL,
+                    baseMaxDamage INTEGER NOT NULL,
+                    moveSpeed INTEGER NOT NULL,
+                    visionStat INTEGER NOT NULL,
+                    level INTEGER NOT NULL DEFAULT 1,
+                    preferredBiome INTEGER DEFAULT 0
+                )
+                """;
 
         try (Statement stmt = myConnection.createStatement()) {
             stmt.execute(createTableSQL);
@@ -65,6 +88,11 @@ public class DatabaseManager {
         }
     }
 
+    /**
+     * Populates the 'Characters' table with default player and enemy data if it's currently empty.
+     *
+     * @throws SQLException If a database access error occurs.
+     */
     private void populateDefaultData() throws SQLException {
         // Check if data already exists
         String checkSQL = "SELECT COUNT(*) FROM Characters";
@@ -72,16 +100,15 @@ public class DatabaseManager {
              ResultSet rs = stmt.executeQuery(checkSQL)) {
 
             if (rs.getInt(1) > 0) {
-                System.out.println("Character data already exists in database.");
                 return;
             }
         }
 
         String insertSQL = """
-            INSERT INTO Characters (name, characterType, characterClass, baseHP, baseAttackSpeed, 
-                                  baseChanceToHit, baseMinDamage, baseMaxDamage, moveSpeed, visionStat, level, preferredBiome) 
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """;
+                INSERT INTO Characters (name, characterType, characterClass, baseHP, baseAttackSpeed, 
+                                      baseChanceToHit, baseMinDamage, baseMaxDamage, moveSpeed, visionStat, level, preferredBiome) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """;
 
         try (PreparedStatement pstmt = myConnection.prepareStatement(insertSQL)) {
             // Insert Enemy data with biome preferences
@@ -105,11 +132,27 @@ public class DatabaseManager {
             insertCharacter(pstmt, "Noble Hero", "PLAYER", "Hero", 150, 3, 0.75, 25, 40, 3, 1, 1, 0);
             insertCharacter(pstmt, "Battle Warrior", "PLAYER", "Warrior", 120, 1, 0.70, 35, 50, 3, 1, 1, 0);
             insertCharacter(pstmt, "Holy Priestess", "PLAYER", "Priestess", 100, 3, 0.80, 20, 30, 3, 3, 1, 0);
-
-            System.out.println("Default character data populated successfully.");
         }
     }
 
+    /**
+     * Inserts a character's data into the database.
+     *
+     * @param thePSTMT          The prepared statement to use for the insertion.
+     * @param theName           The character's name.
+     * @param theType           The character's type (PLAYER or ENEMY).
+     * @param theCharClass      The character's class.
+     * @param theHP             The character's base hit points.
+     * @param theAttackSpeed    The character's base attack speed.
+     * @param theHitChance      The character's base chance to hit.
+     * @param theMinDmg         The character's base minimum damage.
+     * @param theMaxDmg         The character's base maximum damage.
+     * @param theMoveSpeed      The character's move speed.
+     * @param theVision         The character's vision stat.
+     * @param theLevel          The character's level.
+     * @param thePreferredBiome The character's preferred biome.
+     * @throws SQLException If a database access error occurs.
+     */
     private void insertCharacter(PreparedStatement thePSTMT, String theName, String theType, String theCharClass,
                                  int theHP, int theAttackSpeed, double theHitChance, int theMinDmg, int theMaxDmg,
                                  int theMoveSpeed, int theVision, int theLevel, int thePreferredBiome) throws SQLException {
@@ -128,6 +171,12 @@ public class DatabaseManager {
         thePSTMT.executeUpdate();
     }
 
+    /**
+     * Gets a character from the database by their name.
+     *
+     * @param theName The name of the character to retrieve.
+     * @return A Character object if found, otherwise null.
+     */
     public Character getCharacterByName(String theName) {
         String sql = "SELECT * FROM Characters WHERE name = ?";
         try (PreparedStatement pstmt = myConnection.prepareStatement(sql)) {
@@ -137,12 +186,17 @@ public class DatabaseManager {
             if (rs.next()) {
                 return createCharacterFromResultSet(rs);
             }
-        } catch (SQLException e) {
-            System.err.println("Error retrieving character: " + e.getMessage());
+        } catch (SQLException ignored) {
         }
         return null;
     }
 
+    /**
+     * Gets a list of characters from the database based on their type.
+     *
+     * @param theType The CharacterType (PLAYER or ENEMY).
+     * @return A list of Character objects.
+     */
     public List<Character> getCharactersByType(Character.CharacterType theType) {
         List<Character> characters = new ArrayList<>();
         String sql = "SELECT * FROM Characters WHERE characterType = ?";
@@ -154,12 +208,17 @@ public class DatabaseManager {
             while (rs.next()) {
                 characters.add(createCharacterFromResultSet(rs));
             }
-        } catch (SQLException e) {
-            System.err.println("Error retrieving characters by type: " + e.getMessage());
+        } catch (SQLException ignored) {
         }
         return characters;
     }
 
+    /**
+     * Gets a list of characters from the database based on their class.
+     *
+     * @param theCharacterClass The character's class name.
+     * @return A list of Character objects.
+     */
     public List<Character> getCharactersByClass(String theCharacterClass) {
         List<Character> characters = new ArrayList<>();
         String sql = "SELECT * FROM Characters WHERE characterClass = ?";
@@ -171,12 +230,16 @@ public class DatabaseManager {
             while (rs.next()) {
                 characters.add(createCharacterFromResultSet(rs));
             }
-        } catch (SQLException e) {
-            System.err.println("Error retrieving characters by class: " + e.getMessage());
+        } catch (SQLException ignored) {
         }
         return characters;
     }
 
+    /**
+     * Gets a random enemy from the database.
+     *
+     * @return A random Character object of type ENEMY, or null if none are found.
+     */
     public Character getRandomEnemy() {
         String sql = "SELECT * FROM Characters WHERE characterType = 'ENEMY' ORDER BY RANDOM() LIMIT 1";
         try (Statement stmt = myConnection.createStatement();
@@ -185,8 +248,7 @@ public class DatabaseManager {
             if (rs.next()) {
                 return createCharacterFromResultSet(rs);
             }
-        } catch (SQLException e) {
-            System.err.println("Error retrieving random enemy: " + e.getMessage());
+        } catch (SQLException ignored) {
         }
         return null;
     }
@@ -198,6 +260,9 @@ public class DatabaseManager {
      * Biome 3: Skeletons
      * Biome 4: Orcs
      * Biome 5: Dragons
+     *
+     * @param theBiome The biome number.
+     * @return A random Character object of type ENEMY, or null if an error occurs.
      */
     public Character getRandomEnemyForBiome(int theBiome) {
         return switch (theBiome) {
@@ -209,7 +274,9 @@ public class DatabaseManager {
     }
 
     /**
-     * Gets a random non-dragon enemy (for starting area and cross-biome spawning)
+     * Gets a random non-dragon enemy (for starting area and cross-biome spawning).
+     *
+     * @return A random Character object that is not a Dragon.
      */
     private Character getRandomNonDragonEnemy() {
         String sql = "SELECT * FROM Characters WHERE characterType = 'ENEMY' AND characterClass != 'Dragon' ORDER BY RANDOM() LIMIT 1";
@@ -219,14 +286,15 @@ public class DatabaseManager {
             if (rs.next()) {
                 return createCharacterFromResultSet(rs);
             }
-        } catch (SQLException e) {
-            System.err.println("Error retrieving non-dragon enemy: " + e.getMessage());
+        } catch (SQLException ignored) {
         }
         return null;
     }
 
     /**
-     * Gets a random dragon enemy (for dragon territory only)
+     * Gets a random dragon enemy (for dragon territory only).
+     *
+     * @return A random Character object of class Dragon.
      */
     private Character getRandomDragonEnemy() {
         String sql = "SELECT * FROM Characters WHERE characterType = 'ENEMY' AND characterClass = 'Dragon' ORDER BY RANDOM() LIMIT 1";
@@ -236,14 +304,16 @@ public class DatabaseManager {
             if (rs.next()) {
                 return createCharacterFromResultSet(rs);
             }
-        } catch (SQLException e) {
-            System.err.println("Error retrieving dragon enemy: " + e.getMessage());
+        } catch (SQLException ignored) {
         }
         return null;
     }
 
     /**
-     * Gets a random enemy by biome preference (for specific biome spawning)
+     * Gets a random enemy by biome preference (for specific biome spawning).
+     *
+     * @param theBiome The biome number.
+     * @return A random Character object matching the biome preference, or a non-dragon enemy as a fallback.
      */
     private Character getRandomEnemyByPreference(int theBiome) {
         String enemyClass = switch (theBiome) {
@@ -262,8 +332,7 @@ public class DatabaseManager {
                 if (rs.next()) {
                     return createCharacterFromResultSet(rs);
                 }
-            } catch (SQLException e) {
-                System.err.println("Error retrieving enemy by class preference: " + e.getMessage());
+            } catch (SQLException ignored) {
             }
         }
 
@@ -271,6 +340,13 @@ public class DatabaseManager {
         return getRandomNonDragonEnemy();
     }
 
+    /**
+     * Creates a Character object from a ResultSet.
+     *
+     * @param theResultSet The ResultSet containing character data.
+     * @return A new Character object populated with data from the ResultSet.
+     * @throws SQLException If a database access error occurs.
+     */
     private Character createCharacterFromResultSet(ResultSet theResultSet) throws SQLException {
         Character character = new Character();
         character.setId(theResultSet.getInt("id"));
@@ -290,21 +366,22 @@ public class DatabaseManager {
         try {
             character.setPreferredBiome(theResultSet.getInt("preferredBiome"));
         } catch (SQLException e) {
-            // Column doesn't exist in older database, default to 0
+            // Column doesn't exist in an older database, default to 0
             character.setPreferredBiome(0);
         }
 
         return character;
     }
 
+    /**
+     * Closes the database connection.
+     */
     public void closeConnection() {
         try {
             if (myConnection != null && !myConnection.isClosed()) {
                 myConnection.close();
-                System.out.println("Database connection closed.");
             }
-        } catch (SQLException e) {
-            System.err.println("Error closing database connection: " + e.getMessage());
+        } catch (SQLException ignored) {
         }
     }
 }
