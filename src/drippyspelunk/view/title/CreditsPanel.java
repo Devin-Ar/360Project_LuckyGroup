@@ -39,13 +39,17 @@ class CreditsPanel extends JPanel {
         panel.setBackground(Color.MAGENTA.darker());
 
         final String[] credits = {
+                "Led by:",
+                "Devin Arroyo",
+                "",
                 "Programmers:",
                 "David Norman",
                 "Devin Arroyo",
                 "Mark Malyshev",
                 "",
                 "Art by:",
-                "temp"
+                "Kevin Michalson",
+                "Mark Malyshev"
         };
 
         for (final String credit : credits) {
