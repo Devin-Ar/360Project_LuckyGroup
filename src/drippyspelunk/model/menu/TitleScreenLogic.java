@@ -13,7 +13,8 @@ import java.util.List;
  * The logic for the title screen.
  *
  * @author Devin Arroyo
- * @version 1.3
+ * @author David Norman
+ * @version 1.4
  */
 public class TitleScreenLogic {
 
@@ -52,6 +53,11 @@ public class TitleScreenLogic {
      * @param theNewSettings The new settings data to apply.
      */
     public void applyAndSaveSettings(final SettingsData theNewSettings) {
+        // Handle null settings
+        if (theNewSettings == null) {
+            return;
+        }
+
         try {
             ConfigManager.getInstance().setValue("Scene", "gui_scale", String.valueOf(theNewSettings.getGuiScale()));
             ConfigManager.getInstance().setValue("Scene", "undecorated", String.valueOf(theNewSettings.isUndecorated()));

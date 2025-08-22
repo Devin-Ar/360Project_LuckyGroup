@@ -12,7 +12,7 @@ import java.util.Random;
  *
  * @author David Norman
  * @author Devin Arroyo
- * @version 1.5
+ * @version 1.6
  */
 public class CombatManager {
 
@@ -46,6 +46,11 @@ public class CombatManager {
      * @return The result of the attack.
      */
     public CombatResult performPlayerAttack(final AttackType theAttackType, final Enemy theTarget, final Player thePlayer) {
+        // Handle null parameters
+        if (theAttackType == null || theTarget == null || thePlayer == null) {
+            return new CombatResult(false, 0, "Invalid attack parameters");
+        }
+
         int hitChance;
         int minDamage;
         int maxDamage;
@@ -105,6 +110,11 @@ public class CombatManager {
      * @return The result of the attack.
      */
     public CombatResult performEnemyAttack(final Enemy theAttacker, final Player theTarget) {
+        // Handle null parameters
+        if (theAttacker == null || theTarget == null) {
+            return new CombatResult(false, 0, "Invalid attack parameters");
+        }
+
         // Use enemy's database stats for hit chance (convert to percentage)
         final int enemyHitChance = (int) (theAttacker.getHitChance() * 100);
         final boolean hits = myRandom.nextInt(100) < enemyHitChance;
@@ -154,6 +164,11 @@ public class CombatManager {
      * @return The result of the blocked attack.
      */
     public CombatResult performBlockedEnemyAttack(final Enemy theAttacker, final Player theTarget) {
+        // Handle null parameters
+        if (theAttacker == null || theTarget == null) {
+            return new CombatResult(false, 0, "Invalid attack parameters");
+        }
+
         // Enemy still needs to hit even when blocked
         final int enemyHitChance = (int) (theAttacker.getHitChance() * 100);
         final boolean hits = myRandom.nextInt(100) < enemyHitChance;
@@ -182,6 +197,11 @@ public class CombatManager {
      * @return The amount of experience gained.
      */
     public int calculateExperienceGain(final Enemy theDefeatedEnemy) {
+        // Handle null enemy
+        if (theDefeatedEnemy == null) {
+            return 0;
+        }
+
         // Base XP based on enemy level and max health
         final int baseXP = theDefeatedEnemy.getLevel() * 10;
         final int healthBonus = theDefeatedEnemy.getMaxHealth() / 10;
@@ -225,6 +245,11 @@ public class CombatManager {
      * @return The result of using the potion.
      */
     public CombatResult useHealthPotion(final Player thePlayer) {
+        // Handle null player
+        if (thePlayer == null) {
+            return new CombatResult(false, 0, "Invalid player");
+        }
+
         final int healAmount = 30; // Standard heal amount
         final int oldHealth = thePlayer.getHealth();
         thePlayer.heal(healAmount);
@@ -241,6 +266,11 @@ public class CombatManager {
      * @return The result of using the potion.
      */
     public CombatResult usePoisonPotion(final Enemy theEnemy) {
+        // Handle null enemy
+        if (theEnemy == null) {
+            return new CombatResult(false, 0, "Invalid enemy");
+        }
+
         theEnemy.setPoisoned(true);
         final int harmAmount = 10; // Standard Harm amount per turn
         final String message = String.format("Used Poison potion! Enemy will take %d HP every turn.", harmAmount);
@@ -254,6 +284,11 @@ public class CombatManager {
      * @return The result of using the bomb.
      */
     public CombatResult useBomb(final Enemy theEnemy) {
+        // Handle null enemy
+        if (theEnemy == null) {
+            return new CombatResult(false, 0, "Invalid enemy");
+        }
+
         final int harmAmount = 50; // Standard Harm amount
         final int oldHealth = theEnemy.getHealth();
         theEnemy.takeDamage(harmAmount);
@@ -270,6 +305,11 @@ public class CombatManager {
      * @return True if the escape is successful, false otherwise.
      */
     public boolean canRunFromCombat(final Enemy theEnemy) {
+        // Handle null enemy - allow escape if no enemy
+        if (theEnemy == null) {
+            return true;
+        }
+
         // Higher level enemies are harder to run from
         final int escapeChance = Math.max(30, 80 - (theEnemy.getLevel() * 10));
         return myRandom.nextInt(100) < escapeChance;

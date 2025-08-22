@@ -15,7 +15,7 @@ import java.beans.PropertyChangeSupport;
  *
  * @author David Norman
  * @author Devin Arroyo
- * @version 1.5
+ * @version 1.6
  */
 public class CombatLogic {
 
@@ -280,6 +280,13 @@ public class CombatLogic {
      * @param theEnemy The enemy to start combat with.
      */
     public void startCombat(final Enemy theEnemy) {
+        // Handle null enemy
+        if (theEnemy == null) {
+            if (myPCS != null) {
+                myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, "null enemy");
+            }
+            return;
+        }
         myInCombat = true;
         myCurrentCombatEnemy = theEnemy;
         myIsBlocking = false;
