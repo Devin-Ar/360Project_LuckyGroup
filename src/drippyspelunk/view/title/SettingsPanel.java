@@ -1,7 +1,7 @@
 package drippyspelunk.view.title;
 
-import drippyspelunk.model.menu.SettingsData;
 import drippyspelunk.controller.audio.AudioManager;
+import drippyspelunk.model.menu.SettingsData;
 
 import javax.swing.*;
 import java.awt.*;
@@ -17,54 +17,138 @@ import java.util.Hashtable;
  */
 public class SettingsPanel extends JPanel {
 
+    /**
+     * The font name used for all text.
+     */
     private static final String FONT_NAME = "SansSerif";
+    /**
+     * The font size for the panel title.
+     */
     private static final int TITLE_FONT_SIZE = 16;
+    /**
+     * The font size for settings labels and slider labels.
+     */
     private static final int SETTINGS_FONT_SIZE = 12;
+    /**
+     * The base width for all sliders.
+     */
     private static final int SLIDER_WIDTH = 200;
+    /**
+     * The base height for all sliders.
+     */
     private static final int SLIDER_HEIGHT = 50;
+    /**
+     * The base width for value labels next to sliders.
+     */
     private static final int VALUE_LABEL_WIDTH = 40;
+    /**
+     * The base height for value labels next to sliders.
+     */
     private static final int VALUE_LABEL_HEIGHT = 25;
-    private static final int BUTTON_WIDTH = 30;
-    private static final int BUTTON_HEIGHT = 25;
+    /**
+     * The base size for insets (padding) around components.
+     */
     private static final int INSET_SIZE = 5;
 
+    /**
+     * The minimum value for the GUI scale slider.
+     */
     private static final int GUI_SCALE_MIN = 1;
+    /**
+     * The maximum value for the GUI scale slider.
+     */
     private static final int GUI_SCALE_MAX = 6;
-    private static final int GUI_SCALE_STEP = 1;
+    /**
+     * The minimum value for volume sliders.
+     */
     private static final int VOLUME_SLIDER_MIN = 0;
+    /**
+     * The maximum value for volume sliders.
+     */
     private static final float VOLUME_SLIDER_MAX = 100;
-    private static final int VOLUME_SLIDER_STEP = 1;
+    /**
+     * The spacing between major ticks on volume sliders.
+     */
     private static final int VOLUME_TICK_SPACING = 25;
+    /**
+     * A constant for 50 percent, used for volume slider labels.
+     */
     private static final int PERCENT_50 = 50;
+    /**
+     * A constant for 100 percent, used for volume slider labels.
+     */
     private static final int PERCENT_100 = 100;
+    /**
+     * The minimum difficulty value.
+     */
     private static final int DIFFICULTY_MIN = 1;
+    /**
+     * The maximum difficulty value.
+     */
     private static final int DIFFICULTY_MAX = 3;
 
     // Scroll pane constants
+    /**
+     * The scroll unit increment for the scroll pane.
+     */
     private static final int SCROLL_UNIT_INCREMENT = 16;
+    /**
+     * The padding for the content within the scroll pane.
+     */
     private static final int CONTENT_PADDING = 20;
 
+    /**
+     * Checkbox to enable/disable an undecorated window.
+     */
     private final JCheckBox myUndecoratedCheckbox;
+    /**
+     * Slider to control music volume.
+     */
     private final JSlider myMusicSlider;
+    /**
+     * Label to display the current music volume value.
+     */
     private final JLabel myMusicLabelValue;
+    /**
+     * Slider to control sound effects volume.
+     */
     private final JSlider mySfxSlider;
+    /**
+     * Label to display the current sound effects volume value.
+     */
     private final JLabel mySfxLabelValue;
+    /**
+     * Slider to control UI sound volume.
+     */
     private final JSlider myUiSlider;
+    /**
+     * Label to display the current UI sound volume value.
+     */
     private final JLabel myUiLabelValue;
+    /**
+     * Slider to control the game difficulty.
+     */
     private final JSlider myDifficultySlider;
-    private final JButton myApplyButton;
 
+    /**
+     * The current GUI scale value.
+     */
     private int myCurrentGuiScale;
 
+    /**
+     * Constructs the settings panel.
+     *
+     * @param theInitialSettings The initial settings data to populate the UI.
+     * @param theApplyButton     The button that, when clicked, will apply settings.
+     */
     public SettingsPanel(final SettingsData theInitialSettings, final JButton theApplyButton) {
         final int guiScale = theInitialSettings.getGuiScale();
         myCurrentGuiScale = guiScale;
-        myApplyButton = theApplyButton;
         setBackground(Color.ORANGE.darker());
         setLayout(new BorderLayout());
 
         // Set up Apply button to handle audio changes
-        myApplyButton.addActionListener(e -> applyAudioSettings());
+        theApplyButton.addActionListener(e -> applyAudioSettings());
 
         // Create the main content panel with GridBagLayout
         final JPanel contentPanel = new JPanel(new GridBagLayout());
@@ -212,6 +296,13 @@ public class SettingsPanel extends JPanel {
         add(scrollPane, BorderLayout.CENTER);
     }
 
+    /**
+     * Creates a JSlider for volume control with specified initial value and GUI scale.
+     *
+     * @param theInitialValue The initial volume value (0.0 to 1.0).
+     * @param theGuiScale     The GUI scaling factor.
+     * @return A configured JSlider.
+     */
     private JSlider createVolumeSlider(final float theInitialValue, final int theGuiScale) {
         final JSlider slider = new JSlider(VOLUME_SLIDER_MIN, (int) VOLUME_SLIDER_MAX, (int) (theInitialValue * VOLUME_SLIDER_MAX));
         slider.setMajorTickSpacing(VOLUME_TICK_SPACING);
@@ -236,6 +327,13 @@ public class SettingsPanel extends JPanel {
         return slider;
     }
 
+    /**
+     * Creates a JLabel to display the numerical value of a slider.
+     *
+     * @param theValue    The initial value to display.
+     * @param theGuiScale The GUI scaling factor.
+     * @return A configured JLabel.
+     */
     private JLabel createValueLabel(final int theValue, final int theGuiScale) {
         JLabel label = new JLabel(String.valueOf(theValue));
         label.setForeground(Color.WHITE);
@@ -245,6 +343,13 @@ public class SettingsPanel extends JPanel {
         return label;
     }
 
+    /**
+     * Creates a JSlider for difficulty selection.
+     *
+     * @param theInitialValue The initial difficulty value.
+     * @param theGuiScale     The GUI scaling factor.
+     * @return A configured JSlider.
+     */
     private JSlider createDifficultySlider(final int theInitialValue, final int theGuiScale) {
         int initialValue = Math.max(DIFFICULTY_MIN, Math.min(DIFFICULTY_MAX, theInitialValue));
 
@@ -283,26 +388,56 @@ public class SettingsPanel extends JPanel {
         System.out.println("Audio settings applied!");
     }
 
+    /**
+     * Gets the current value of the GUI scale slider.
+     *
+     * @return The GUI scale value.
+     */
     public int getGuiScaleValue() {
         return myCurrentGuiScale;
     }
 
+    /**
+     * Gets the selected state of the undecorated window checkbox.
+     *
+     * @return true if the checkbox is selected, false otherwise.
+     */
     public boolean getUndecoratedValue() {
         return myUndecoratedCheckbox.isSelected();
     }
 
+    /**
+     * Gets the current value of the music volume slider.
+     *
+     * @return The music volume as a float between 0.0 and 1.0.
+     */
     public float getMusicSliderValue() {
         return myMusicSlider.getValue() / VOLUME_SLIDER_MAX;
     }
 
+    /**
+     * Gets the current value of the sound effects volume slider.
+     *
+     * @return The SFX volume as a float between 0.0 and 1.0.
+     */
     public float getSfxSliderValue() {
         return mySfxSlider.getValue() / VOLUME_SLIDER_MAX;
     }
 
+    /**
+     * Gets the current value of the UI sound volume slider.
+     *
+     * @return The UI volume as a float between 0.0 and 1.0.
+     */
     public float getUiSliderValue() {
         return myUiSlider.getValue() / VOLUME_SLIDER_MAX;
     }
 
+    /**
+     * Gets the current value of the difficulty slider.
+     *
+     * @return The difficulty value.
+     */
     public int getDifficultySliderValue() {
         return myDifficultySlider.getValue();
     }

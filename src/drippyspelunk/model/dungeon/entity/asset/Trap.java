@@ -2,22 +2,8 @@ package drippyspelunk.model.dungeon.entity.asset;
 
 import drippyspelunk.model.dungeon.entity.GameObject;
 
-import java.util.Random;
-
-/* Trap Types:
- 1: Health Loss
- 2: Vision reduction
- 3: Slowness effect for a time
- 4: Health and Vision Loss
- 5: Health and Speed Loss
- 6: Speed and Vision loss
- 7: Speed and Vision and Health loss
-
-*/
-
 /**
  * A Trap object within the dungeon.
- * Currently just exists as a placeholder.
  *
  * @author Devin Arroyo
  * @author David Norman
@@ -25,16 +11,22 @@ import java.util.Random;
  */
 public class Trap extends GameObject {
 
-    private final Random myRandom = new Random();
-
-
-    public Trap(int theX, int theY, int theWidth, int theHeight) {
+    /**
+     * Constructs a Trap object with specified position and dimensions.
+     *
+     * @param theX      The x-coordinate of the trap.
+     * @param theY      The y-coordinate of the trap.
+     * @param theWidth  The width of the trap.
+     * @param theHeight The height of the trap.
+     */
+    public Trap(final int theX, final int theY, final int theWidth, final int theHeight) {
         super(theX, theY, theWidth, theHeight);
     }
 
+    /**
+     * Updates the state of the trap. This method is currently empty as the trap is a static object.
+     */
     @Override
     public void update() {
-        int severity = myRandom.nextInt(7); // Assuming 7 possible trap types
-        // How do we affect the player from within here? Should it be done in a different method or in the logic function?
     }
 }

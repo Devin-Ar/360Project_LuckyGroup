@@ -1,13 +1,13 @@
 package drippyspelunk.model.dungeon;
 
+import drippyspelunk.model.dungeon.DungeonCrawlerLogic.AttackType;
+import drippyspelunk.model.dungeon.entity.Inventory;
 import drippyspelunk.model.dungeon.entity.asset.Consumable;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
-import drippyspelunk.model.dungeon.entity.Inventory;
-import drippyspelunk.model.dungeon.DungeonCrawlerLogic.AttackType;
 
 import javax.swing.*;
-import java.awt.Point;
+import java.awt.*;
 import java.beans.PropertyChangeSupport;
 
 /**
@@ -19,92 +19,223 @@ import java.beans.PropertyChangeSupport;
  */
 public class CombatLogic {
 
-    // Combat positioning constants - positioned under health bars
-    private static final int COMBAT_PLAYER_X = 130;  // centered under player health bar
-    private static final int COMBAT_PLAYER_Y = 200;   // moved down to be under health bar
-    private static final int COMBAT_ENEMY_X = 310;   // moved further right to be under enemy health bar
-    private static final int COMBAT_ENEMY_Y = 160;    // moved down to be visible under health bar
-
-    // Combat system constants
-    private static final double PLAYER_INITIATIVE_ADVANTAGE = 0.6; // 60% chance for player on ties
-    private static final int ATTACK_DIALOG_SCALE = 1;
-    private static final int ENEMY_TURN_BASE_DELAY_MS = 1500;
-    private static final int ENEMY_TURN_MIN_DELAY_MS = 500;
-    private static final int ENEMY_SPEED_DELAY_MODIFIER_MS = 100;
-    private static final int ENEMY_POISON_DAMAGE = 10;
-
-    // Off-screen positioning and health constants for defeated enemies
-    private static final int DEFEATED_ENEMY_HEALTH = 0;
-    private static final int OFFSCREEN_POSITION = -1000;
-
-    // Magic Strings
-    private static final String COMBAT_MESSAGE_PROPERTY = "combatMessage";
-    private static final String INVENTORY_CHANGED_PROPERTY = "inventoryChanged";
-    private static final String ITEM_TYPE_HEALTH_POTION = "HealthPotion";
-    private static final String ITEM_TYPE_POISON_POTION = "PoisonPotion";
-    private static final String ITEM_TYPE_BOMB = "Bomb";
-    private static final String DIALOG_ITEM_SELECTION_TITLE = "Combat Inventory";
-    private static final String DIALOG_ITEM_SELECTION_MESSAGE = "Choose an item to use:";
-
-    // Combat dialog messages
-    private static final String MESSAGE_COMBAT_STARTED_PART1 = "Combat started with ";
-    private static final String MESSAGE_LEVEL_PART1 = " (Level ";
-    private static final String MESSAGE_LEVEL_PART2 = " ";
-    private static final String MESSAGE_LEVEL_PART3 = ")";
-    private static final String MESSAGE_PLAYER_FASTER_PART1 = "You attack first! (Your speed: ";
-    private static final String MESSAGE_PLAYER_FASTER_PART2 = " vs ";
-    private static final String MESSAGE_PLAYER_FASTER_PART3 = "'s speed: ";
-    private static final String MESSAGE_PLAYER_FASTER_PART4 = ")";
-    private static final String MESSAGE_ENEMY_FASTER_PART1 = " attacks first! (Their speed: ";
-    private static final String MESSAGE_ENEMY_FASTER_PART2 = " vs your speed: ";
-    private static final String MESSAGE_EQUAL_SPEED_PART1 = "Equal speed! ";
-    private static final String MESSAGE_EQUAL_SPEED_PART2 = " wins initiative.";
-    private static final String MESSAGE_PLAYER_FASTER_LOG = "Player is faster! (Speed: ";
-    private static final String MESSAGE_ENEMY_FASTER_LOG = "Enemy is faster! (Speed: ";
-    private static final String MESSAGE_COMBAT_ENDED = "Combat ended";
-    private static final String MESSAGE_PLAYER_TURN_WAIT = "It's not your turn! Wait for ";
-    private static final String MESSAGE_PLAYER_TURN_WAIT_END = " to finish their attack.";
-    private static final String MESSAGE_PLAYER_TURN_WAIT_SHORT = "Wait for your turn!";
-    private static final String MESSAGE_VICTORY_PART1 = "Victory! Gained ";
-    private static final String MESSAGE_VICTORY_PART2 = " XP.";
-    private static final String MESSAGE_VICTORY_LEVEL_UP_PART1 = " LEVEL UP! Now level ";
-    private static final String MESSAGE_VICTORY_LEVEL_UP_PART2 = "!";
-    private static final String MESSAGE_DEFENSE_FAILED_PREFIX = "Block failed! ";
-    private static final String MESSAGE_DEFEAT_PART1 = "Defeat! You have been slain by ";
-    private static final String MESSAGE_YOUR_TURN_ACTION = "Your turn! Choose your action.";
-    private static final String MESSAGE_INVENTORY_EMPTY = "Inventory is empty!";
-    private static final String MESSAGE_INVALID_ITEM_COMBAT = "Selected Item cannot be used in combat!";
-    private static final String MESSAGE_BLOCK_STANCE_PART1 = "Preparing to block... (Current block chance: ";
-    private static final String MESSAGE_BLOCK_STANCE_PART2 = "%)";
-    private static final String MESSAGE_BLOCK_STANCE_SHORT_PART1 = "Blocking stance! (Block chance: ";
-    private static final String MESSAGE_FLEE_SUCCESS = "Successfully fled from combat!";
-    private static final String MESSAGE_FLEE_SUCCESS_UI = "You successfully flee from combat!";
-    private static final String MESSAGE_ENEMY_DISABLED_LOG = "Enemy ";
-    private static final String MESSAGE_ENEMY_DISABLED_LOG_END = " has been disabled";
-    private static final String MESSAGE_FLEE_FAIL_PART1 = "Failed to escape! ";
-    private static final String MESSAGE_FLEE_FAIL_PART2 = " blocks your path!";
-
-    // Combat state fields
-    private boolean myInCombat = false;
-    private Enemy myCurrentCombatEnemy = null;
-    private Point myPlayerPreCombatPosition = null;
-    private Point myEnemyPreCombatPosition = null;
-    private Room myPreCombatRoom = null; // Store the room before combat
-    private boolean myPlayerRanFromCombat = false; // Track if player fled
-
-    // Combat system fields
-    private final CombatManager myCombatManager;
-    private boolean myIsPlayerTurn = true;
-    private boolean myIsBlocking = false;
-
-    // References to main game components
-    private final PropertyChangeSupport myPCS;
-    private final Player myPlayer;
-    private final Inventory<Consumable> myInventory;
-    private final DungeonCrawlerLogic myMainLogic;
+    /**
+     * The X coordinate for the player's combat position.
+     */
+    private static final int COMBAT_PLAYER_X = 130;
+    /**
+     * The Y coordinate for the player's combat position.
+     */
+    private static final int COMBAT_PLAYER_Y = 200;
+    /**
+     * The X coordinate for the enemy's combat position.
+     */
+    private static final int COMBAT_ENEMY_X = 310;
+    /**
+     * The Y coordinate for the enemy's combat position.
+     */
+    private static final int COMBAT_ENEMY_Y = 160;
 
     /**
-     * Constructor for CombatLogic
+     * The player's initiative advantage on a speed tie.
+     */
+    private static final double PLAYER_INITIATIVE_ADVANTAGE = 0.6; // 60% chance for player on ties
+    /**
+     * The base delay for the enemy's turn in milliseconds.
+     */
+    private static final int ENEMY_TURN_BASE_DELAY_MS = 1500;
+    /**
+     * The minimum delay for the enemy's turn in milliseconds.
+     */
+    private static final int ENEMY_TURN_MIN_DELAY_MS = 500;
+    /**
+     * The delay modifier based on the enemy's speed.
+     */
+    private static final int ENEMY_SPEED_DELAY_MODIFIER_MS = 100;
+    /**
+     * The amount of damage dealt by poison each turn.
+     */
+    private static final int ENEMY_POISON_DAMAGE = 10;
+
+    /**
+     * The health value for a defeated enemy.
+     */
+    private static final int DEFEATED_ENEMY_HEALTH = 0;
+    /**
+     * An off-screen coordinate for defeated enemies.
+     */
+    private static final int OFFSCREEN_POSITION = -1000;
+
+    /**
+     * The property name for combat messages.
+     */
+    private static final String COMBAT_MESSAGE_PROPERTY = "combatMessage";
+    /**
+     * The property name for inventory changes.
+     */
+    private static final String INVENTORY_CHANGED_PROPERTY = "inventoryChanged";
+    /**
+     * The type name for a health potion item.
+     */
+    private static final String ITEM_TYPE_HEALTH_POTION = "HealthPotion";
+    /**
+     * The type name for a poison potion item.
+     */
+    private static final String ITEM_TYPE_POISON_POTION = "PoisonPotion";
+    /**
+     * The type name for a bomb item.
+     */
+    private static final String ITEM_TYPE_BOMB = "Bomb";
+
+    /**
+     * The first part of the combat started a message.
+     */
+    private static final String MESSAGE_COMBAT_STARTED_PART1 = "Combat started with ";
+    /**
+     * The first part of the level message.
+     */
+    private static final String MESSAGE_LEVEL_PART1 = " (Level ";
+    /**
+     * The second part of the level message.
+     */
+    private static final String MESSAGE_LEVEL_PART2 = " ";
+    /**
+     * The third part of the level message.
+     */
+    private static final String MESSAGE_LEVEL_PART3 = ")";
+    /**
+     * The first part of the player faster message.
+     */
+    private static final String MESSAGE_PLAYER_FASTER_PART1 = "You attack first! (Your speed: ";
+    /**
+     * The second part of the player faster message.
+     */
+    private static final String MESSAGE_PLAYER_FASTER_PART2 = " vs ";
+    /**
+     * The third part of the player faster message.
+     */
+    private static final String MESSAGE_PLAYER_FASTER_PART3 = "'s speed: ";
+    /**
+     * The fourth part of the player faster message.
+     */
+    private static final String MESSAGE_PLAYER_FASTER_PART4 = ")";
+    /**
+     * The first part of the enemy faster message.
+     */
+    private static final String MESSAGE_ENEMY_FASTER_PART1 = " attacks first! (Their speed: ";
+    /**
+     * The second part of the enemy faster message.
+     */
+    private static final String MESSAGE_ENEMY_FASTER_PART2 = " vs your speed: ";
+    private static final String MESSAGE_PLAYER_TURN_WAIT_SHORT = "Wait for your turn!";
+    /**
+     * The first part of the victory message.
+     */
+    private static final String MESSAGE_VICTORY_PART1 = "Victory! Gained ";
+    /**
+     * The second part of the victory message.
+     */
+    private static final String MESSAGE_VICTORY_PART2 = " XP.";
+    /**
+     * The first part of the victory level up message.
+     */
+    private static final String MESSAGE_VICTORY_LEVEL_UP_PART1 = " LEVEL UP! Now level ";
+    /**
+     * The second part of the victory level up message.
+     */
+    private static final String MESSAGE_VICTORY_LEVEL_UP_PART2 = "!";
+    /**
+     * The prefix for a failed defense message.
+     */
+    private static final String MESSAGE_DEFENSE_FAILED_PREFIX = "Block failed! ";
+    /**
+     * The first part of the defeat message.
+     */
+    private static final String MESSAGE_DEFEAT_PART1 = "Defeat! You have been slain by ";
+    /**
+     * The message for an invalid combat item.
+     */
+    private static final String MESSAGE_INVALID_ITEM_COMBAT = "Selected Item cannot be used in combat!";
+    /**
+     * The second part of the block stance message.
+     */
+    private static final String MESSAGE_BLOCK_STANCE_PART2 = "%)";
+    /**
+     * A short message for block stance.
+     */
+    private static final String MESSAGE_BLOCK_STANCE_SHORT_PART1 = "Blocking stance! (Block chance: ";
+    /**
+     * The UI message for a successful fleeing.
+     */
+    private static final String MESSAGE_FLEE_SUCCESS_UI = "You successfully flee from combat!";
+    /**
+     * The first part of the fled fail message.
+     */
+    private static final String MESSAGE_FLEE_FAIL_PART1 = "Failed to escape! ";
+    /**
+     * The second part of the fled fail message.
+     */
+    private static final String MESSAGE_FLEE_FAIL_PART2 = " blocks your path!";
+    /**
+     * The combat manager handling damage and other combat mechanics.
+     */
+    private final CombatManager myCombatManager;
+    /**
+     * The property change support for firing events.
+     */
+    private final PropertyChangeSupport myPCS;
+    /**
+     * The player character.
+     */
+    private final Player myPlayer;
+    /**
+     * The player's inventory.
+     */
+    private final Inventory<Consumable> myInventory;
+    /**
+     * The main game logic handler.
+     */
+    private final DungeonCrawlerLogic myMainLogic;
+    /**
+     * A flag indicating if the player is currently in combat.
+     */
+    private boolean myInCombat = false;
+    /**
+     * The enemy currently in combat.
+     */
+    private Enemy myCurrentCombatEnemy = null;
+    /**
+     * The player's position before combat started.
+     */
+    private Point myPlayerPreCombatPosition = null;
+    /**
+     * The enemy's position before combat started.
+     */
+    private Point myEnemyPreCombatPosition = null;
+    /**
+     * The room the player was in before combat started.
+     */
+    private Room myPreCombatRoom = null; // Store the room before combat
+    /**
+     * A flag indicating if the player ran from combat.
+     */
+    private boolean myPlayerRanFromCombat = false; // Track if player fled
+    /**
+     * A flag indicating if it's the player's turn.
+     */
+    private boolean myIsPlayerTurn = true;
+    /**
+     * A flag indicating if the player is currently blocking.
+     */
+    private boolean myIsBlocking = false;
+
+    /**
+     * Constructor for CombatLogic.
+     *
+     * @param thePcs       The property change support.
+     * @param thePlayer    The player character.
+     * @param theInventory The player's inventory.
+     * @param theMainLogic The main game logic.
      */
     public CombatLogic(final PropertyChangeSupport thePcs, final Player thePlayer,
                        final Inventory<Consumable> theInventory,
@@ -115,22 +246,38 @@ public class CombatLogic {
         myMainLogic = theMainLogic;
         myCombatManager = new CombatManager();
     }
-    // Getters for combat state
 
+    /**
+     * Returns true if the player is in combat, false otherwise.
+     *
+     * @return A boolean indicating if the player is in combat.
+     */
     public boolean isInCombat() {
         return myInCombat;
     }
 
+    /**
+     * Returns the enemy currently in combat.
+     *
+     * @return The current combat enemy.
+     */
     public Enemy getCurrentCombatEnemy() {
         return myCurrentCombatEnemy;
     }
 
+    /**
+     * Returns true if it is the player's turn, false otherwise.
+     *
+     * @return A boolean indicating if it is the player's turn.
+     */
     public boolean isPlayerTurn() {
         return myIsPlayerTurn;
     }
 
     /**
-     * Starts combat with the given enemy
+     * Starts combat with the given enemy.
+     *
+     * @param theEnemy The enemy to start combat with.
      */
     public void startCombat(final Enemy theEnemy) {
         myInCombat = true;
@@ -156,7 +303,6 @@ public class CombatLogic {
         theEnemy.setX(COMBAT_ENEMY_X);
         theEnemy.setY(COMBAT_ENEMY_Y);
 
-        // Enhanced combat start message with turn order info
         String combatStartMsg = MESSAGE_COMBAT_STARTED_PART1 + theEnemy.getName();
         if (theEnemy.getLevel() > 1) {
             combatStartMsg += MESSAGE_LEVEL_PART1 + theEnemy.getLevel() + MESSAGE_LEVEL_PART2 + theEnemy.getCharacterClass() + MESSAGE_LEVEL_PART3;
@@ -173,8 +319,6 @@ public class CombatLogic {
         }
 
         combatStartMsg += "! " + turnOrderMsg;
-        System.out.println(combatStartMsg);
-
         // Fire property change to notify UI
         myPCS.firePropertyChange(DungeonCrawlerLogic.COMBAT_STATE_CHANGED_PROPERTY, false, true);
         myPCS.firePropertyChange(DungeonCrawlerLogic.COMBAT_ENEMY_PROPERTY, null, theEnemy);
@@ -183,19 +327,17 @@ public class CombatLogic {
         myPCS.firePropertyChange(DungeonCrawlerLogic.PLAYER_HEALTH_CHANGED_PROPERTY, null, myPlayer.getHealth());
         myPCS.firePropertyChange(DungeonCrawlerLogic.ENEMY_HEALTH_CHANGED_PROPERTY, null, theEnemy.getHealth());
 
-        // If enemy goes first, start enemy turn after a brief delay
         if (!myIsPlayerTurn) {
             performEnemyTurn();
         }
     }
 
     /**
-     * Ends the current combat
+     * Ends the current combat.
      */
     public void endCombat() {
         if (!myInCombat) return;
 
-        // Only award experience if enemy was defeated AND player didn't run
         if (myCurrentCombatEnemy != null && !myCurrentCombatEnemy.isAlive() && !myPlayerRanFromCombat) {
             awardExperienceForVictory(myCurrentCombatEnemy);
         }
@@ -218,8 +360,6 @@ public class CombatLogic {
             myMainLogic.setCurrentRoom(myPreCombatRoom);
         }
 
-        System.out.println(MESSAGE_COMBAT_ENDED);
-
         // Clear combat references
         myCurrentCombatEnemy = null;
         myPlayerPreCombatPosition = null;
@@ -232,28 +372,30 @@ public class CombatLogic {
     }
 
     /**
-     * Determines who attacks first based on attack speed
+     * Determines who attacks first based on attack speed.
+     *
+     * @param thePlayer The player character.
+     * @param theEnemy  The enemy character.
+     * @return True if the player goes first, false otherwise.
      */
     private boolean determineFirstTurn(final Player thePlayer, final Enemy theEnemy) {
         final int playerSpeed = thePlayer.getAttackSpeed();
         final int enemySpeed = theEnemy.getAttackSpeed();
 
         if (playerSpeed > enemySpeed) {
-            System.out.println(MESSAGE_PLAYER_FASTER_LOG + playerSpeed + " vs " + enemySpeed + ")");
             return true;
         } else if (enemySpeed > playerSpeed) {
-            System.out.println(MESSAGE_ENEMY_FASTER_LOG + enemySpeed + " vs " + playerSpeed + ")");
             return false;
         } else {
             // Equal speed - random determination with slight player advantage
-            final boolean playerFirst = Math.random() < PLAYER_INITIATIVE_ADVANTAGE;
-            System.out.println(MESSAGE_EQUAL_SPEED_PART1 + (playerFirst ? "Player" : "Enemy") + MESSAGE_EQUAL_SPEED_PART2);
-            return playerFirst;
+            return Math.random() < PLAYER_INITIATIVE_ADVANTAGE;
         }
     }
 
     /**
-     * Awards experience to the player for defeating an enemy
+     * Awards experience to the player for defeating an enemy.
+     *
+     * @param theDefeatedEnemy The enemy that was defeated.
      */
     private void awardExperienceForVictory(final Enemy theDefeatedEnemy) {
         if (myCombatManager == null) return;
@@ -272,23 +414,22 @@ public class CombatLogic {
         }
 
         myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, victoryMsg);
-        System.out.println(victoryMsg);
     }
 
     /**
-     * Performs a player attack action
+     * Performs a player attack action.
+     *
+     * @param theAttackType The type of attack to perform.
      */
     public void performAttack(final AttackType theAttackType) {
         if (!myInCombat || myCurrentCombatEnemy == null || !myIsPlayerTurn) {
             if (!myIsPlayerTurn) {
-                System.out.println(MESSAGE_PLAYER_TURN_WAIT + myCurrentCombatEnemy.getName() + MESSAGE_PLAYER_TURN_WAIT_END);
                 myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, MESSAGE_PLAYER_TURN_WAIT_SHORT);
             }
             return;
         }
 
         final CombatManager.CombatResult result = myCombatManager.performPlayerAttack(theAttackType, myCurrentCombatEnemy, myPlayer);
-        System.out.println(result.myMessage);
 
         myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, result.myMessage);
         myPCS.firePropertyChange(DungeonCrawlerLogic.ENEMY_HEALTH_CHANGED_PROPERTY, null, myCurrentCombatEnemy.getHealth());
@@ -303,7 +444,7 @@ public class CombatLogic {
     }
 
     /**
-     * Performs an enemy turn
+     * Performs an enemy turn.
      */
     private void performEnemyTurn() {
         if (!myInCombat || myCurrentCombatEnemy == null || myIsPlayerTurn) return;
@@ -320,7 +461,7 @@ public class CombatLogic {
                 SwingUtilities.invokeLater(() -> {
                     CombatManager.CombatResult result;
 
-                    if(myCurrentCombatEnemy.isPoisoned()){
+                    if (myCurrentCombatEnemy.isPoisoned()) {
                         myCurrentCombatEnemy.takeDamage(ENEMY_POISON_DAMAGE);
                         myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, "Enemy poisoned, 10 HP damage");  //This line never activates, we likely need more delay somewhere.
                         myPCS.firePropertyChange(DungeonCrawlerLogic.ENEMY_HEALTH_CHANGED_PROPERTY, null, myCurrentCombatEnemy.getHealth());
@@ -344,13 +485,11 @@ public class CombatLogic {
                             result = myCombatManager.performEnemyAttack(myCurrentCombatEnemy, myPlayer);
                         }
 
-                        System.out.println(result.myMessage);
                         myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, result.myMessage);
                         myPCS.firePropertyChange(DungeonCrawlerLogic.PLAYER_HEALTH_CHANGED_PROPERTY, null, myPlayer.getHealth());
 
                         // Check if player is defeated
                         if (!myPlayer.isAlive()) {
-                            System.out.println(MESSAGE_DEFEAT_PART1 + myCurrentCombatEnemy.getName());
                             myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, MESSAGE_DEFEAT_PART1 + myCurrentCombatEnemy.getName());
                             // Handle game over
                             endCombat();
@@ -369,19 +508,17 @@ public class CombatLogic {
     }
 
     /**
-     * Performs a block action
+     * Performs a block action.
      */
     public void performBlock() {
         if ((!myInCombat || !myIsPlayerTurn) && (myCurrentCombatEnemy != null)) {
             if (!myIsPlayerTurn) {
-                System.out.println(MESSAGE_PLAYER_TURN_WAIT + myCurrentCombatEnemy.getName() + MESSAGE_PLAYER_TURN_WAIT_END);
                 myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, MESSAGE_PLAYER_TURN_WAIT_SHORT);
             }
             return;
         }
 
         myIsBlocking = true;
-        System.out.println(MESSAGE_BLOCK_STANCE_PART1 + myCombatManager.getCurrentBlockChance() + MESSAGE_BLOCK_STANCE_PART2);
         myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null,
                 MESSAGE_BLOCK_STANCE_SHORT_PART1 + myCombatManager.getCurrentBlockChance() + MESSAGE_BLOCK_STANCE_PART2);
 
@@ -391,7 +528,7 @@ public class CombatLogic {
     }
 
     /**
-     * Attempts to run from combat
+     * Attempts to run from combat.
      */
     public void runFromCombat() {
         if (!myInCombat || myCurrentCombatEnemy == null) return;
@@ -401,7 +538,6 @@ public class CombatLogic {
 
         if (canEscape) {
             myPlayerRanFromCombat = true; // Mark that player fled
-            System.out.println(MESSAGE_FLEE_SUCCESS);
             myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, MESSAGE_FLEE_SUCCESS_UI);
 
             // Mark the enemy as "fled from" so it won't chase or initiate combat
@@ -412,13 +548,10 @@ public class CombatLogic {
                 // Move the enemy far off-screen so it won't interfere
                 myCurrentCombatEnemy.setX(OFFSCREEN_POSITION);
                 myCurrentCombatEnemy.setY(OFFSCREEN_POSITION);
-
-                System.out.println(MESSAGE_ENEMY_DISABLED_LOG + myCurrentCombatEnemy.getName() + MESSAGE_ENEMY_DISABLED_LOG_END);
             }
 
             endCombat();
         } else {
-            System.out.println(MESSAGE_FLEE_FAIL_PART1 + myCurrentCombatEnemy.getName() + MESSAGE_FLEE_FAIL_PART2);
             myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null,
                     MESSAGE_FLEE_FAIL_PART1 + myCurrentCombatEnemy.getName() + MESSAGE_FLEE_FAIL_PART2);
 
@@ -429,12 +562,13 @@ public class CombatLogic {
     }
 
     /**
-     * Uses a specific inventory item (called from inventory grid)
+     * Uses a specific inventory item.
+     *
+     * @param theSelectedItem The item to use.
      */
     public void useSpecificInventoryItem(final Consumable theSelectedItem) {
         if (!myInCombat || !myIsPlayerTurn) {
-            if (myInCombat && !myIsPlayerTurn) {
-                System.out.println(MESSAGE_PLAYER_TURN_WAIT + myCurrentCombatEnemy.getName() + MESSAGE_PLAYER_TURN_WAIT_END);
+            if (myInCombat) {
                 myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, MESSAGE_PLAYER_TURN_WAIT_SHORT);
             }
             return;
@@ -448,21 +582,17 @@ public class CombatLogic {
         final String itemType = theSelectedItem.getClass().getSimpleName();
 
         if (!(itemType.equals(ITEM_TYPE_HEALTH_POTION) || itemType.equals(ITEM_TYPE_POISON_POTION) || itemType.equals(ITEM_TYPE_BOMB))) {
-            System.out.println(MESSAGE_INVALID_ITEM_COMBAT);
             myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, MESSAGE_INVALID_ITEM_COMBAT);
         } else {
-            if(itemType.equals(ITEM_TYPE_HEALTH_POTION)){
+            if (itemType.equals(ITEM_TYPE_HEALTH_POTION)) {
                 final CombatManager.CombatResult result = myCombatManager.useHealthPotion(myPlayer);
-                System.out.println(result.myMessage);
                 myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, result.myMessage);
                 myPCS.firePropertyChange(DungeonCrawlerLogic.PLAYER_HEALTH_CHANGED_PROPERTY, null, myPlayer.getHealth());
-            } else if(itemType.equals(ITEM_TYPE_POISON_POTION)){
+            } else if (itemType.equals(ITEM_TYPE_POISON_POTION)) {
                 final CombatManager.CombatResult result = myCombatManager.usePoisonPotion(myCurrentCombatEnemy);
-                System.out.println(result.myMessage);
                 myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, result.myMessage);
             } else {
                 final CombatManager.CombatResult result = myCombatManager.useBomb(myCurrentCombatEnemy);
-                System.out.println(result.myMessage);
                 myPCS.firePropertyChange(COMBAT_MESSAGE_PROPERTY, null, result.myMessage);
                 myPCS.firePropertyChange(DungeonCrawlerLogic.ENEMY_HEALTH_CHANGED_PROPERTY, null, myCurrentCombatEnemy.getHealth());
             }
@@ -476,18 +606,5 @@ public class CombatLogic {
             myIsPlayerTurn = false;
             performEnemyTurn();
         }
-    }
-
-    /**
-     * Finds the top-level JFrame for dialog display
-     */
-    private JFrame findTopFrame() {
-        // Find the top-level JFrame
-        for (final java.awt.Window window : java.awt.Window.getWindows()) {
-            if (window instanceof JFrame && window.isVisible()) {
-                return (JFrame) window;
-            }
-        }
-        return null;
     }
 }

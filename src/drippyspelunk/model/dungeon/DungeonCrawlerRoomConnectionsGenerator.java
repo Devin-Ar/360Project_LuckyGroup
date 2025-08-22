@@ -1,20 +1,17 @@
 package drippyspelunk.model.dungeon;
 
 import drippyspelunk.controller.config.RoomConfigManager;
-import drippyspelunk.model.dungeon.entity.dungeoncharacter.Character;
 import drippyspelunk.controller.database.DatabaseManager;
+import drippyspelunk.model.dungeon.entity.GameObject;
 import drippyspelunk.model.dungeon.entity.asset.Door;
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Character;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
 import drippyspelunk.model.dungeon.factory.GameObjectFactory;
 import drippyspelunk.model.dungeon.factory.PotionFactory;
-import drippyspelunk.model.dungeon.entity.GameObject;
 
-import java.awt.Rectangle;
-import java.util.ArrayList;
-import java.util.HashMap;
+import java.awt.*;
+import java.util.*;
 import java.util.List;
-import java.util.Map;
-import java.util.Random;
 
 /**
  * Dungeon generator for creating rooms with connections and content.
@@ -26,72 +23,157 @@ import java.util.Random;
  */
 public class DungeonCrawlerRoomConnectionsGenerator {
 
+    /**
+     * Represents a hallway in the dungeon grid.
+     */
+    private static final int HALLWAY = 1;
+    /**
+     * Represents a blank room type.
+     */
+    private static final int BLANK_ROOM = 2;
+    /**
+     * Represents a blank room leading to a pillar room.
+     */
+    private static final int BLANK_ROOM_TO_PILLAR = 3;
+    /**
+     * Represents a room with a breakable wall.
+     */
+    private static final int BREAKABLE_WALL_ROOM = 11;
+    /**
+     * Constant for guaranteed potion spawn.
+     */
+    private static final int GUARANTEED_POTION = 1;
+    /**
+     * Constant for guaranteed enemy spawn.
+     */
+    private static final int GUARANTEED_ENEMY = 2;
+    /**
+     * Constant for guaranteed chest spawn.
+     */
+    private static final int GUARANTEED_CHEST = 3;
+    /**
+     * Constant for random potion spawn.
+     */
+    private static final int RANDOM_POTION = 4;
+    /**
+     * Constant for random enemy spawn.
+     */
+    private static final int RANDOM_ENEMY = 5;
+    /**
+     * Constant for random chest spawn.
+     */
+    private static final int RANDOM_CHEST = 6;
+    /**
+     * Constant for guaranteed bomb spawn.
+     */
+    private static final int GUARANTEED_BOMB = 7;
+    /**
+     * Constant for random bomb spawn.
+     */
+    private static final int RANDOM_BOMB = 8;
+    /**
+     * Constant for guaranteed trap spawn.
+     */
+    private static final int GUARANTEED_TRAP = 9;
+    /**
+     * Constant for random trap spawn.
+     */
+    private static final int RANDOM_TRAP = 10;
+    /**
+     * Constant for guaranteed breakable wall spawn.
+     */
+    private static final int GUARANTEED_BREAKABLE_WALL = 11;
+    /**
+     * Constant for random breakable wall spawn.
+     */
+    private static final int RANDOM_BREAKABLE_WALL = 12;
+    /**
+     * Constant for guaranteed pillar spawn.
+     */
+    private static final int GUARANTEED_PILLAR = 13;
+    /**
+     * Constant for guaranteed exit spawn.
+     */
+    private static final int GUARANTEED_EXIT = 14;
+    /**
+     * Width of a horizontal door in pixels.
+     */
+    private static final int DOOR_WIDTH_HORIZONTAL = 3 * Room.TILE_SIZE;
+    /**
+     * Height of a horizontal door in pixels.
+     */
+    private static final int DOOR_HEIGHT_HORIZONTAL = Room.TILE_SIZE;
+    /**
+     * Width of a vertical door in pixels.
+     */
+    private static final int DOOR_WIDTH_VERTICAL = Room.TILE_SIZE;
+    /**
+     * Height of a vertical door in pixels.
+     */
+    private static final int DOOR_HEIGHT_VERTICAL = 3 * Room.TILE_SIZE;
+    /**
+     * Width of a spawned enemy in pixels.
+     */
+    private static final int ENEMY_WIDTH = 32;
+    /**
+     * Height of a spawned enemy in pixels.
+     */
+    private static final int ENEMY_HEIGHT = 32;
+    /**
+     * Height of a room grid in tiles.
+     */
+    private static final int ROOM_GRID_HEIGHT = 13;
+    /**
+     * Width of a room grid in tiles.
+     */
+    private static final int ROOM_GRID_WIDTH = 15;
+    /**
+     * A random number generator.
+     */
     private final Random myRandom = new Random();
+    /**
+     * The database manager for accessing game data.
+     */
     private final DatabaseManager myDBManager;
+    /**
+     * The room configuration manager.
+     */
     private final RoomConfigManager myRoomConfigManager;
 
-    // Grid values
-    private static final int EMPTY_CELL = 0;
-    private static final int HALLWAY = 1;
-    private static final int BLANK_ROOM = 2;
-    private static final int BLANK_ROOM_TO_PILLAR = 3;
-    private static final int MONSTER_ROOM = 8;
-    private static final int STARTING_ROOM = 9;
-    private static final int ENDING_ROOM = 10;
-    private static final int BREAKABLE_WALL_ROOM = 11;
-
-    private static final int GUARANTEED_POTION = 1;
-    private static final int GUARANTEED_ENEMY = 2;
-    private static final int GUARANTEED_CHEST = 3;
-    private static final int RANDOM_POTION = 4;
-    private static final int RANDOM_ENEMY = 5;
-    private static final int RANDOM_CHEST = 6;
-    private static final int GUARANTEED_BOMB = 7;
-    private static final int RANDOM_BOMB = 8;
-    private static final int GUARANTEED_TRAP = 9;
-    private static final int RANDOM_TRAP = 10;
-    private static final int GUARANTEED_BREAKABLE_WALL = 11;
-    private static final int RANDOM_BREAKABLE_WALL = 12;
-    private static final int GUARANTEED_PILLAR = 13;
-    private static final int GUARANTEED_EXIT = 14;
-
-    // Door dimensions
-    private static final int DOOR_WIDTH_HORIZONTAL = 3 * Room.TILE_SIZE;
-    private static final int DOOR_HEIGHT_HORIZONTAL = Room.TILE_SIZE;
-    private static final int DOOR_WIDTH_VERTICAL = Room.TILE_SIZE;
-    private static final int DOOR_HEIGHT_VERTICAL = 3 * Room.TILE_SIZE;
-
-    // Other constants
-    private static final int ENEMY_WIDTH = 32;
-    private static final int ENEMY_HEIGHT = 32;
-
-    // Room dimensions in tiles
-    private static final int ROOM_GRID_HEIGHT = 13;
-    private static final int ROOM_GRID_WIDTH = 15;
-
-    public DungeonCrawlerRoomConnectionsGenerator(int theDifficulty) {
+    /**
+     * Constructs a new DungeonCrawlerRoomConnectionsGenerator.
+     *
+     * @param theDifficulty The difficulty level to use for room configuration.
+     */
+    public DungeonCrawlerRoomConnectionsGenerator(final int theDifficulty) {
         myDBManager = DatabaseManager.getMyInstance();
         myRoomConfigManager = RoomConfigManager.getInstance(theDifficulty);
     }
 
-    public Map<Integer, Room> createDungeonFromGrid(int[][] theGrid) {
-        Map<Integer, Room> rooms = new HashMap<>();
+    /**
+     * Creates a map of rooms based on the provided dungeon grid.
+     *
+     * @param theGrid The 2D integer array representing the dungeon layout.
+     * @return A map of room IDs to Room objects.
+     */
+    public Map<Integer, Room> createDungeonFromGrid(final int[][] theGrid) {
+        final Map<Integer, Room> rooms = new HashMap<>();
 
         for (int rowIndex = 0; rowIndex < theGrid.length; rowIndex = rowIndex + 2) {
             for (int columnIndex = 0; columnIndex < theGrid[rowIndex].length; columnIndex = columnIndex + 2) {
 
                 if (theGrid[rowIndex][columnIndex] >= 2) {
-                    int roomID = rowIndex * theGrid.length + columnIndex;
-                    String roomTemplate = String.valueOf(roomID);
+                    final int roomID = rowIndex * theGrid.length + columnIndex;
+                    final String roomTemplate = String.valueOf(roomID);
 
-                    int roomType = theGrid[rowIndex][columnIndex];
-                    int biome = getBiomeForRoomType(roomType);
+                    final int roomType = theGrid[rowIndex][columnIndex];
+                    final int biome = getBiomeForRoomType(roomType);
 
-                    List<Rectangle> doorBounds = getDoorBounds(theGrid, rowIndex, columnIndex);
+                    final List<Rectangle> doorBounds = getDoorBounds(theGrid, rowIndex, columnIndex);
 
-                    RoomTemplate template = selectRoomTemplate(roomType, doorBounds.size(), theGrid, rowIndex, columnIndex);
+                    final RoomTemplate template = selectRoomTemplate(roomType, doorBounds.size(), theGrid, rowIndex, columnIndex);
 
-                    Room temp_room = new Room(roomID, roomTemplate);
+                    final Room temp_room = new Room(roomID, roomTemplate);
 
                     RoomGenerator.generateBackgroundTiles(temp_room, template.getTileset(), biome);
 
@@ -112,19 +194,33 @@ public class DungeonCrawlerRoomConnectionsGenerator {
         return rooms;
     }
 
-    private int getBiomeForRoomType(int theRoomType) {
+    /**
+     * Determines the biome integer based on the room type.
+     *
+     * @param theRoomType The integer representing the room type.
+     * @return The biome integer.
+     */
+    private int getBiomeForRoomType(final int theRoomType) {
         return switch (theRoomType) {
             case BLANK_ROOM -> 1;
             case BLANK_ROOM_TO_PILLAR -> 2;
             case 4 -> 3;
             case 5 -> 4;
             case 6 -> 5;
-            default -> 1; // Default to biome 1
+            default -> 1;
         };
     }
 
-    private List<Rectangle> getDoorBounds(int[][] theGrid, int theRowIndex, int theColumnIndex) {
-        List<Rectangle> doorBounds = new ArrayList<>();
+    /**
+     * Calculates the bounding rectangles for doors in a room.
+     *
+     * @param theGrid        The dungeon grid.
+     * @param theRowIndex    The row index of the room.
+     * @param theColumnIndex The column index of the room.
+     * @return A list of rectangles representing the door bounds.
+     */
+    private List<Rectangle> getDoorBounds(final int[][] theGrid, final int theRowIndex, final int theColumnIndex) {
+        final List<Rectangle> doorBounds = new ArrayList<>();
         if (theRowIndex - 2 >= 0 && theGrid[theRowIndex - 1][theColumnIndex] == HALLWAY) {
             doorBounds.add(new Rectangle((Room.GRID_WIDTH / 2 - 1) * Room.TILE_SIZE, 0, DOOR_WIDTH_HORIZONTAL, DOOR_HEIGHT_HORIZONTAL));
         }
@@ -140,7 +236,15 @@ public class DungeonCrawlerRoomConnectionsGenerator {
         return doorBounds;
     }
 
-    private void createAndAddDoors(Room room, int[][] theGrid, int theRowIndex, int theColumnIndex) {
+    /**
+     * Creates and adds door objects to a room based on the dungeon grid.
+     *
+     * @param room           The room to add doors to.
+     * @param theGrid        The dungeon grid.
+     * @param theRowIndex    The row index of the room.
+     * @param theColumnIndex The column index of the room.
+     */
+    private void createAndAddDoors(final Room room, final int[][] theGrid, final int theRowIndex, final int theColumnIndex) {
         if (theRowIndex - 2 >= 0 && theGrid[theRowIndex - 1][theColumnIndex] == HALLWAY) {
             room.addDoor((Door) GameObjectFactory.createGameObject(GameObjectFactory.TYPE_DOOR, (Room.GRID_WIDTH / 2 - 1) * Room.TILE_SIZE, 0, DOOR_WIDTH_HORIZONTAL, DOOR_HEIGHT_HORIZONTAL, (theRowIndex - 2) * theGrid.length + theColumnIndex, Door.NORTH));
         }
@@ -155,26 +259,33 @@ public class DungeonCrawlerRoomConnectionsGenerator {
         }
     }
 
+    /**
+     * Spawns objects in the room based on the room template's spawn grid.
+     *
+     * @param theRoom         The room to spawn objects in.
+     * @param theRoomTemplate The room template containing spawn information.
+     * @param theBiome        The biome for the spawned objects.
+     */
     private void spawnObjectsFromGrid(final Room theRoom, final RoomTemplate theRoomTemplate, final int theBiome) {
-        int[][] spawns = theRoomTemplate.getSpawns();
+        final int[][] spawns = theRoomTemplate.getSpawns();
         if (spawns.length == 0 || spawns[0].length == 0) {
             return;
         }
 
         for (int theRowIndex = 0; theRowIndex < spawns.length; theRowIndex++) {
             for (int theColumnIndex = 0; theColumnIndex < spawns[theRowIndex].length; theColumnIndex++) {
-                int spawnType = spawns[theRowIndex][theColumnIndex];
-                int x = theColumnIndex * Room.TILE_SIZE;
-                int y = theRowIndex * Room.TILE_SIZE;
+                final int spawnType = spawns[theRowIndex][theColumnIndex];
+                final int x = theColumnIndex * Room.TILE_SIZE;
+                final int y = theRowIndex * Room.TILE_SIZE;
 
-                GameObject objectToAdd = switch (spawnType) {
+                final GameObject objectToAdd = switch (spawnType) {
                     case GUARANTEED_POTION -> PotionFactory.createRandomPotion(x, y, Room.TILE_SIZE, Room.TILE_SIZE);
                     case GUARANTEED_ENEMY -> {
-                        // Use biome-based enemy spawning
-                        Character enemyTemplate = myDBManager.getRandomEnemyForBiome(theBiome);
+                        final Character enemyTemplate = myDBManager.getRandomEnemyForBiome(theBiome);
                         yield (enemyTemplate != null) ? new Enemy(x, y, ENEMY_WIDTH, ENEMY_HEIGHT, enemyTemplate) : null;
                     }
-                    case GUARANTEED_CHEST -> GameObjectFactory.createGameObject(GameObjectFactory.TYPE_CHEST, x, y, 32, 32);
+                    case GUARANTEED_CHEST ->
+                            GameObjectFactory.createGameObject(GameObjectFactory.TYPE_CHEST, x, y, 32, 32);
                     case RANDOM_POTION -> {
                         if (myRandom.nextInt(100) < theRoomTemplate.getPotionChance()) {
                             yield PotionFactory.createRandomPotion(x, y, Room.TILE_SIZE, Room.TILE_SIZE);
@@ -183,8 +294,7 @@ public class DungeonCrawlerRoomConnectionsGenerator {
                     }
                     case RANDOM_ENEMY -> {
                         if (myRandom.nextInt(100) < theRoomTemplate.getEnemyChance()) {
-                            // Use biome-based enemy spawning
-                            Character randomEnemyTemplate = myDBManager.getRandomEnemyForBiome(theBiome);
+                            final Character randomEnemyTemplate = myDBManager.getRandomEnemyForBiome(theBiome);
                             yield (randomEnemyTemplate != null) ? new Enemy(x, y, ENEMY_WIDTH, ENEMY_HEIGHT, randomEnemyTemplate) : null;
                         }
                         yield null;
@@ -195,29 +305,34 @@ public class DungeonCrawlerRoomConnectionsGenerator {
                         }
                         yield null;
                     }
-                    case GUARANTEED_BOMB -> GameObjectFactory.createGameObject(GameObjectFactory.TYPE_BOMB, x, y, 32, 32);
+                    case GUARANTEED_BOMB ->
+                            GameObjectFactory.createGameObject(GameObjectFactory.TYPE_BOMB, x, y, 32, 32);
                     case RANDOM_BOMB -> {
                         if (myRandom.nextInt(100) < theRoomTemplate.getBombChance()) {
                             yield GameObjectFactory.createGameObject(GameObjectFactory.TYPE_BOMB, x, y, 32, 32);
                         }
                         yield null;
                     }
-                    case GUARANTEED_TRAP -> GameObjectFactory.createGameObject(GameObjectFactory.TYPE_TRAP, x, y, 32, 32, myRandom.nextInt(7) + 1);
+                    case GUARANTEED_TRAP ->
+                            GameObjectFactory.createGameObject(GameObjectFactory.TYPE_TRAP, x, y, 32, 32, myRandom.nextInt(7) + 1);
                     case RANDOM_TRAP -> {
                         if (myRandom.nextInt(100) < theRoomTemplate.getTrapChance()) {
                             yield GameObjectFactory.createGameObject(GameObjectFactory.TYPE_TRAP, x, y, 32, 32, myRandom.nextInt(7) + 1);
                         }
                         yield null;
                     }
-                    case GUARANTEED_BREAKABLE_WALL -> GameObjectFactory.createGameObject(GameObjectFactory.TYPE_BREAKABLE_WALL, x, y, 32, 32);
+                    case GUARANTEED_BREAKABLE_WALL ->
+                            GameObjectFactory.createGameObject(GameObjectFactory.TYPE_BREAKABLE_WALL, x, y, 32, 32);
                     case RANDOM_BREAKABLE_WALL -> {
                         if (myRandom.nextInt(100) < theRoomTemplate.getBreakableWallChance()) {
                             yield GameObjectFactory.createGameObject(GameObjectFactory.TYPE_BREAKABLE_WALL, x, y, 32, 32);
                         }
                         yield null;
                     }
-                    case GUARANTEED_PILLAR -> GameObjectFactory.createGameObject(GameObjectFactory.TYPE_PILLAR, x, y, 32, 32);
-                    case GUARANTEED_EXIT -> GameObjectFactory.createGameObject(GameObjectFactory.TYPE_EXIT, x, y, 32, 32);
+                    case GUARANTEED_PILLAR ->
+                            GameObjectFactory.createGameObject(GameObjectFactory.TYPE_PILLAR, x, y, 32, 32);
+                    case GUARANTEED_EXIT ->
+                            GameObjectFactory.createGameObject(GameObjectFactory.TYPE_EXIT, x, y, 32, 32);
                     default -> null;
                 };
 
@@ -228,8 +343,18 @@ public class DungeonCrawlerRoomConnectionsGenerator {
         }
     }
 
-    private RoomTemplate selectRoomTemplate(int theRoomType, int theConnections, int[][] theGrid, int theRowIndex, int theColumnIndex) {
-        Random random = new Random();
+    /**
+     * Selects an appropriate room template based on its type and connections.
+     *
+     * @param theRoomType    The type of the room.
+     * @param theConnections The number of connections (doors) the room has.
+     * @param theGrid        The dungeon grid.
+     * @param theRowIndex    The row index of the room.
+     * @param theColumnIndex The column index of the room.
+     * @return The selected RoomTemplate.
+     */
+    private RoomTemplate selectRoomTemplate(final int theRoomType, final int theConnections, final int[][] theGrid, final int theRowIndex, final int theColumnIndex) {
+        final Random random = new Random();
         String roomTemplate;
 
         if (theRoomType == 9) {
@@ -239,10 +364,10 @@ public class DungeonCrawlerRoomConnectionsGenerator {
         } else if (theRoomType >= 11 && theRoomType <= 16) {
             roomTemplate = "PILLAR_ROOM";
         } else if (theRoomType >= 2 && theRoomType <= 6) {
-            boolean hasNorth = theRowIndex - 2 >= 0 && theGrid[theRowIndex - 1][theColumnIndex] == HALLWAY;
-            boolean hasSouth = theRowIndex + 2 < theGrid.length && theGrid[theRowIndex + 1][theColumnIndex] == HALLWAY;
-            boolean hasEast = theColumnIndex + 2 < theGrid[theRowIndex].length && theGrid[theRowIndex][theColumnIndex + 1] == HALLWAY;
-            boolean hasWest = theColumnIndex - 2 >= 0 && theGrid[theRowIndex][theColumnIndex - 1] == HALLWAY;
+            final boolean hasNorth = theRowIndex - 2 >= 0 && theGrid[theRowIndex - 1][theColumnIndex] == HALLWAY;
+            final boolean hasSouth = theRowIndex + 2 < theGrid.length && theGrid[theRowIndex + 1][theColumnIndex] == HALLWAY;
+            final boolean hasEast = theColumnIndex + 2 < theGrid[theRowIndex].length && theGrid[theRowIndex][theColumnIndex + 1] == HALLWAY;
+            final boolean hasWest = theColumnIndex - 2 >= 0 && theGrid[theRowIndex][theColumnIndex - 1] == HALLWAY;
 
             roomTemplate = switch (theConnections) {
                 case 4 -> "CROSS_HALLWAY";
@@ -267,12 +392,11 @@ public class DungeonCrawlerRoomConnectionsGenerator {
                     else yield "DEAD_END_WEST";
                 }
                 default -> {
-                    String[] randomRoomTemplates = new String[]{"BASIC_ROOM", "FOUR_PILLAR_ROOM"};
+                    final String[] randomRoomTemplates = new String[]{"BASIC_ROOM", "FOUR_PILLAR_ROOM"};
                     yield randomRoomTemplates[random.nextInt(randomRoomTemplates.length)];
                 }
             };
-        }
-        else {
+        } else {
             roomTemplate = "BASIC_ROOM";
         }
 

@@ -1,11 +1,6 @@
 package drippyspelunk.model.dungeon.factory;
 
-import drippyspelunk.model.dungeon.entity.asset.HealthPotion;
-import drippyspelunk.model.dungeon.entity.asset.MysteryPotion;
-import drippyspelunk.model.dungeon.entity.asset.PoisonPotion;
-import drippyspelunk.model.dungeon.entity.asset.Potion;
-import drippyspelunk.model.dungeon.entity.asset.SpeedPotion;
-import drippyspelunk.model.dungeon.entity.asset.VisionPotion;
+import drippyspelunk.model.dungeon.entity.asset.*;
 
 import java.util.Random;
 
@@ -18,21 +13,51 @@ import java.util.Random;
  */
 public class PotionFactory {
 
+    /**
+     * The string constant for a healing potion type.
+     */
     public static final String TYPE_HEALING = "healing";
+    /**
+     * The string constant for a poison potion type.
+     */
     public static final String TYPE_POISON = "poison";
+    /**
+     * The string constant for a speed potion type.
+     */
     public static final String TYPE_SPEED = "speed";
+    /**
+     * The string constant for a vision potion type.
+     */
     public static final String TYPE_VISION = "vision";
+    /**
+     * The string constant for a mystery potion type.
+     */
     public static final String TYPE_MYSTERY = "mystery";
 
+    /**
+     * A random number generator.
+     */
     private static final Random myRandom = new Random();
 
+    /**
+     * Creates a Potion instance of a specified type with given parameters.
+     *
+     * @param theType             The type of potion to create.
+     * @param theX                The x-coordinate of the potion.
+     * @param theY                The y-coordinate of the potion.
+     * @param theWidth            The width of the potion.
+     * @param theHeight           The height of the potion.
+     * @param theAdditionalParams Variable number of parameters specific to the potion type.
+     * @return The created Potion object.
+     * @throws IllegalArgumentException if the potion type is unknown or parameters are invalid.
+     */
     public static Potion createPotion(
-            String theType,
-            int theX,
-            int theY,
-            int theWidth,
-            int theHeight,
-            Object... theAdditionalParams) {
+            final String theType,
+            final int theX,
+            final int theY,
+            final int theWidth,
+            final int theHeight,
+            final Object... theAdditionalParams) {
 
         return switch (theType.toLowerCase()) {
             case TYPE_HEALING -> {
@@ -44,9 +69,8 @@ public class PotionFactory {
             }
             case TYPE_POISON -> {
                 if (theAdditionalParams.length == 1 &&
-                        theAdditionalParams[0] instanceof Integer)
-                        {
-                            yield new PoisonPotion(theX, theY, theWidth, theHeight,  (int) theAdditionalParams[0]);
+                        theAdditionalParams[0] instanceof Integer) {
+                    yield new PoisonPotion(theX, theY, theWidth, theHeight, (int) theAdditionalParams[0]);
                 } else {
                     throw new IllegalArgumentException("Poison Potion Spawn Failed, invalid parameters.");
                 }
@@ -75,12 +99,21 @@ public class PotionFactory {
         };
     }
 
-    public static Potion createRandomPotion(int theX, int theY, int theWidth, int theHeight) {
-        int potionType = myRandom.nextInt(5);
+    /**
+     * Creates a random Potion instance.
+     *
+     * @param theX      The x-coordinate of the potion.
+     * @param theY      The y-coordinate of the potion.
+     * @param theWidth  The width of the potion.
+     * @param theHeight The height of the potion.
+     * @return A randomly created Potion object.
+     */
+    public static Potion createRandomPotion(final int theX, final int theY, final int theWidth, final int theHeight) {
+        final int potionType = myRandom.nextInt(5);
 
         return switch (potionType) {
             case 0 -> createPotion(TYPE_HEALING, theX, theY, theWidth, theHeight, 50);
-            case 1 -> createPotion(TYPE_POISON, theX, theY, theWidth, theHeight, myRandom.nextInt(110,600) + 1);
+            case 1 -> createPotion(TYPE_POISON, theX, theY, theWidth, theHeight, myRandom.nextInt(110, 600) + 1);
             case 2 -> createPotion(TYPE_SPEED, theX, theY, theWidth, theHeight, 600, 1.5);
             case 3 -> createPotion(TYPE_VISION, theX, theY, theWidth, theHeight, 600, 1.5);
             case 4 -> createPotion(TYPE_MYSTERY, theX, theY, theWidth, theHeight);

@@ -1,8 +1,8 @@
 package drippyspelunk.model.dungeon;
 
-import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
-import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic.AttackType;
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Enemy;
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
 
 import java.util.Random;
 
@@ -16,38 +16,36 @@ import java.util.Random;
  */
 public class CombatManager {
 
+    /**
+     * A random number generator.
+     */
     private static final Random myRandom = new Random();
-
-    private int myBlockUseCount = 0;
+    /**
+     * The initial chance to successfully block an attack.
+     */
     private static final int INITIAL_BLOCK_CHANCE = 90;
+    /**
+     * The minimum chance to block an attack.
+     */
     private static final int MIN_BLOCK_CHANCE = 30;
+    /**
+     * The reduction in block chance with each successful block.
+     */
     private static final int BLOCK_CHANCE_REDUCTION = 20;
-
-    public static class CombatResult {
-        public final boolean myHit;
-        public final int myDamage;
-        public final String myMessage;
-        public final boolean myIsClassAttackMiss;
-
-        public CombatResult(boolean theHit, int theDamage, String theMessage) {
-            myHit = theHit;
-            myDamage = theDamage;
-            myMessage = theMessage;
-            myIsClassAttackMiss = false;
-        }
-
-        public CombatResult(boolean theHit, int theDamage, String theMessage, boolean theIsClassAttackMiss) {
-            myHit = theHit;
-            myDamage = theDamage;
-            myMessage = theMessage;
-            myIsClassAttackMiss = theIsClassAttackMiss;
-        }
-    }
+    /**
+     * The number of times a block has been used in the current combat.
+     */
+    private int myBlockUseCount = 0;
 
     /**
      * Performs a player attack on an enemy.
+     *
+     * @param theAttackType The type of attack to perform.
+     * @param theTarget     The enemy being attacked.
+     * @param thePlayer     The player performing the attack.
+     * @return The result of the attack.
      */
-    public CombatResult performPlayerAttack(AttackType theAttackType, Enemy theTarget, Player thePlayer) {
+    public CombatResult performPlayerAttack(final AttackType theAttackType, final Enemy theTarget, final Player thePlayer) {
         int hitChance;
         int minDamage;
         int maxDamage;
@@ -65,16 +63,16 @@ public class CombatManager {
             maxDamage = theAttackType.getMyMaxDamage();
         }
 
-        boolean hits = myRandom.nextInt(100) < hitChance;
+        final boolean hits = myRandom.nextInt(100) < hitChance;
 
         if (hits) {
             // Calculate damage
-            int damage = myRandom.nextInt(maxDamage - minDamage + 1) + minDamage;
+            final int damage = myRandom.nextInt(maxDamage - minDamage + 1) + minDamage;
 
             // Apply damage
             theTarget.takeDamage(damage);
 
-            String attackName = theAttackType == AttackType.CLASS_ATTACK ?
+            final String attackName = theAttackType == AttackType.CLASS_ATTACK ?
                     thePlayer.getCharacterClass() + " Attack" : theAttackType.getMyName();
 
             String message = String.format("%s hits %s for %d damage!",
@@ -86,9 +84,9 @@ public class CombatManager {
 
             return new CombatResult(true, damage, message);
         } else {
-            String attackName = theAttackType == AttackType.CLASS_ATTACK ?
+            final String attackName = theAttackType == AttackType.CLASS_ATTACK ?
                     thePlayer.getCharacterClass() + " Attack" : theAttackType.getMyName();
-            String message = String.format("%s missed!", attackName);
+            final String message = String.format("%s missed!", attackName);
 
             // Create special result for class attack misses to trigger popup
             if (theAttackType == AttackType.CLASS_ATTACK) {
@@ -101,17 +99,21 @@ public class CombatManager {
 
     /**
      * Performs an enemy attack on the player using database-driven stats.
+     *
+     * @param theAttacker The enemy performing the attack.
+     * @param theTarget   The player being attacked.
+     * @return The result of the attack.
      */
-    public CombatResult performEnemyAttack(Enemy theAttacker, Player theTarget) {
+    public CombatResult performEnemyAttack(final Enemy theAttacker, final Player theTarget) {
         // Use enemy's database stats for hit chance (convert to percentage)
-        int enemyHitChance = (int) (theAttacker.getHitChance() * 100);
-        boolean hits = myRandom.nextInt(100) < enemyHitChance;
+        final int enemyHitChance = (int) (theAttacker.getHitChance() * 100);
+        final boolean hits = myRandom.nextInt(100) < enemyHitChance;
 
         if (hits) {
             // Use enemy's database damage range
-            int minDamage = theAttacker.getMinDamage();
-            int maxDamage = theAttacker.getMaxDamage();
-            int damage = myRandom.nextInt(maxDamage - minDamage + 1) + minDamage;
+            final int minDamage = theAttacker.getMinDamage();
+            final int maxDamage = theAttacker.getMaxDamage();
+            final int damage = myRandom.nextInt(maxDamage - minDamage + 1) + minDamage;
 
             theTarget.takeDamage(damage);
 
@@ -130,11 +132,12 @@ public class CombatManager {
 
     /**
      * Attempts to block an incoming attack.
-     * Block chance decreases with each use.
+     *
+     * @return True if the block is successful, false otherwise.
      */
     public boolean attemptBlock() {
-        int blockChance = calculateCurrentBlockChance();
-        boolean blocked = myRandom.nextInt(100) < blockChance;
+        final int blockChance = calculateCurrentBlockChance();
+        final boolean blocked = myRandom.nextInt(100) < blockChance;
 
         if (blocked) {
             myBlockUseCount++;
@@ -145,21 +148,25 @@ public class CombatManager {
 
     /**
      * Performs a blocked enemy attack (reduced damage).
+     *
+     * @param theAttacker The enemy performing the attack.
+     * @param theTarget   The player being attacked.
+     * @return The result of the blocked attack.
      */
-    public CombatResult performBlockedEnemyAttack(Enemy theAttacker, Player theTarget) {
+    public CombatResult performBlockedEnemyAttack(final Enemy theAttacker, final Player theTarget) {
         // Enemy still needs to hit even when blocked
-        int enemyHitChance = (int) (theAttacker.getHitChance() * 100);
-        boolean hits = myRandom.nextInt(100) < enemyHitChance;
+        final int enemyHitChance = (int) (theAttacker.getHitChance() * 100);
+        final boolean hits = myRandom.nextInt(100) < enemyHitChance;
 
         if (hits) {
             // Blocked attacks do reduced damage (25% of normal)
-            int minDamage = Math.max(1, theAttacker.getMinDamage() / 4);
-            int maxDamage = Math.max(2, theAttacker.getMaxDamage() / 4);
-            int damage = myRandom.nextInt(maxDamage - minDamage + 1) + minDamage;
+            final int minDamage = Math.max(1, theAttacker.getMinDamage() / 4);
+            final int maxDamage = Math.max(2, theAttacker.getMaxDamage() / 4);
+            final int damage = myRandom.nextInt(maxDamage - minDamage + 1) + minDamage;
 
             theTarget.takeDamage(damage);
 
-            String message = String.format("You blocked %s's attack! Only took %d damage.",
+            final String message = String.format("You blocked %s's attack! Only took %d damage.",
                     theAttacker.getName(), damage);
 
             return new CombatResult(true, damage, message);
@@ -170,27 +177,37 @@ public class CombatManager {
 
     /**
      * Calculates experience points gained from defeating an enemy.
+     *
+     * @param theDefeatedEnemy The defeated enemy.
+     * @return The amount of experience gained.
      */
-    public int calculateExperienceGain(Enemy theDefeatedEnemy) {
+    public int calculateExperienceGain(final Enemy theDefeatedEnemy) {
         // Base XP based on enemy level and max health
-        int baseXP = theDefeatedEnemy.getLevel() * 10;
-        int healthBonus = theDefeatedEnemy.getMaxHealth() / 10;
+        final int baseXP = theDefeatedEnemy.getLevel() * 10;
+        final int healthBonus = theDefeatedEnemy.getMaxHealth() / 10;
         return baseXP + healthBonus;
     }
 
     /**
      * Gets the current block chance percentage.
+     *
+     * @return The current block chance.
      */
     public int getCurrentBlockChance() {
         return calculateCurrentBlockChance();
     }
 
+    /**
+     * Calculates the current block chance based on use count.
+     *
+     * @return The calculated block chance.
+     */
     private int calculateCurrentBlockChance() {
         if (myBlockUseCount == 0) {
             return INITIAL_BLOCK_CHANCE;
         }
 
-        int currentChance = INITIAL_BLOCK_CHANCE - (myBlockUseCount * BLOCK_CHANCE_REDUCTION);
+        final int currentChance = INITIAL_BLOCK_CHANCE - (myBlockUseCount * BLOCK_CHANCE_REDUCTION);
         return Math.max(currentChance, MIN_BLOCK_CHANCE);
     }
 
@@ -203,40 +220,109 @@ public class CombatManager {
 
     /**
      * Uses a health potion on the player.
+     *
+     * @param thePlayer The player to heal.
+     * @return The result of using the potion.
      */
-    public CombatResult useHealthPotion(Player thePlayer) {
-        int healAmount = 30; // Standard heal amount
-        int oldHealth = thePlayer.getHealth();
+    public CombatResult useHealthPotion(final Player thePlayer) {
+        final int healAmount = 30; // Standard heal amount
+        final int oldHealth = thePlayer.getHealth();
         thePlayer.heal(healAmount);
-        int actualHeal = thePlayer.getHealth() - oldHealth;
+        final int actualHeal = thePlayer.getHealth() - oldHealth;
 
-        String message = String.format("Used Health Potion! Healed %d HP.", actualHeal);
+        final String message = String.format("Used Health Potion! Healed %d HP.", actualHeal);
         return new CombatResult(true, actualHeal, message);
     }
 
-    public CombatResult usePoisonPotion(Enemy theEnemy) {
+    /**
+     * Uses a poison potion on an enemy.
+     *
+     * @param theEnemy The enemy to poison.
+     * @return The result of using the potion.
+     */
+    public CombatResult usePoisonPotion(final Enemy theEnemy) {
         theEnemy.setPoisoned(true);
-        int harmAmount = 10; // Standard Harm amount per turn
-        String message = String.format("Used Poison potion! Enemy will take %d HP every turn.", harmAmount);
+        final int harmAmount = 10; // Standard Harm amount per turn
+        final String message = String.format("Used Poison potion! Enemy will take %d HP every turn.", harmAmount);
         return new CombatResult(true, harmAmount, message);
     }
 
-    public CombatResult useBomb(Enemy theEnemy) {
-        int harmAmount = 50; // Standard Harm amount
-        int oldHealth = theEnemy.getHealth();
+    /**
+     * Uses a bomb on an enemy.
+     *
+     * @param theEnemy The enemy to attack with the bomb.
+     * @return The result of using the bomb.
+     */
+    public CombatResult useBomb(final Enemy theEnemy) {
+        final int harmAmount = 50; // Standard Harm amount
+        final int oldHealth = theEnemy.getHealth();
         theEnemy.takeDamage(harmAmount);
-        int actualHarm =  oldHealth - theEnemy.getHealth();
+        final int actualHarm = oldHealth - theEnemy.getHealth();
 
-        String message = String.format("Used Bomb! Enemy took %d HP.", actualHarm);
+        final String message = String.format("Used Bomb! Enemy took %d HP.", actualHarm);
         return new CombatResult(true, actualHarm, message);
     }
 
     /**
      * Determines if the player can run from combat based on enemy stats.
+     *
+     * @param theEnemy The enemy in combat.
+     * @return True if the escape is successful, false otherwise.
      */
-    public boolean canRunFromCombat(Enemy theEnemy) {
+    public boolean canRunFromCombat(final Enemy theEnemy) {
         // Higher level enemies are harder to run from
-        int escapeChance = Math.max(30, 80 - (theEnemy.getLevel() * 10));
+        final int escapeChance = Math.max(30, 80 - (theEnemy.getLevel() * 10));
         return myRandom.nextInt(100) < escapeChance;
+    }
+
+    /**
+     * A class to hold the results of a combat action.
+     */
+    public static class CombatResult {
+        /**
+         * A flag indicating if the action resulted in a hit.
+         */
+        public final boolean myHit;
+        /**
+         * The amount of damage dealt or healed.
+         */
+        public final int myDamage;
+        /**
+         * A message describing the combat result.
+         */
+        public final String myMessage;
+        /**
+         * A flag indicating if a class attack missed.
+         */
+        public final boolean myIsClassAttackMiss;
+
+        /**
+         * Constructs a CombatResult with hit, damage, and a message.
+         *
+         * @param theHit     A flag indicating if the attack was a hit.
+         * @param theDamage  The damage dealt.
+         * @param theMessage The message to display.
+         */
+        public CombatResult(final boolean theHit, final int theDamage, final String theMessage) {
+            myHit = theHit;
+            myDamage = theDamage;
+            myMessage = theMessage;
+            myIsClassAttackMiss = false;
+        }
+
+        /**
+         * Constructs a CombatResult with hit, damage, a message, and a class attack miss flag.
+         *
+         * @param theHit               A flag indicating if the attack was a hit.
+         * @param theDamage            The damage dealt.
+         * @param theMessage           The message to display.
+         * @param theIsClassAttackMiss A flag indicating if a class attack missed.
+         */
+        public CombatResult(final boolean theHit, final int theDamage, final String theMessage, final boolean theIsClassAttackMiss) {
+            myHit = theHit;
+            myDamage = theDamage;
+            myMessage = theMessage;
+            myIsClassAttackMiss = theIsClassAttackMiss;
+        }
     }
 }

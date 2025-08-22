@@ -10,10 +10,21 @@ import drippyspelunk.model.dungeon.entity.GameObject;
  */
 public class Exit extends GameObject {
 
-    public Exit(int theX, int theY, int theWidth, int theHeight) {
+    /**
+     * Constructs an Exit object with specified position and dimensions.
+     *
+     * @param theX      The x-coordinate of the exit.
+     * @param theY      The y-coordinate of the exit.
+     * @param theWidth  The width of the exit.
+     * @param theHeight The height of the exit.
+     */
+    public Exit(final int theX, final int theY, final int theWidth, final int theHeight) {
         super(theX, theY, theWidth, theHeight);
     }
 
+    /**
+     * Updates the state of the exit. This method is empty as the exit is a static object.
+     */
     @Override
     public void update() {
     }

@@ -1,6 +1,5 @@
 package drippyspelunk.model.dungeon.entity.asset;
 
-import drippyspelunk.model.dungeon.entity.GameObject;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
 
 /**
@@ -11,26 +10,56 @@ import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
  * @author David Norman
  * @version 1.3
  */
-public abstract class  Potion extends Consumable {
+public abstract class Potion extends Consumable {
+    /**
+     * A description of the potion's effect.
+     */
     protected String myEffectDescription;
 
-    public Potion(int theX, int theY, int theWidth, int theHeight, String theEffectDescription) {
+    /**
+     * Constructs a Potion object with a specified position, dimensions, and effect description.
+     *
+     * @param theX                 The x-coordinate of the potion.
+     * @param theY                 The y-coordinate of the potion.
+     * @param theWidth             The width of the potion.
+     * @param theHeight            The height of the potion.
+     * @param theEffectDescription A string describing what the potion does.
+     */
+    public Potion(final int theX, final int theY, final int theWidth, final int theHeight, final String theEffectDescription) {
         super(theX, theY, theWidth, theHeight);
         myEffectDescription = theEffectDescription;
     }
 
+    /**
+     * Gets the description of the potion's effect.
+     *
+     * @return The effect description string.
+     */
     public String getEffectDescription() {
         return myEffectDescription;
     }
 
-    public abstract void applyEffect(Player theTarget);
+    /**
+     * Abstract method to apply the potion's effect to a player.
+     *
+     * @param theTarget The player who will receive the effect.
+     */
+    public abstract void applyEffect(final Player theTarget);
 
+    /**
+     * Updates the state of the potion. This method is currently empty as potions are static assets until picked up.
+     */
     @Override
     public void update() {
-
+        // No action required for a static object
     }
 
-    public String getName(){
+    /**
+     * Gets the name of the potion.
+     *
+     * @return The name "potion".
+     */
+    public String getName() {
         return "potion";
     }
 

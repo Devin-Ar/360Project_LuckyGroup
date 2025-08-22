@@ -1,6 +1,6 @@
 package drippyspelunk.model.dungeon;
 
-import java.awt.Point;
+import java.awt.*;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.Queue;
@@ -15,14 +15,40 @@ import java.util.Set;
  */
 public class MiniMapLogic {
 
+    /**
+     * The main dungeon logic instance.
+     */
     private final DungeonCrawlerLogic myLogic;
+    /**
+     * A set of all visited room IDs.
+     */
     private final Set<Integer> myVisitedRooms;
+    /**
+     * A set of all currently visible room IDs.
+     */
     private final Set<Integer> myVisibleRooms;
+    /**
+     * The 2D array representing the dungeon layout.
+     */
     private int[][] myDungeonGrid;
+    /**
+     * The width of the dungeon grid.
+     */
     private int myGridWidth;
+    /**
+     * The height of the dungeon grid.
+     */
     private int myGridHeight;
+    /**
+     * The grid position of the current room.
+     */
     private Point myCurrentRoomGridPosition;
 
+    /**
+     * Constructs a new MiniMapLogic instance.
+     *
+     * @param theLogic The dungeon crawler logic instance.
+     */
     public MiniMapLogic(final DungeonCrawlerLogic theLogic) {
         myLogic = theLogic;
         myVisitedRooms = new HashSet<>();
@@ -30,14 +56,9 @@ public class MiniMapLogic {
         myCurrentRoomGridPosition = new Point(-1, -1);
     }
 
-    public void setDungeonGrid(final int[][] theGrid) {
-        if (theGrid != null && theGrid.length > 0) {
-            myDungeonGrid = theGrid;
-            myGridHeight = theGrid.length;
-            myGridWidth = theGrid[0].length;
-        }
-    }
-
+    /**
+     * Updates the set of visible rooms based on the player's vision range.
+     */
     public void updateVisibility() {
         myVisibleRooms.clear();
 
@@ -58,6 +79,11 @@ public class MiniMapLogic {
         }
     }
 
+    /**
+     * Updates the grid position of the current room.
+     *
+     * @param theRoomId The ID of the current room.
+     */
     private void updateCurrentRoomPosition(final int theRoomId) {
         final Point position = findRoomPositionById(theRoomId);
         if (position != null) {
@@ -65,6 +91,12 @@ public class MiniMapLogic {
         }
     }
 
+    /**
+     * Finds and adds rooms within the player's vision range to the visible rooms set.
+     *
+     * @param theStartPos    The starting grid position for the search.
+     * @param theVisionRange The player's vision range.
+     */
     private void findConnectedRoomsWithinVision(final Point theStartPos, final int theVisionRange) {
         final Queue<Point> queue = new LinkedList<>();
         final Set<Point> visited = new HashSet<>();
@@ -117,6 +149,13 @@ public class MiniMapLogic {
         }
     }
 
+    /**
+     * Checks if a hallway at a given position is connected to a visible or visited room.
+     *
+     * @param theX The x-coordinate of the hallway.
+     * @param theY The y-coordinate of the hallway.
+     * @return True if the hallway is connected to a visible or visited room, false otherwise.
+     */
     public boolean isHallwayLeadingToVisibleRoom(final int theX, final int theY) {
         final int[][] directions = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
 
@@ -136,6 +175,12 @@ public class MiniMapLogic {
         return false;
     }
 
+    /**
+     * Finds the grid position of a room by its ID.
+     *
+     * @param theRoomId The ID of the room to find.
+     * @return The grid position of the room, or null if not found.
+     */
     public Point findRoomPositionById(final int theRoomId) {
         if (myDungeonGrid == null) {
             return null;
@@ -152,30 +197,80 @@ public class MiniMapLogic {
         return null;
     }
 
+    /**
+     * Checks if a grid position is a room.
+     *
+     * @param theX The x-coordinate on the grid.
+     * @param theY The y-coordinate on the grid.
+     * @return True if the position is a room, false otherwise.
+     */
     public boolean isRoom(final int theX, final int theY) {
         return theX >= 0 && theX < myGridWidth && theY >= 0 && theY < myGridHeight && myDungeonGrid[theY][theX] >= 2;
     }
 
+    /**
+     * Gets a copy of the set of visible room IDs.
+     *
+     * @return A set of visible room IDs.
+     */
     public Set<Integer> getVisibleRooms() {
         return new HashSet<>(myVisibleRooms);
     }
 
+    /**
+     * Gets a copy of the set of visited room IDs.
+     *
+     * @return A set of visited room IDs.
+     */
     public Set<Integer> getVisitedRooms() {
         return new HashSet<>(myVisitedRooms);
     }
 
+    /**
+     * Gets the dungeon grid.
+     *
+     * @return The 2D array representing the dungeon grid.
+     */
     public int[][] getDungeonGrid() {
         return myDungeonGrid;
     }
 
+    /**
+     * Sets the dungeon grid and updates the grid dimensions.
+     *
+     * @param theGrid The 2D array representing the dungeon grid.
+     */
+    public void setDungeonGrid(final int[][] theGrid) {
+        if (theGrid != null && theGrid.length > 0) {
+            myDungeonGrid = theGrid;
+            myGridHeight = theGrid.length;
+            myGridWidth = theGrid[0].length;
+        }
+    }
+
+    /**
+     * Gets the width of the dungeon grid.
+     *
+     * @return The grid width.
+     */
     public int getGridWidth() {
         return myGridWidth;
     }
 
+    /**
+     * Gets the height of the dungeon grid.
+     *
+     * @return The grid height.
+     */
     public int getGridHeight() {
         return myGridHeight;
     }
 
+    /**
+     * Gets the grid position of the current room.
+     *
+     * @return The current room's grid position.
+     */
     public Point getCurrentRoomGridPosition() {
         return myCurrentRoomGridPosition;
     }

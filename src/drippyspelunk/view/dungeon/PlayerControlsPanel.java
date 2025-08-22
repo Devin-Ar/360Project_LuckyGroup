@@ -17,23 +17,67 @@ import java.beans.PropertyChangeListener;
  */
 public class PlayerControlsPanel extends JPanel implements PropertyChangeListener {
 
+    /**
+     * The base width of the control sprite.
+     */
     private static final int SPRITE_WIDTH = 80;
+    /**
+     * The base height of the control sprite.
+     */
     private static final int SPRITE_HEIGHT = 360;
+    /**
+     * The total number of pillars to be collected in the game.
+     */
     private static final int TOTAL_PILLARS = 4;
 
     // Text styling constants
+    /**
+     * The font size for the objective title.
+     */
     private static final int OBJECTIVE_FONT_SIZE = 8;
+    /**
+     * The font size for the pillars collected counter.
+     */
     private static final int PILLARS_FONT_SIZE = 9;
+    /**
+     * The margin for text at the top of the panel.
+     */
     private static final int TEXT_MARGIN = 5;
+    /**
+     * The vertical spacing between lines of text.
+     */
     private static final int LINE_SPACING = 12;
-    private static final int TEXT_AREA_HEIGHT = 80; // Reserve space for text at top
+    /**
+     * The height of the reserved area for text.
+     */
+    private static final int TEXT_AREA_HEIGHT = 80;
 
+    /**
+     * The dungeon game logic model.
+     */
     private final DungeonCrawlerLogic myLogic;
+    /**
+     * The GUI scaling factor.
+     */
     private final int myGuiScale;
 
+    /**
+     * The current index of the animation frame for the control sprite.
+     */
     private int myAnimationFrameIndex = 0;
-    private int myPillarsCollected = 0;
+    /**
+     * The number of pillars remaining to be collected.
+     */
+    private int myPillarsCollected;
 
+    /**
+     * Constructs the PlayerControlsPanel.
+     *
+     * @param theWidth    The logical width of the panel.
+     * @param theHeight   The logical height of the panel.
+     * @param theLogic    The dungeon game logic.
+     * @param theGuiScale The GUI scaling factor.
+     */
     public PlayerControlsPanel(final int theWidth, final int theHeight, final DungeonCrawlerLogic theLogic, final int theGuiScale) {
         myLogic = theLogic;
         myGuiScale = theGuiScale;
@@ -42,18 +86,24 @@ public class PlayerControlsPanel extends JPanel implements PropertyChangeListene
         setPreferredSize(new Dimension(theWidth, theHeight));
         setBackground(Color.DARK_GRAY);
 
-        // Listen for pillar collection events
+        // Listen for pillar collection events from the model
         myLogic.addPropertyChangeListener(DungeonCrawlerLogic.PILLARS_COLLECTED_PROPERTY, this);
     }
 
+    /**
+     * Sets the current animation frame index for the control sprite.
+     *
+     * @param theFrame The frame index.
+     */
     public void setAnimationFrame(final int theFrame) {
         myAnimationFrameIndex = theFrame;
     }
 
-    public void setPillarsCollected(final int thePillarsRemaining) {
-        myPillarsCollected = thePillarsRemaining;
-    }
-
+    /**
+     * Overrides the paintComponent method to draw the panel's contents.
+     *
+     * @param theGraphics The Graphics object to draw on.
+     */
     @Override
     protected void paintComponent(final Graphics theGraphics) {
         super.paintComponent(theGraphics);
@@ -70,6 +120,11 @@ public class PlayerControlsPanel extends JPanel implements PropertyChangeListene
         g2d.dispose();
     }
 
+    /**
+     * Draws the objective text, including the title, description, and pillar counter.
+     *
+     * @param theGraphics The Graphics2D object to draw on.
+     */
     private void drawObjectiveText(final Graphics2D theGraphics) {
         theGraphics.setColor(Color.WHITE);
 
@@ -101,7 +156,7 @@ public class PlayerControlsPanel extends JPanel implements PropertyChangeListene
         final Font pillarsFont = new Font("SansSerif", Font.BOLD, PILLARS_FONT_SIZE * myGuiScale);
         theGraphics.setFont(pillarsFont);
         final int pillarsFound = TOTAL_PILLARS - myPillarsCollected;
-        final String pillarsText = "Pillars Found:" + pillarsFound + "/" + TOTAL_PILLARS;
+        final String pillarsText = "Pillars Found: " + pillarsFound + "/" + TOTAL_PILLARS;
 
         // Color based on progress
         if (pillarsFound == TOTAL_PILLARS) {
@@ -118,6 +173,12 @@ public class PlayerControlsPanel extends JPanel implements PropertyChangeListene
         theGraphics.drawString(pillarsText, pillarsX, pillarsY);
     }
 
+    /**
+     * Draws the animated controls sprite.
+     * The sprite changes based on whether the player is in combat or not.
+     *
+     * @param theGraphics The Graphics2D object to draw on.
+     */
     private void drawControlsSprite(final Graphics2D theGraphics) {
         final String spriteIdentifier = myLogic.isInCombat()
                 ? "controls_combat_" + myAnimationFrameIndex
@@ -125,24 +186,25 @@ public class PlayerControlsPanel extends JPanel implements PropertyChangeListene
 
         final ImageIcon spriteIcon = SpriteManager.getSprite(spriteIdentifier);
 
+        final int scaledWidth = SPRITE_WIDTH * myGuiScale;
+        final int scaledHeight = SPRITE_HEIGHT * myGuiScale;
+        final int controlsY = TEXT_AREA_HEIGHT * myGuiScale;
         if (spriteIcon != null) {
-            final int scaledWidth = SPRITE_WIDTH * myGuiScale;
-            final int scaledHeight = SPRITE_HEIGHT * myGuiScale;
-
             // Position controls below the text area
-            final int controlsY = TEXT_AREA_HEIGHT * myGuiScale;
             theGraphics.drawImage(spriteIcon.getImage(), 0, controlsY, scaledWidth, scaledHeight, this);
         } else {
-            // Fallback rectangle below text
-            final int scaledWidth = SPRITE_WIDTH * myGuiScale;
-            final int scaledHeight = SPRITE_HEIGHT * myGuiScale;
-            final int controlsY = TEXT_AREA_HEIGHT * myGuiScale;
-
+            // Fallback rectangle below a text
             theGraphics.setColor(Color.MAGENTA);
             theGraphics.fillRect(0, controlsY, scaledWidth, scaledHeight);
         }
     }
 
+    /**
+     * Handles property changes from the DungeonCrawlerLogic model.
+     * This method is called when the number of pillars collected changes.
+     *
+     * @param theEvent The property change event.
+     */
     @Override
     public void propertyChange(final PropertyChangeEvent theEvent) {
         if (DungeonCrawlerLogic.PILLARS_COLLECTED_PROPERTY.equals(theEvent.getPropertyName())) {

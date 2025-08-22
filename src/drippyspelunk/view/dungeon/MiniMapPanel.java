@@ -18,23 +18,66 @@ import java.util.Set;
  */
 public class MiniMapPanel extends JPanel implements PropertyChangeListener {
 
-    private final DungeonCrawlerLogic myLogic;
-    private final MiniMapLogic myMinimapLogic;
+    /**
+     * The margin around the minimap grid.
+     */
+    private static final int MARGIN = 2;
+    /**
+     * The background color of the panel.
+     */
+    private static final Color BACKGROUND_COLOR = new Color(20, 20, 30);
 
     // Visual constants
-    private static final int MARGIN = 2;
+    /**
+     * The color for unknown or unexplored areas.
+     */
+    private static final Color UNKNOWN_COLOR = new Color(40, 40, 50);
 
     // Colors
-    private static final Color BACKGROUND_COLOR = new Color(20, 20, 30);
-    private static final Color UNKNOWN_COLOR = new Color(40, 40, 50);
+    /**
+     * The color for a standard room.
+     */
     private static final Color ROOM_COLOR = new Color(120, 120, 140);
+    /**
+     * The color for the player's current room.
+     */
     private static final Color CURRENT_ROOM_COLOR = new Color(255, 255, 100);
+    /**
+     * The color for hallways.
+     */
     private static final Color HALLWAY_COLOR = new Color(100, 100, 120);
+    /**
+     * The color for the player's position marker.
+     */
     private static final Color PLAYER_COLOR = new Color(255, 50, 50);
+    /**
+     * The color for the starting room.
+     */
     private static final Color STARTING_ROOM_COLOR = new Color(50, 255, 50);
+    /**
+     * The color for the ending room (exit).
+     */
     private static final Color ENDING_ROOM_COLOR = new Color(255, 50, 255);
+    /**
+     * The color for a room containing a pillar.
+     */
     private static final Color PILLAR_ROOM_COLOR = new Color(150, 100, 200);
+    /**
+     * The main game logic model.
+     */
+    private final DungeonCrawlerLogic myLogic;
+    /**
+     * The logic component for the minimap.
+     */
+    private final MiniMapLogic myMinimapLogic;
 
+    /**
+     * Constructs the MiniMapPanel.
+     *
+     * @param theWidth  The width of the panel.
+     * @param theHeight The height of the panel.
+     * @param theLogic  The main dungeon crawler logic object.
+     */
     public MiniMapPanel(final int theWidth, final int theHeight, final DungeonCrawlerLogic theLogic) {
         myLogic = theLogic;
         myMinimapLogic = new MiniMapLogic(theLogic);
@@ -42,12 +85,15 @@ public class MiniMapPanel extends JPanel implements PropertyChangeListener {
         setPreferredSize(new Dimension(theWidth, theHeight));
         setBackground(BACKGROUND_COLOR);
 
+        // Register as a listener for relevant property changes
         myLogic.addPropertyChangeListener(DungeonCrawlerLogic.CURRENT_ROOM_PROPERTY, this);
         myLogic.addPropertyChangeListener(DungeonCrawlerLogic.PLAYER_POSITION_PROPERTY, this);
     }
 
     /**
-     * Sets the dungeon grid data from the generator
+     * Sets the dungeon grid data from the generator.
+     *
+     * @param theGrid The 2D array representing the dungeon layout.
      */
     public void setDungeonGrid(final int[][] theGrid) {
         myMinimapLogic.setDungeonGrid(theGrid);
@@ -55,12 +101,17 @@ public class MiniMapPanel extends JPanel implements PropertyChangeListener {
     }
 
     /**
-     * Updates which rooms are visible based on player's vision stat and actual connections
+     * Updates which rooms are visible based on player's vision stat and actual connections.
      */
     private void updateRoomVisibility() {
         myMinimapLogic.updateVisibility();
     }
 
+    /**
+     * Paints the minimap component.
+     *
+     * @param theGraphics The Graphics object to draw on.
+     */
     @Override
     protected void paintComponent(final Graphics theGraphics) {
         super.paintComponent(theGraphics);
@@ -166,7 +217,13 @@ public class MiniMapPanel extends JPanel implements PropertyChangeListener {
     }
 
     /**
-     * Gets the appropriate color for a room based on its type and status
+     * Gets the appropriate color for a room based on its type and status.
+     *
+     * @param theCellValue The integer value representing the room type from the dungeon grid.
+     * @param isCurrent    True if this is the player's current room.
+     * @param isVisited    True if the room has been visited.
+     * @param isVisible    True if the room is currently visible.
+     * @return The color for the minimap cell.
      */
     private Color getRoomColor(final int theCellValue, final boolean isCurrent, final boolean isVisited, final boolean isVisible) {
         if (isCurrent) {
@@ -174,7 +231,7 @@ public class MiniMapPanel extends JPanel implements PropertyChangeListener {
         }
 
         final Color baseColor = switch (theCellValue) {
-            case 0 -> BACKGROUND_COLOR;
+            case 0 -> BACKGROUND_COLOR; // Should not happen for rooms, but included for completeness
             case 1 -> HALLWAY_COLOR;
             case 2 -> ROOM_COLOR;
             case 9 -> STARTING_ROOM_COLOR;
@@ -182,7 +239,6 @@ public class MiniMapPanel extends JPanel implements PropertyChangeListener {
             case 13, 14, 15, 16 -> PILLAR_ROOM_COLOR;
             default -> theCellValue >= 2 ? ROOM_COLOR : UNKNOWN_COLOR;
         };
-
 
         // Dim color if only visible but not visited
         if (isVisible && !isVisited) {
@@ -196,6 +252,11 @@ public class MiniMapPanel extends JPanel implements PropertyChangeListener {
         return baseColor;
     }
 
+    /**
+     * Handles property changes from the DungeonCrawlerLogic model.
+     *
+     * @param theEvent The property change event.
+     */
     @Override
     public void propertyChange(final PropertyChangeEvent theEvent) {
         String propertyName = theEvent.getPropertyName();

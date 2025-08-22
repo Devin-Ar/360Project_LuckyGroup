@@ -1,8 +1,7 @@
 package drippyspelunk.model.dungeon.entity.dungeoncharacter;
 
-import drippyspelunk.model.dungeon.entity.dungeoncharacter.Character;
-import drippyspelunk.model.dungeon.entity.GameObject;
 import drippyspelunk.controller.database.DatabaseManager;
+import drippyspelunk.model.dungeon.entity.GameObject;
 
 /**
  * Dungeon Enemies object with database integration.
@@ -14,37 +13,67 @@ import drippyspelunk.controller.database.DatabaseManager;
  */
 public class Enemy extends GameObject {
 
-    private final int MAX_TURNS_TO_TAKE_POISON = 5;
+    /**
+     * The maximum number of turns for which poison can affect the enemy.
+     */
+    private static final int MAX_TURNS_TO_TAKE_POISON = 5;
+    /**
+     * The name of the enemy.
+     */
     private final String myName;
+    /**
+     * The movement speed of the enemy.
+     */
     private final int mySpeed;
+    /**
+     * The database character template.
+     */
     private final Character myCharacterData; // Database character template
 
     // Combat-related fields (now based on database stats)
+    /**
+     * The maximum health of the enemy.
+     */
+    private final int myMaxHealth;
+    /**
+     * The minimum damage the enemy can deal.
+     */
+    private final int myMinDamage;
+    /**
+     * The maximum damage the enemy can deal.
+     */
+    private final int myMaxDamage;
+    /**
+     * The chance for the enemy to hit a target.
+     */
+    private final double myHitChance;
+    /**
+     * The current health of the enemy.
+     */
     private int myHealth;
-    private int myMaxHealth;
-    private int myMinDamage;
-    private int myMaxDamage;
-    private double myHitChance;
+    /**
+     * A flag indicating if the enemy is poisoned.
+     */
     private boolean myIsPoisoned;
+    /**
+     * A counter for the number of turns the enemy has been poisoned.
+     */
     private int myPoisonTurnCounter;
-
-    public enum EnemyState {
-        STANDING_NORTH,
-        STANDING_EAST,
-        STANDING_SOUTH,
-        STANDING_WEST,
-        WALKING_NORTH,
-        WALKING_EAST,
-        WALKING_SOUTH,
-        WALKING_WEST
-    }
-
+    /**
+     * The current state of the enemy.
+     */
     private EnemyState myCurrentState;
 
     /**
-     * Constructor using character name from database
+     * Constructor using character name from a database.
+     *
+     * @param theX      The x-coordinate of the enemy.
+     * @param theY      The y-coordinate of the enemy.
+     * @param theWidth  The width of the enemy.
+     * @param theHeight The height of the enemy.
+     * @param theName   The name of the enemy.
      */
-    public Enemy(int theX, int theY, int theWidth, int theHeight, String theName) {
+    public Enemy(final int theX, final int theY, final int theWidth, final int theHeight, final String theName) {
         super(theX, theY, theWidth, theHeight);
 
         myName = theName;
@@ -52,11 +81,11 @@ public class Enemy extends GameObject {
         myPoisonTurnCounter = 0;
 
         // Load character data from database
-        DatabaseManager dbManager = DatabaseManager.getMyInstance();
+        final DatabaseManager dbManager = DatabaseManager.getMyInstance();
         myCharacterData = dbManager.getCharacterByName(theName);
 
         if (myCharacterData != null) {
-            // Initialize stats from database
+            // Initialize stats from a database
             myMaxHealth = myCharacterData.getBaseHP();
             myHealth = myMaxHealth;
             mySpeed = myCharacterData.getMoveSpeed();
@@ -64,8 +93,7 @@ public class Enemy extends GameObject {
             myMaxDamage = myCharacterData.getBaseMaxDamage();
             myHitChance = myCharacterData.getBaseChanceToHit();
         } else {
-            // Fallback to default values if character not found in database
-            System.err.println("Warning: Character '" + theName + "' not found in database. Using defaults.");
+            // Fallback to default values if character not found in a database
             myMaxHealth = 100;
             myHealth = myMaxHealth;
             mySpeed = 2;
@@ -77,9 +105,15 @@ public class Enemy extends GameObject {
     }
 
     /**
-     * Constructor for creating enemy from database Character object
+     * Constructor for creating an enemy from a database Character object.
+     *
+     * @param theX             The x-coordinate of the enemy.
+     * @param theY             The y-coordinate of the enemy.
+     * @param theWidth         The width of the enemy.
+     * @param theHeight        The height of the enemy.
+     * @param theCharacterData The Character object containing enemy data.
      */
-    public Enemy(int theX, int theY, int theWidth, int theHeight, Character theCharacterData) {
+    public Enemy(final int theX, final int theY, final int theWidth, final int theHeight, final Character theCharacterData) {
         super(theX, theY, theWidth, theHeight);
 
         myCharacterData = theCharacterData;
@@ -95,83 +129,131 @@ public class Enemy extends GameObject {
     }
 
     /**
-     * Factory method to create a random enemy from database
+     * Gets the name of the enemy.
+     *
+     * @return The enemy's name.
      */
-    public static Enemy createRandomEnemy(int theX, int theY, int theWidth, int theHeight) {
-        DatabaseManager dbManager = DatabaseManager.getMyInstance();
-        Character randomEnemyData = dbManager.getRandomEnemy();
-
-        if (randomEnemyData != null) {
-            return new Enemy(theX, theY, theWidth, theHeight, randomEnemyData);
-        } else {
-            // Fallback to default enemy if database fails
-            return new Enemy(theX, theY, theWidth, theHeight, "Skeleton Warrior");
-        }
-    }
-
     public String getName() {
         return myName;
     }
 
+    /**
+     * Gets the character class of the enemy.
+     *
+     * @return The character class name.
+     */
     public String getCharacterClass() {
         return myCharacterData != null ? myCharacterData.getCharacterClass().toLowerCase() : "unknown";
     }
 
+    /**
+     * Gets the level of the enemy.
+     *
+     * @return The enemy's level.
+     */
     public int getLevel() {
         return myCharacterData != null ? myCharacterData.getLevel() : 1;
     }
 
-    public int getVisionRange() {
-        return myCharacterData != null ? myCharacterData.getVisionStat() : 5;
-    }
-
-    // Combat-related methods
+    /**
+     * Gets the current health of the enemy.
+     *
+     * @return The current health.
+     */
     public int getHealth() {
         return myHealth;
     }
 
+    // Combat-related methods
+
+    /**
+     * Sets the enemy's health, clamped between 0 and max health.
+     *
+     * @param theHealth The new health value.
+     */
+    public void setHealth(final int theHealth) {
+        myHealth = Math.max(0, Math.min(theHealth, myMaxHealth));
+    }
+
+    /**
+     * Gets the maximum health of the enemy.
+     *
+     * @return The maximum health.
+     */
     public int getMaxHealth() {
         return myMaxHealth;
     }
 
-    public void setHealth(int theHealth) {
-        myHealth = Math.max(0, Math.min(theHealth, myMaxHealth));
-    }
-
-    public void takeDamage(int theDamage) {
+    /**
+     * Decreases the enemy's health by a specified amount.
+     *
+     * @param theDamage The amount of damage to take.
+     */
+    public void takeDamage(final int theDamage) {
         setHealth(myHealth - theDamage);
     }
 
-    public void heal(int theHealAmount) {
+    /**
+     * Increases the enemy's health by a specified amount.
+     *
+     * @param theHealAmount The amount of health to heal.
+     */
+    public void heal(final int theHealAmount) {
         setHealth(myHealth + theHealAmount);
     }
 
+    /**
+     * Checks if the enemy is alive.
+     *
+     * @return true if health is greater than 0, false otherwise.
+     */
     public boolean isAlive() {
         return myHealth > 0;
     }
 
-    public void setMaxHealth(int theMaxHealth) {
-        myMaxHealth = theMaxHealth;
-        if (myHealth > myMaxHealth) myHealth = myMaxHealth;
-    }
-
-    // New methods for database-driven combat
+    /**
+     * Gets the minimum damage the enemy can deal.
+     *
+     * @return The minimum damage.
+     */
     public int getMinDamage() {
         return myMinDamage;
     }
 
+    // New methods for database-driven combat
+
+    /**
+     * Gets the maximum damage the enemy can deal.
+     *
+     * @return The maximum damage.
+     */
     public int getMaxDamage() {
         return myMaxDamage;
     }
 
+    /**
+     * Gets the enemy's hit chance.
+     *
+     * @return The hit chance.
+     */
     public double getHitChance() {
         return myHitChance;
     }
 
+    /**
+     * Gets the enemy's attack speed.
+     *
+     * @return The attack speed.
+     */
     public int getAttackSpeed() {
         return myCharacterData != null ? myCharacterData.getBaseAttackSpeed() : 3;
     }
 
+    /**
+     * Gets the enemy's movement speed.
+     *
+     * @return The movement speed.
+     */
     public int getSpeed() {
         return mySpeed;
     }
@@ -181,14 +263,29 @@ public class Enemy extends GameObject {
         // This method is now empty as movement logic is handled externally.
     }
 
+    /**
+     * Gets the current state of the enemy.
+     *
+     * @return The current state.
+     */
     public EnemyState getCurrentState() {
         return myCurrentState;
     }
 
-    public void setCurrentState(EnemyState theState) {
+    /**
+     * Sets the current state of the enemy.
+     *
+     * @param theState The new state.
+     */
+    public void setCurrentState(final EnemyState theState) {
         myCurrentState = theState;
     }
 
+    /**
+     * Checks if the enemy is poisoned and updates the poison counter.
+     *
+     * @return true if poisoned, false otherwise.
+     */
     public boolean isPoisoned() {
         myPoisonTurnCounter++;
         if (myPoisonTurnCounter > MAX_TURNS_TO_TAKE_POISON) {
@@ -198,7 +295,12 @@ public class Enemy extends GameObject {
         return myIsPoisoned;
     }
 
-    public void setPoisoned(boolean poison) {
+    /**
+     * Sets the poisoned status of the enemy.
+     *
+     * @param poison true to poison, false to remove poison.
+     */
+    public void setPoisoned(final boolean poison) {
         myIsPoisoned = poison;
     }
 
@@ -206,5 +308,19 @@ public class Enemy extends GameObject {
     public String toString() {
         return String.format("Enemy{name='%s', class='%s', level=%d, hp=%d/%d}",
                 myName, getCharacterClass(), getLevel(), myHealth, myMaxHealth);
+    }
+
+    /**
+     * An enumeration for the enemy's states.
+     */
+    public enum EnemyState {
+        STANDING_NORTH,
+        STANDING_EAST,
+        STANDING_SOUTH,
+        STANDING_WEST,
+        WALKING_NORTH,
+        WALKING_EAST,
+        WALKING_SOUTH,
+        WALKING_WEST
     }
 }
