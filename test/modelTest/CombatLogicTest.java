@@ -1,6 +1,9 @@
+
 package modelTest;
 
+import drippyspelunk.controller.config.RoomConfigManager;
 import drippyspelunk.model.dungeon.CombatLogic;
+
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic.AttackType;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
@@ -36,29 +39,31 @@ public class CombatLogicTest {
 
     @BeforeEach
     void setUp() {
+        // Initialize RoomConfigManager before creating DungeonCrawlerLogic
+        RoomConfigManager.initialize();
+
         // Create test characters
         Character playerCharacter = new Character("TestHero", Character.CharacterType.PLAYER, "Warrior",
                 100, 5, 0.8, 10, 20, 3, 6, 1);
         testPlayer = Player.createFromCharacterData(50, 50, playerCharacter);
-        
+
         Character enemyCharacter = new Character("TestOrc", Character.CharacterType.ENEMY, "Orc",
                 80, 4, 0.7, 8, 15, 2, 5, 1);
         testEnemy = new Enemy(100, 100, 32, 32, enemyCharacter);
-        
+
         // Create test inventory
         testInventory = new Inventory<>();
-        
+
         // Create property change support
         pcs = new PropertyChangeSupport(this);
-        
+
         // Create mock main logic (simplified for testing)
         mockMainLogic = new DungeonCrawlerLogic(playerCharacter, "TestPlayer", 1);
         mockMainLogic.init();
-        
+
         // Create combat logic
         combatLogic = new CombatLogic(pcs, testPlayer, testInventory, mockMainLogic);
     }
-
     @Nested
     @DisplayName("Initialization Tests")
     class InitializationTests {

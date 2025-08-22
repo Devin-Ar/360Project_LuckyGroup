@@ -76,7 +76,7 @@ class DungeonCrawlerLabyrinthGeneratorTest {
         };
 
         String expected =
-                "┌───┐   ┌───┐   ┌───┐   \r\n" +
+                        "┌───┐   ┌───┐   ┌───┐   \r\n" +
                         "│ S │═══│   │═══│   │   \r\n" +
                         "└───┘   └───┘   └───┘   \r\n" +
                         "          ║       ║     \r\n" +

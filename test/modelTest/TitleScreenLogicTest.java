@@ -1,5 +1,6 @@
 package modelTest;
 
+import drippyspelunk.controller.config.ConfigManager;
 import drippyspelunk.model.menu.TitleScreenLogic;
 import drippyspelunk.model.menu.SettingsData;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Character;
@@ -28,6 +29,8 @@ public class TitleScreenLogicTest {
 
     @BeforeEach
     void setUp() {
+        // Initialize ConfigManager before creating TitleScreenLogic
+        ConfigManager.initialize();
         titleScreenLogic = new TitleScreenLogic();
     }
 

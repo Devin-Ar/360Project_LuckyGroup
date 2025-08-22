@@ -1,6 +1,8 @@
 package modelTest;
 
+import drippyspelunk.controller.config.RoomConfigManager;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
+
 import drippyspelunk.model.dungeon.Room;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Character;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
@@ -42,11 +44,14 @@ public class DungeonCrawlerLogicTest {
 
     @BeforeEach
     void setUp() {
+        // Initialize RoomConfigManager before creating DungeonCrawlerLogic
+        RoomConfigManager.initialize();
+
         // Create a test character for player initialization
         testCharacter = new Character("TestWarrior", Character.CharacterType.PLAYER, "Warrior",
                 120, 5, 0.8, 8, 15, 4, 7, 1);
         testCharacter.setId(1);
-        
+
         // Initialize dungeon logic with test character
         dungeonLogic = new DungeonCrawlerLogic(testCharacter, TEST_PLAYER_NAME, TEST_DIFFICULTY);
         dungeonLogic.init();

@@ -48,7 +48,7 @@ public class CombatManagerTest {
         @Test
         @DisplayName("Should perform light attack")
         void testLightAttack() {
-            CombatManager.CombatResult result = combatManager.performPlayerAttack(AttackType.LIGHT, testEnemy);
+            CombatManager.CombatResult result = combatManager.performPlayerAttack(AttackType.LIGHT, testEnemy,testPlayer);
             
             assertNotNull(result, "Combat result should not be null");
             assertNotNull(result.myMessage, "Combat message should not be null");
@@ -67,7 +67,7 @@ public class CombatManagerTest {
         @Test
         @DisplayName("Should perform heavy attack")
         void testHeavyAttack() {
-            CombatManager.CombatResult result = combatManager.performPlayerAttack(AttackType.HEAVY, testEnemy);
+            CombatManager.CombatResult result = combatManager.performPlayerAttack(AttackType.HEAVY, testEnemy,testPlayer);
             
             assertNotNull(result, "Combat result should not be null");
             assertNotNull(result.myMessage, "Combat message should not be null");
@@ -83,7 +83,7 @@ public class CombatManagerTest {
         @Test
         @DisplayName("Should perform hail mary attack")
         void testHailMaryAttack() {
-            CombatManager.CombatResult result = combatManager.performPlayerAttack(AttackType.HAIL_MARY, testEnemy);
+            CombatManager.CombatResult result = combatManager.performPlayerAttack(AttackType.HAIL_MARY, testEnemy,testPlayer);
             
             assertNotNull(result, "Combat result should not be null");
             assertNotNull(result.myMessage, "Combat message should not be null");
@@ -103,7 +103,7 @@ public class CombatManagerTest {
             testEnemy.takeDamage(testEnemy.getHealth());
             assertFalse(testEnemy.isAlive(), "Enemy should be defeated");
 
-            CombatManager.CombatResult result = combatManager.performPlayerAttack(AttackType.LIGHT, testEnemy);
+            CombatManager.CombatResult result = combatManager.performPlayerAttack(AttackType.LIGHT, testEnemy,testPlayer);
             
             assertNotNull(result, "Combat result should not be null");
             assertNotNull(result.myMessage, "Combat message should not be null");
@@ -378,7 +378,7 @@ public class CombatManagerTest {
             Enemy tankEnemy = new Enemy(0, 0, 32, 32, tankChar);
             
             assertDoesNotThrow(() -> {
-                combatManager.performPlayerAttack(AttackType.LIGHT, tankEnemy);
+                combatManager.performPlayerAttack(AttackType.LIGHT, tankEnemy,testPlayer);
                 combatManager.performEnemyAttack(tankEnemy, testPlayer);
                 combatManager.calculateExperienceGain(tankEnemy);
             }, "Extreme combat scenarios should be handled gracefully");
@@ -399,7 +399,7 @@ public class CombatManagerTest {
                 // Reset enemy health for each test
                 testEnemy.setHealth(testEnemy.getMaxHealth());
                 
-                CombatManager.CombatResult result = combatManager.performPlayerAttack(AttackType.LIGHT, testEnemy);
+                CombatManager.CombatResult result = combatManager.performPlayerAttack(AttackType.LIGHT, testEnemy, testPlayer);
                 if (result.myHit) {
                     hits++;
                 }
@@ -419,13 +419,13 @@ public class CombatManagerTest {
             
             for (int i = 0; i < testCount; i++) {
                 testEnemy.setHealth(testEnemy.getMaxHealth());
-                if (combatManager.performPlayerAttack(AttackType.LIGHT, testEnemy).myHit) lightHits++;
+                if (combatManager.performPlayerAttack(AttackType.LIGHT, testEnemy,testPlayer).myHit) lightHits++;
                 
                 testEnemy.setHealth(testEnemy.getMaxHealth());
-                if (combatManager.performPlayerAttack(AttackType.HEAVY, testEnemy).myHit) heavyHits++;
+                if (combatManager.performPlayerAttack(AttackType.HEAVY, testEnemy,testPlayer).myHit) heavyHits++;
                 
                 testEnemy.setHealth(testEnemy.getMaxHealth());
-                if (combatManager.performPlayerAttack(AttackType.HAIL_MARY, testEnemy).myHit) hailMaryHits++;
+                if (combatManager.performPlayerAttack(AttackType.HAIL_MARY, testEnemy,testPlayer).myHit) hailMaryHits++;
             }
             
             // All hit counts should be non-negative and not exceed test count
