@@ -1,13 +1,14 @@
 package drippyspelunk.controller.core;
 
-import drippyspelunk.controller.audio.*;
+import drippyspelunk.controller.audio.AudioManager;
+import drippyspelunk.controller.config.ConfigManager;
 import drippyspelunk.controller.config.RoomConfigManager;
+import drippyspelunk.controller.input.IController;
 import drippyspelunk.controller.sprite.SpriteManager;
 import drippyspelunk.controller.states.*;
 import drippyspelunk.model.dungeon.DungeonCrawlerLogic;
-import drippyspelunk.controller.config.ConfigManager;
-import drippyspelunk.view.character.CharacterSelectionDialog;
-import drippyspelunk.model.database.Character;
+import drippyspelunk.model.dungeon.DungeonCrawlerLogic.GameEndingType;
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Character;
 
 import javax.swing.*;
 
@@ -16,28 +17,38 @@ import javax.swing.*;
  *
  * @author Devin Arroyo
  * @author David Norman
- * @version 1.13
+ * @version 1.15
  */
 public class StateManager {
 
-    private IState myCurrentScene;
-    private ProgramDriver myDriver;
+    /**
+     * The singleton instance of the StateManager.
+     */
     private static StateManager myInstance;
+    /**
+     * The current scene or game state being displayed.
+     */
+    private IState myCurrentScene;
+    /**
+     * The main program driver responsible for the game loop and window management.
+     */
+    private ProgramDriver myDriver;
 
+    /**
+     * Private constructor to enforce the singleton pattern.
+     */
     private StateManager() {
         ConfigManager.initialize();
-        System.out.println("(In StateManager.java) ConfigManager Initialized");
-
         AudioManager.initialize();
-        System.out.println("(In StateManager.java) AudioManager Initialized");
-
         SpriteManager.initialize();
-        System.out.println("(In StateManager.java) SpriteManager Initialized");
-
         RoomConfigManager.initialize();
-        System.out.println("(In StateManager.java) RoomConfigManager Initialized");
     }
 
+    /**
+     * Gets the singleton instance of the StateManager.
+     *
+     * @return The singleton StateManager instance.
+     */
     public static synchronized StateManager getInstance() {
         if (myInstance == null) {
             myInstance = new StateManager();
@@ -45,12 +56,31 @@ public class StateManager {
         return myInstance;
     }
 
-    // Since the constructor is Singleton we need a way to get info.
+    /**
+     * Sets the game engine (ProgramDriver) for this StateManager.
+     *
+     * @param theDriver The ProgramDriver instance.
+     */
     public void setGameEngine(final ProgramDriver theDriver) {
         myDriver = theDriver;
     }
 
+    /**
+     * Transitions the application to a new game state.
+     *
+     * @param theNewState The new state to transition to.
+     */
     private void transitionToState(final IState theNewState) {
+
+        if (myCurrentScene != null) {
+            IController oldController = myCurrentScene.getController();
+
+            myCurrentScene.dispose();
+
+            if (oldController != null) {
+                oldController.cleanup();
+            }
+        }
 
         AudioManager.stopAllLoopingSFX();
 
@@ -69,7 +99,7 @@ public class StateManager {
             AudioManager.stopMusic();
         }
 
-        // Starts the new state. I think this is essential for saving game progress.
+        // Starts the new state.
         theNewState.init();
         theNewState.activate();
 
@@ -84,10 +114,11 @@ public class StateManager {
 
         // Update StateManager's internal reference *after* driver has accepted the new scene
         myCurrentScene = theNewState;
-
-        System.out.println(theNewState.getClass().getSimpleName() + " transitioned.");
     }
 
+    /**
+     * Reinitializes the title screen, resetting configurations and audio.
+     */
     public void reinitializeTitleScreen() {
         ConfigManager.initialize();
 
@@ -98,41 +129,51 @@ public class StateManager {
     }
 
 
-    // The following methods use transitionToScene, but will likely need reworking
-
-    // The state of the title screen doesn't really matter so this will do.
+    /**
+     * Transitions the application to the title screen state.
+     */
     public void goToTitleScreen() {
         transitionToState(new TitleScreenState(this, myDriver.getGuiScale()));
-        System.out.println("Transitioned to Title Screen.");
     }
 
-    // This is not made with the ability to load existing states.
-    public void goToDungeonCrawler() {
+    /**
+     * Transitions the application to the dungeon crawler game state.
+     *
+     * @param theSelectedCharacter The character selected by the player.
+     * @param thePlayerName        The name of the player.
+     */
+    public void goToDungeonCrawler(final Character theSelectedCharacter, final String thePlayerName) {
         if (myCurrentScene instanceof DungeonCrawlerState) {
             return;
         }
 
-        final java.awt.Window parent = getMainWindow();
-        final Character selectedCharacter = CharacterSelectionDialog.showCharacterSelection(parent);
-        DungeonCrawlerLogic gameLogic = new DungeonCrawlerLogic(selectedCharacter);
+        DungeonCrawlerLogic gameLogic = new DungeonCrawlerLogic(theSelectedCharacter, thePlayerName, myDriver.getDifficulty());
 
         transitionToState(new DungeonCrawlerState(gameLogic, myDriver.getGuiScale()));
-        System.out.println("Transitioned to Dungeon Crawler.");
     }
 
-    public void goToGameOver() {
-        transitionToState(new GameOverState(this, myDriver.getGuiScale()));
-        System.out.println("Transitioned to Game Over.");
+    /**
+     * Transitions the application to the game over state.
+     *
+     * @param theEndingType The type of game ending (win or loss).
+     */
+    public void goToGameOver(final GameEndingType theEndingType) {
+        transitionToState(new GameOverState(this, myDriver.getGuiScale(), theEndingType));
     }
 
+    /**
+     * Pauses the game and sets the music to the pause menu music.
+     */
     public void pauseGame() {
         if (myDriver != null && !myDriver.isPaused()) {
             myDriver.togglePause();
             AudioManager.playMusicForState(GameState.PAUSE_MENU);
-            System.out.println("Game Paused");
         }
     }
 
+    /**
+     * Unpauses the game and resumes the appropriate music.
+     */
     public void unpauseGame() {
         if (myDriver != null && myDriver.isPaused()) {
             myDriver.togglePause();
@@ -149,33 +190,16 @@ public class StateManager {
             } else {
                 AudioManager.stopMusic();
             }
-            System.out.println("Game Unpaused");
         }
     }
 
+    /**
+     * Checks if the game is currently paused.
+     *
+     * @return True if the game is paused, false otherwise.
+     */
     public boolean isGamePaused() {
         return myDriver != null && myDriver.isPaused();
     }
 
-    /**
-     * Helper method to get the main application window for dialog parents
-     */
-    private java.awt.Window getMainWindow() {
-        if (myDriver != null) {
-            // Try to get the window from the driver's current state
-            if (myCurrentScene != null && myCurrentScene.getSceneUI() != null) {
-                return javax.swing.SwingUtilities.getWindowAncestor(myCurrentScene.getSceneUI());
-            }
-        }
-
-        // Fallback: find any active window
-        java.awt.Window[] windows = java.awt.Window.getWindows();
-        for (java.awt.Window window : windows) {
-            if (window.isDisplayable() && window.isVisible()) {
-                return window;
-            }
-        }
-
-        return null; // Will show dialog without parent
-    }
 }

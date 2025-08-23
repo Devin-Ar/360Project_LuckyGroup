@@ -2,10 +2,8 @@ package drippyspelunk.model.dungeon.factory;
 
 import drippyspelunk.model.dungeon.entity.GameObject;
 import drippyspelunk.model.dungeon.entity.asset.*;
+import drippyspelunk.model.dungeon.entity.dungeoncharacter.Character;
 import drippyspelunk.model.dungeon.entity.dungeoncharacter.Player;
-import drippyspelunk.model.database.Character;
-
-import java.util.Collections;
 
 /**
  * A factory class for creating GameObject instances with enhanced database integration
@@ -16,25 +14,66 @@ import java.util.Collections;
  */
 public class GameObjectFactory {
 
+    /**
+     * The string constant for a door object type.
+     */
     public static final String TYPE_DOOR = "door";
-    public static final String TYPE_ENEMY = "enemy";
+    /**
+     * The string constant for a player object type.
+     */
     public static final String TYPE_PLAYER = "player";
+    /**
+     * The string constant for a wall object type.
+     */
     public static final String TYPE_WALL = "wall";
+    /**
+     * The string constant for a floor object type.
+     */
     public static final String TYPE_FLOOR = "floor";
+    /**
+     * The string constant for a bomb object type.
+     */
     public static final String TYPE_BOMB = "bomb";
+    /**
+     * The string constant for a trap object type.
+     */
     public static final String TYPE_TRAP = "trap";
+    /**
+     * The string constant for a pillar object type.
+     */
     public static final String TYPE_PILLAR = "pillar";
+    /**
+     * The string constant for a chest object type.
+     */
     public static final String TYPE_CHEST = "chest";
+    /**
+     * The string constant for a breakable wall object type.
+     */
     public static final String TYPE_BREAKABLE_WALL = "breakable_wall";
+    /**
+     * The string constant for an exit object type.
+     */
     public static final String TYPE_EXIT = "exit";
 
+    /**
+     * Creates a GameObject instance of a specified type with given parameters.
+     *
+     * @param theType             The type of game object to create.
+     * @param theX                The x-coordinate of the object.
+     * @param theY                The y-coordinate of the object.
+     * @param theWidth            The width of the object.
+     * @param theHeight           The height of the object.
+     * @param theAdditionalParams Variable number of parameters specific to the object type.
+     * @return The created GameObject.
+     * @throws IllegalArgumentException if the object type is unknown or parameters are invalid.
+     */
     public static GameObject createGameObject(
-            String theType,
-            int theX,
-            int theY,
-            int theWidth,
-            int theHeight,
-            Object... theAdditionalParams) {
+            final String theType,
+            final int theX,
+            final int theY,
+            final int theWidth,
+            final int theHeight,
+            final Object... theAdditionalParams) {
 
         return switch (theType.toLowerCase()) {
 
@@ -50,8 +89,8 @@ public class GameObjectFactory {
 
             case TYPE_WALL -> {
                 if (theAdditionalParams.length == 2 && theAdditionalParams[0] instanceof Integer && theAdditionalParams[1] instanceof Integer) {
-                    int wallType = (int) theAdditionalParams[0];
-                    int biome = (int) theAdditionalParams[1];
+                    final int wallType = (int) theAdditionalParams[0];
+                    final int biome = (int) theAdditionalParams[1];
                     yield new Wall(theX, theY, theWidth, theHeight, wallType, biome);
                 } else {
                     throw new IllegalArgumentException("Wall Spawn Failed");
@@ -60,8 +99,8 @@ public class GameObjectFactory {
 
             case TYPE_FLOOR -> {
                 if (theAdditionalParams.length == 2 && theAdditionalParams[0] instanceof Integer && theAdditionalParams[1] instanceof Integer) {
-                    int floorType = (int) theAdditionalParams[0];
-                    int biome = (int) theAdditionalParams[1];
+                    final int floorType = (int) theAdditionalParams[0];
+                    final int biome = (int) theAdditionalParams[1];
                     yield new Floor(theX, theY, theWidth, theHeight, floorType, biome);
                 } else {
                     throw new IllegalArgumentException("Floor Spawn Failed");
@@ -70,8 +109,8 @@ public class GameObjectFactory {
 
             case TYPE_DOOR -> {
                 if (theAdditionalParams.length == 2 && theAdditionalParams[0] instanceof Integer && theAdditionalParams[1] instanceof Integer) {
-                    int targetRoomId = (int) theAdditionalParams[0];
-                    int direction = (int) theAdditionalParams[1];
+                    final int targetRoomId = (int) theAdditionalParams[0];
+                    final int direction = (int) theAdditionalParams[1];
                     yield new Door(theX, theY, theWidth, theHeight, targetRoomId, direction);
                 } else {
                     throw new IllegalArgumentException("Door Spawn Failed, invalid parameters.");

@@ -8,6 +8,11 @@ package drippyspelunk.controller.audio;
  */
 public interface AudioEventListener {
 
+    /**
+     * Called when an audio event is dispatched.
+     *
+     * @param theEvent The audio event that occurred.
+     */
     void onAudioEvent(AudioEvent theEvent);
 
 }

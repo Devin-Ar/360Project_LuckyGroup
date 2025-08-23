@@ -13,54 +13,57 @@ import java.io.IOException;
  */
 public final class ConfigManager {
 
+    /**
+     * The path to the configuration file, located in the user's working directory.
+     */
     private static final File MY_CONFIG_FILE = new File(
             System.getProperty("user.dir") + "/res/userdata/config/settings.ini");
 
+    /**
+     * The single instance of the ConfigManager, enforcing the singleton pattern.
+     */
     private static ConfigManager myInstance;
+
+    /**
+     * The Ini object that holds the parsed configuration data.
+     */
     private final Ini myIni;
 
+    /**
+     * Private constructor to enforce the singleton pattern.
+     *
+     * @param theIni The Ini object to be managed.
+     */
     private ConfigManager(final Ini theIni) {
         myIni = theIni;
     }
 
+    /**
+     * Initializes the singleton instance of ConfigManager.
+     * It checks for an existing configuration file or creates a default one if it doesn't exist.
+     */
     public static synchronized void initialize() {
         if (myInstance != null) {
-            System.out.println("ConfigManager is already initialized.");
             return;
-        }
-
-        System.out.println("Attempting to initialize ConfigManager.");
-
-        File parentDir = MY_CONFIG_FILE.getParentFile();
-        if (parentDir != null && parentDir.exists()) {
-            System.out.println("Parent directory exists. Listing files:");
-            File[] files = parentDir.listFiles();
-            if (files != null) {
-                for (File file : files) {
-                    System.out.println("- " + file.getName());
-                }
-            }
         }
 
         try {
             if (!MY_CONFIG_FILE.exists()) {
-                System.out.println("Config file not found. Creating a new one with default values.");
                 if (!createDefaultConfig()) {
-                    System.err.println("FATAL: Failed to create default config file. Initialization aborted.");
                     return;
                 }
-                System.out.println("New config file created.");
-            } else {
-                System.out.println("Config file found. Loading existing configuration.");
             }
             Ini loadedIni = new Ini(MY_CONFIG_FILE);
             myInstance = new ConfigManager(loadedIni);
-            System.out.println("ConfigManager Initialized successfully.");
-        } catch (IOException exception) {
-            System.err.println("Initialization aborted. Error details: " + exception.getMessage());
+        } catch (IOException ignored) {
         }
     }
 
+    /**
+     * Creates a new configuration file with default settings.
+     *
+     * @return True if the file was created successfully, false otherwise.
+     */
     private static boolean createDefaultConfig() {
         boolean mySuccess = false;
         final Ini defaultIni = new Ini();
@@ -69,6 +72,8 @@ public final class ConfigManager {
         defaultIni.put("Audio", "music", "0.8f");
         defaultIni.put("Audio", "sfx", "0.8f");
         defaultIni.put("Audio", "ui", "0.8f");
+        defaultIni.put("Scene", "difficulty", "1");
+
 
         try {
             final File parentDirectory = MY_CONFIG_FILE.getParentFile();
@@ -87,6 +92,12 @@ public final class ConfigManager {
         return mySuccess;
     }
 
+    /**
+     * Gets the singleton instance of the ConfigManager.
+     *
+     * @return The singleton ConfigManager instance.
+     * @throws IllegalStateException if the manager has not been initialized.
+     */
     public static ConfigManager getInstance() {
         if (myInstance == null) {
             throw new IllegalStateException("ConfigManager has not been initialized.");
@@ -94,6 +105,14 @@ public final class ConfigManager {
         return myInstance;
     }
 
+    /**
+     * Retrieves an integer value from the configuration.
+     *
+     * @param theSection      The section of the INI file.
+     * @param theKey          The key for the value.
+     * @param theDefaultValue The default value to return if the key is not found or is invalid.
+     * @return The integer value from the INI file, or the default value.
+     */
     public int getInt(final String theSection, final String theKey, final int theDefaultValue) {
         int myValue;
         try {
@@ -104,6 +123,14 @@ public final class ConfigManager {
         return myValue;
     }
 
+    /**
+     * Retrieves a boolean value from the configuration.
+     *
+     * @param theSection      The section of the INI file.
+     * @param theKey          The key for the value.
+     * @param theDefaultValue The default value to return if the key is not found or is invalid.
+     * @return The boolean value from the INI file, or the default value.
+     */
     public boolean getBoolean(final String theSection, final String theKey, final boolean theDefaultValue) {
         boolean myValue;
         try {
@@ -114,6 +141,14 @@ public final class ConfigManager {
         return myValue;
     }
 
+    /**
+     * Retrieves a float value from the configuration.
+     *
+     * @param theSection      The section of the INI file.
+     * @param theKey          The key for the value.
+     * @param theDefaultValue The default value to return if the key is not found or is invalid.
+     * @return The float value from the INI file, or the default value.
+     */
     public float getFloat(final String theSection, final String theKey, final float theDefaultValue) {
         float myValue;
         try {
@@ -124,11 +159,24 @@ public final class ConfigManager {
         return myValue;
     }
 
+    /**
+     * Sets a value in the configuration and saves the changes.
+     *
+     * @param theSection The section of the INI file.
+     * @param theKey     The key for the value.
+     * @param theValue   The new value to set.
+     * @throws IOException if an I/O error occurs while saving the file.
+     */
     public void setValue(final String theSection, final String theKey, final String theValue) throws IOException {
         myIni.put(theSection, theKey, theValue);
         saveChanges();
     }
 
+    /**
+     * Saves all changes to the INI file.
+     *
+     * @throws IOException if an I/O error occurs during the save operation.
+     */
     private void saveChanges() throws IOException {
         myIni.store();
     }

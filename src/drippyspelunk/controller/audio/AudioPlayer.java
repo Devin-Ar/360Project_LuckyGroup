@@ -15,10 +15,26 @@ import java.util.Map;
  */
 public class AudioPlayer {
 
+    /**
+     * A map to cache preloaded music players by a string identifier.
+     */
     private static final Map<String, AudioPlayer> myMusicPlayers = new HashMap<>();
+
+    /**
+     * The underlying Clip object used to play the audio.
+     */
     private final Clip myClip;
+
+    /**
+     * The volume control for the audio clip. This can be null if not supported.
+     */
     private final FloatControl myVolumeControl;
 
+    /**
+     * Constructs an AudioPlayer for a given file path.
+     *
+     * @param theFilepath The path to the audio file.
+     */
     public AudioPlayer(final String theFilepath) {
         try {
             final InputStream audioStreamInput = getClass().getClassLoader().getResourceAsStream(theFilepath);
@@ -38,65 +54,15 @@ public class AudioPlayer {
             }
 
         } catch (final UnsupportedAudioFileException | IOException | LineUnavailableException exception) {
-            System.err.println("Error loading audio file: " + theFilepath);
             throw new RuntimeException("Failed to initialize AudioPlayer for: " + theFilepath, exception);
         }
     }
 
     /**
-     * Play the audio clip once
-     */
-    public void play() {
-        if (myClip != null) {
-            myClip.setFramePosition(0);
-            myClip.start();
-        }
-    }
-
-    /**
-     * Play the audio clip in a continuous loop.
-     */
-    public void playLoop() {
-        if (myClip != null) {
-            myClip.setFramePosition(0);
-            myClip.loop(Clip.LOOP_CONTINUOUSLY);
-        }
-    }
-
-    /**
-     * Stop the audio clip.
-     */
-    public void stop() {
-        if (myClip != null && myClip.isRunning()) {
-            myClip.stop();
-        }
-    }
-
-    /**
-     * Set volume (0.0 to 1.0)
-     */
-    public void setVolume(final float theVolume) {
-        if (myVolumeControl != null) {
-            final float min = myVolumeControl.getMinimum();
-            final float max = myVolumeControl.getMaximum();
-            final float gain = min + (max - min) * theVolume;
-            myVolumeControl.setValue(gain);
-        }
-    }
-
-    /**
-     * Check if the clip is currently playing
-     */
-    public boolean isPlaying() {
-        boolean playing = false;
-        if (myClip != null) {
-            playing = myClip.isRunning();
-        }
-        return playing;
-    }
-
-    /**
-     * Static method to preload and cache music players
+     * Static method to preload and cache music players.
+     *
+     * @param theIdentifier The identifier for the music player.
+     * @param theFilepath   The path to the audio file.
      */
     public static void preloadMusic(final String theIdentifier, final String theFilepath) {
         try {
@@ -104,19 +70,25 @@ public class AudioPlayer {
             player.setVolume(AudioManager.getDefaultVolume());
             myMusicPlayers.put(theIdentifier, player);
         } catch (final RuntimeException exception) {
-            exception.printStackTrace();
+            throw new RuntimeException("Failed to initialize AudioPlayer for: " + theFilepath, exception);
         }
     }
 
     /**
-     * Get a preloaded music player
+     * Get a preloaded music player.
+     *
+     * @param theIdentifier The identifier for the music player.
+     * @return The preloaded AudioPlayer instance.
      */
     public static AudioPlayer getMusicPlayer(final String theIdentifier) {
         return myMusicPlayers.get(theIdentifier);
     }
 
     /**
-     * Static helper method to play quick sound effects
+     * Static helper method to play quick sound effects.
+     *
+     * @param theFilepath The path to the sound effect file.
+     * @param theVolume   The volume to play the sound effect at.
      */
     public static void playSoundEffect(final String theFilepath, final float theVolume) {
         try {
@@ -151,23 +123,57 @@ public class AudioPlayer {
     }
 
     /**
-     * Cleanup method to dispose of resources
+     * Play the audio clip in a continuous loop.
+     */
+    public void playLoop() {
+        if (myClip != null) {
+            myClip.setFramePosition(0);
+            myClip.loop(Clip.LOOP_CONTINUOUSLY);
+        }
+    }
+
+    /**
+     * Stop the audio clip.
+     */
+    public void stop() {
+        if (myClip != null && myClip.isRunning()) {
+            myClip.stop();
+        }
+    }
+
+    /**
+     * Set volume (0.0 to 1.0).
+     *
+     * @param theVolume The volume to set, a value between 0.0 and 1.0.
+     */
+    public void setVolume(final float theVolume) {
+        if (myVolumeControl != null) {
+            final float min = myVolumeControl.getMinimum();
+            final float max = myVolumeControl.getMaximum();
+            final float gain = min + (max - min) * theVolume;
+            myVolumeControl.setValue(gain);
+        }
+    }
+
+    /**
+     * Check if the clip is currently playing.
+     *
+     * @return True if the clip is running, false otherwise.
+     */
+    public boolean isPlaying() {
+        boolean playing = false;
+        if (myClip != null) {
+            playing = myClip.isRunning();
+        }
+        return playing;
+    }
+
+    /**
+     * Cleanup method to dispose of resources.
      */
     public void dispose() {
         if (myClip != null) {
             myClip.close();
         }
-    }
-
-    /**
-     * Static method to clean up all music players
-     */
-    public static void cleanupMusicPlayers() {
-        for (final AudioPlayer player : myMusicPlayers.values()) {
-            if (player != null) {
-                player.dispose();
-            }
-        }
-        myMusicPlayers.clear();
     }
 }
