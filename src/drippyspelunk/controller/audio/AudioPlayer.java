@@ -1,6 +1,7 @@
 package drippyspelunk.controller.audio;
 
 import javax.sound.sampled.*;
+import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
@@ -43,7 +44,9 @@ public class AudioPlayer {
                 throw new IOException("Resource not found on classpath: " + theFilepath);
             }
 
-            final AudioInputStream audioStream = AudioSystem.getAudioInputStream(audioStreamInput);
+            final InputStream bufferedAudioStream = new BufferedInputStream(audioStreamInput);
+
+            final AudioInputStream audioStream = AudioSystem.getAudioInputStream(bufferedAudioStream);
             myClip = AudioSystem.getClip();
             myClip.open(audioStream);
 
@@ -96,7 +99,10 @@ public class AudioPlayer {
             if (streamInput == null) {
                 throw new IOException("Sound effect resource not found on classpath: " + theFilepath);
             }
-            final AudioInputStream stream = AudioSystem.getAudioInputStream(streamInput);
+
+            final InputStream bufferedStreamInput = new BufferedInputStream(streamInput);
+
+            final AudioInputStream stream = AudioSystem.getAudioInputStream(bufferedStreamInput);
             final Clip effectClip = AudioSystem.getClip();
             effectClip.open(stream);
 
